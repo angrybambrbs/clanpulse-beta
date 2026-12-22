@@ -876,35 +876,51 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .land-foot{text-align:center;padding:36px 18px 46px;color:var(--mut);border-top:1px solid var(--bd2)}
 .land-foot a{color:var(--mut);text-decoration:none;border-bottom:1px dotted var(--bd2);margin:0 3px}
 .land-foot a:hover{color:var(--ac2);border-color:var(--ac2)}
-/* Окно выбора темы (компактное, поверх страницы) */
-.theme-intro{position:fixed;inset:0;z-index:120;pointer-events:none}
+/* Окно предпросмотра темы */
+.theme-intro{position:fixed;inset:0;z-index:120;display:flex;align-items:stretch;justify-content:stretch;padding:0;background:rgba(4,8,18,.92);backdrop-filter:blur(10px)}
 .theme-intro[hidden]{display:none}
-.theme-intro-box{pointer-events:auto;position:fixed;right:18px;bottom:18px;width:min(420px,calc(100vw - 36px));max-height:calc(100dvh - 36px);overflow:auto;border:1px solid var(--bd2);border-radius:22px;background:linear-gradient(180deg,rgba(var(--ac-rgb),.12),transparent 30%),color-mix(in srgb,var(--card) 92%,#050914 8%);backdrop-filter:blur(14px);box-shadow:0 24px 70px rgba(0,0,0,.45);padding:18px;display:block}
+.theme-intro-box{width:100%;max-width:none;min-height:100dvh;max-height:100dvh;overflow:auto;border:0;border-radius:0;background:linear-gradient(180deg,rgba(var(--ac-rgb),.10),transparent 28%),var(--card);box-shadow:none;padding:24px clamp(18px,4vw,48px);display:flex;flex-direction:column}
 .theme-intro-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
 .theme-intro-kicker{font:700 11px 'Exo 2';letter-spacing:.16em;text-transform:uppercase;color:var(--ac2)}
-.theme-intro h2{margin:4px 0 6px;font:400 24px 'Russo One','Exo 2',sans-serif;line-height:1.1;letter-spacing:-.01em}
+.theme-intro h2{margin:4px 0 6px;font:400 clamp(24px,4vw,36px) 'Russo One','Exo 2',sans-serif;line-height:1.1}
 .theme-intro .sub{margin:0;color:var(--mut);font-size:14px;line-height:1.6}
-.theme-intro-layout{display:block}
-.theme-intro-preview{display:none !important}
-.theme-intro-preview-head,.theme-intro-viewport,.theme-intro-scale{display:none !important}
-.theme-intro-side{border:0;border-radius:0;padding:0;background:none}
-.theme-intro-swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 14px}
-.theme-intro-swatch{min-height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.08);cursor:pointer;position:relative;transition:transform .12s,box-shadow .15s,border-color .15s}
-.theme-intro-swatch:hover{transform:translateY(-2px)}
-.theme-intro-swatch.on{border-color:#fff;box-shadow:0 0 0 2px rgba(var(--ac-rgb),.45),0 10px 24px rgba(0,0,0,.28)}
-.theme-intro-swatch span{position:absolute;left:8px;bottom:6px;font:700 10px 'Exo 2',sans-serif;color:rgba(255,255,255,.92);text-shadow:0 1px 8px rgba(0,0,0,.8)}
-.theme-intro-custom{width:100%;display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.theme-intro-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
-.theme-intro-actions button{min-width:120px}
-.theme-intro-note{margin:12px 0 0;font-size:12px;color:var(--mut);line-height:1.5}
-.theme-intro-winter{margin:8px 0 10px}
-@media (max-width:700px){
-  .theme-intro-box{left:12px;right:12px;bottom:12px;width:auto;max-height:calc(100dvh - 24px)}
-  .theme-intro-swatches{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .theme-intro-actions{flex-direction:column-reverse}
-  .theme-intro-actions button{width:100%}
-}
-
+.theme-intro-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,.7fr);gap:16px;align-items:start;flex:1;min-height:0}
+.theme-intro-preview{border:1px solid var(--bd2);border-radius:18px;overflow:hidden;background:var(--bg);min-height:420px;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}
+.theme-intro-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--bd);background:rgba(var(--ac-rgb),.06);font-size:11px;color:var(--mut)}
+.theme-intro-preview-head b{color:var(--tx)}
+.theme-intro-viewport{position:relative;height:calc(100dvh - 210px);min-height:600px;overflow:hidden;background:var(--bg);pointer-events:none;user-select:none}
+.theme-intro-viewport .theme-intro-scale{position:absolute;left:0;top:0;width:1280px;transform-origin:top left}
+.theme-intro-viewport .land{min-height:100%;max-width:none;width:100%}
+.theme-intro-viewport *{pointer-events:none!important}
+.theme-sweep{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.theme-sweep .old{position:absolute;inset:0;background:var(--sweep-old-bg, var(--bg));}
+.theme-sweep .line{position:absolute;top:-30%;bottom:-30%;left:-40%;width:55%;background:linear-gradient(115deg,transparent 0%,rgba(255,255,255,0) 46%,rgba(var(--ac-rgb),.35) 49.2%,rgba(255,255,255,.95) 50%,rgba(var(--ac-rgb),.35) 50.8%,rgba(255,255,255,0) 54%,transparent 100%);transform:translateX(0);filter:drop-shadow(0 0 18px rgba(var(--ac-rgb),.55))}
+.theme-sweep.go .old{animation:themeSweepOld .85s cubic-bezier(.4,0,.2,1) forwards}
+.theme-sweep.go .line{animation:themeSweepLine .85s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes themeSweepOld{0%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0)}100%{clip-path:polygon(140% 0,140% 0,140% 100%,140% 100%,140% 0)}}
+@keyframes themeSweepLine{0%{transform:translateX(0)}100%{transform:translateX(240%)}}
+.theme-intro-side{border:1px solid var(--bd);border-radius:18px;background:var(--in);padding:16px}
+.theme-intro-side h3{margin:0 0 8px;font:600 18px 'Exo 2',sans-serif}
+.theme-intro-side p{margin:0 0 12px;color:var(--mut);font-size:13px;line-height:1.6}
+.theme-intro-name{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:8px 12px;border-radius:999px;background:rgba(var(--ac-rgb),.14);border:1px solid rgba(var(--ac-rgb),.32);color:var(--tx);font-size:13px;font-weight:700}
+.theme-intro-name i{width:10px;height:10px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 4px rgba(var(--ac-rgb),.16)}
+.theme-intro-swatches{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.theme-intro-sw{width:38px;height:38px;border-radius:12px;border:2px solid transparent;cursor:pointer;position:relative;transition:transform .15s,border-color .15s,box-shadow .15s}
+.theme-intro-sw:hover{transform:translateY(-2px)}
+.theme-intro-sw.on{border-color:var(--tx);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.18)}
+.theme-intro-custom{display:flex;gap:10px;align-items:center;margin:8px 0 12px;width:100%;padding:8px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--in);color:var(--tx);cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s}
+.theme-intro-custom:hover{border-color:rgba(var(--ac-rgb),.5);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.12)}
+.theme-intro-custom .tic-swatch{width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18);flex:none}
+.theme-intro-custom .tic-label{flex:1;min-width:0;font-size:13px;font-weight:600}
+.theme-intro-custom .tic-label small{display:block;font-family:monospace;font-size:11px;color:var(--mut);font-weight:400;margin-top:2px}
+.theme-intro-custom .tic-ic{color:var(--ac2);font-size:18px}
+.sr-color{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px}
+.theme-intro-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.theme-intro-actions button{border-radius:10px;padding:10px 16px}
+.theme-intro-note{margin-top:10px;font-size:12px;color:var(--mut);line-height:1.5}
+.theme-intro-winter{margin:10px 0 0;display:flex;gap:8px;align-items:center}
+.theme-intro-winter button{width:100%}
+@media(max-width:900px){.theme-intro-layout{grid-template-columns:1fr}.theme-intro-viewport{height:min(56vh,520px)}}
 /* Окно предпросмотра на главной (полный экран) */
 .cp-demo{position:fixed;inset:0;z-index:80;display:flex;align-items:stretch;justify-content:stretch;padding:0;background:rgba(5,4,18,.92);backdrop-filter:blur(8px)}
 .cp-demo[hidden]{display:none}
@@ -3029,7 +3045,7 @@ function showLanding(errText, invited) {
       <div class="theme-intro-top"><div>
         <div class="theme-intro-kicker">${opts.firstVisit ? 'ПЕРВЫЙ ЗАПУСК · ОФОРМЛЕНИЕ' : 'ОФОРМЛЕНИЕ'}</div>
         <h2>${opts.firstVisit ? 'Выбери тему ClanPulse' : 'Тема и цвет'}</h2>
-        <p class="sub">Выбери цвет оформления. Изменения применяются сразу.</p>
+        <p class="sub">Слева — мини-версия текущей страницы (только просмотр). Справа — выбор темы. Переход показывается диагональной линией.</p>
       </div></div>
       <div class="theme-intro-layout">
         <div class="theme-intro-preview">
@@ -3046,7 +3062,7 @@ function showLanding(errText, invited) {
           <button class="ghost tp-theme" id="intro_snow" type="button" style="width:100%;margin-bottom:8px">❄ Снег</button>
           ${winterAvail ? `<div class="theme-intro-winter"><button class="ghost" id="intro_winter" type="button" style="width:100%"></button></div>` : ''}
           <div class="theme-intro-actions"><button id="intro_save" type="button">${opts.firstVisit ? 'Выбрать эту тему' : 'Готово'}</button>${opts.firstVisit ? '<button class="ghost" id="intro_skip" type="button">Пропустить</button>' : '<button class="ghost" id="intro_close" type="button">Закрыть</button>'}</div>
-          <div class="theme-intro-note" id="intro_note">Нажми на цвет — тема применится к странице за окном.</div>
+          <div class="theme-intro-note" id="intro_note">Нажми на цвет — тема применится к мини-экрана слева.</div>
         </div>
       </div>
     </div>`;
