@@ -888,7 +888,6 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .theme-intro-preview{display:none !important}
 .theme-intro-preview-head,.theme-intro-viewport,.theme-intro-scale{display:none !important}
 .theme-intro-side{border:0;border-radius:0;padding:0;background:none}
-.theme-intro-hint{margin:0 0 10px;font-size:13px;color:var(--mut)}
 .theme-intro-swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 14px}
 .theme-intro-swatch{min-height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.08);cursor:pointer;position:relative;transition:transform .12s,box-shadow .15s,border-color .15s}
 .theme-intro-swatch:hover{transform:translateY(-2px)}
@@ -3041,7 +3040,6 @@ function showLanding(errText, invited) {
           <h3>Цвет и тема</h3>
           <p>Выбери пресет или задай свой цвет. ${opts.firstVisit ? 'Окно закроется после выбора или пропуска.' : ''}</p>
           <div class="theme-intro-name"><i></i><span id="intro_name">Океан</span></div>
-          <div class="theme-intro-hint">Готовые пресеты:</div>
           <div class="theme-intro-swatches" id="intro_swatches"></div>
           <button class="theme-intro-custom" id="intro_custom" type="button" aria-label="Открыть палитру цветов"><span class="tic-swatch" id="intro_swatch"></span><span class="tic-label">Свой цвет <small id="intro_hex">${esc(hexFromCurrent())}</small></span>${ICONS.palette || '<span class="tic-ic">◈</span>'}</button><input type="color" id="intro_pick" value="${esc(hexFromCurrent())}" class="sr-color" tabindex="-1" aria-hidden="true">
           <button class="ghost tp-theme" id="intro_theme_mode" type="button" style="width:100%;margin-bottom:8px">${document.documentElement.dataset.theme === 'light' ? '☀ Светлая' : '☾ Тёмная'} · сменить</button>
