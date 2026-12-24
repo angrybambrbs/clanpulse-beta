@@ -1804,32 +1804,33 @@ body.map-lock{overflow:hidden}
 @media(max-width:760px){.qsum{grid-template-columns:1fr}}
 /* Перетаскиваемые плитки дашборда */
 .db-tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:dense;gap:14px;align-items:stretch;margin-bottom:14px;width:100%}
-.db-tile{grid-column:span 12;position:relative;min-width:0;cursor:grab;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s ease,box-shadow .22s ease,border-color .22s ease}
+.db-tile{grid-column:span 12;position:relative;min-width:0;cursor:default;transition:opacity .18s ease,box-shadow .18s ease,border-color .18s ease}
 .db-tile[hidden]{display:none!important}
-.db-tile:active{cursor:grabbing}
-.db-tile.dragging{opacity:.3;transform:scale(.97);box-shadow:none}
-.db-tile.drop-target{border-color:rgba(var(--ac-rgb),.25);box-shadow:none}
-.db-tile-placeholder{border:2px dashed rgba(var(--ac-rgb),.55);background:rgba(var(--ac-rgb),.06);border-radius:14px;min-height:72px;transition:all .18s ease;box-sizing:border-box}
-.db-tile-bar{position:absolute;top:6px;right:6px;z-index:6;display:flex;gap:4px;opacity:0;transition:opacity .18s;pointer-events:none}
-.db-tile:hover .db-tile-bar,.db-tile:focus-within .db-tile-bar{opacity:.9;pointer-events:auto}
+
+.db-tile.dragging{opacity:.4}
+.db-tile.dragging-out{position:absolute!important;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1}
+.db-tile.drop-outline{outline:1px dashed rgba(var(--ac-rgb),.45);outline-offset:-3px}
+.db-tile-placeholder{border:2px dashed rgba(var(--ac-rgb),.5);background:rgba(var(--ac-rgb),.06);border-radius:14px;min-height:72px;box-sizing:border-box;pointer-events:none}
+.db-tile-bar{position:absolute;top:6px;right:6px;z-index:6;display:flex;gap:4px;opacity:.5;transition:opacity .18s;pointer-events:none}
+.db-tile:hover .db-tile-bar,.db-tile:focus-within .db-tile-bar{opacity:1}
+.db-tile-bar .db-grip{pointer-events:auto}
 .db-tile-bar button{width:24px;height:24px;min-height:0;padding:0;display:grid;place-items:center;border:1px solid var(--bd);border-radius:6px;background:color-mix(in srgb,var(--card) 85%,transparent);color:var(--mut);backdrop-filter:blur(4px)}
 .db-tile-bar button:hover{color:var(--tx);border-color:var(--ac);background:rgba(var(--ac-rgb),.12)}
 .db-grip{cursor:grab}.db-grip:active{cursor:grabbing}
 .db-tile>.card>.top,.db-tile>.top,.db-tile>h2,.db-tile>h3,.db-tile .card>.top,.db-tile .card>h2,.db-tile .card>h3{padding-right:28px}
 /* Ручки ресайза: невидимые зоны по краям/углам, тянуть можно с любой стороны */
-.db-rz{position:absolute;z-index:4;touch-action:none;background:transparent}
-.db-rz-e,.db-rz-w{top:14px;bottom:14px;width:9px}
-.db-rz-e{right:-3px;cursor:ew-resize}.db-rz-w{left:-3px;cursor:ew-resize}
-.db-rz-n,.db-rz-s{left:14px;right:14px;height:9px}
-.db-rz-n{top:-3px;cursor:ns-resize}.db-rz-s{bottom:-3px;cursor:ns-resize}
-.db-rz-ne,.db-rz-nw,.db-rz-se,.db-rz-sw{width:15px;height:15px;z-index:5}
+.db-rz{position:absolute;z-index:4;touch-action:none;background:transparent;pointer-events:none}
+.db-rz-ne,.db-rz-nw,.db-rz-se,.db-rz-sw{width:12px;height:12px;opacity:0;transition:opacity .15s}
+.db-tile:hover .db-rz{pointer-events:auto}
+.db-tile:hover .db-rz:hover{opacity:1}
+.db-rz-ne:hover::after,.db-rz-nw:hover::after,.db-rz-se:hover::after,.db-rz-sw:hover::after{content:'';position:absolute;width:6px;height:6px;border-right:2px solid var(--ac);border-bottom:2px solid var(--ac);border-radius:1px;right:3px;bottom:3px}
 /* Controls inside a tile must stay clickable above the resize handles. */
 .db-tile button,.db-tile a,.db-tile input,.db-tile select,.db-tile textarea,.db-tile label,.db-tile [contenteditable]{position:relative;z-index:7}
 .db-reset-float{align-self:start;justify-self:start;margin-bottom:8px}
-.db-rz-ne{top:-5px;right:-5px;cursor:nesw-resize}
-.db-rz-nw{top:-5px;left:-5px;cursor:nwse-resize}
-.db-rz-se{bottom:-5px;right:-5px;cursor:nwse-resize}
-.db-rz-sw{bottom:-5px;left:-5px;cursor:nesw-resize}
+.db-rz-ne{top:2px;right:2px;cursor:nesw-resize}
+.db-rz-nw{top:2px;left:2px;cursor:nwse-resize}
+.db-rz-se{bottom:2px;right:2px;cursor:nwse-resize}
+.db-rz-sw{bottom:2px;left:2px;cursor:nesw-resize}
 .db-tile.resizing{transition:none!important;user-select:none;z-index:6;box-shadow:0 0 0 2px rgba(var(--ac-rgb),.35)}
 .db-tile .db-card-head{padding-right:62px}
 /* фиксы плиток и темы */
@@ -3912,13 +3913,13 @@ async function viewQuests() {
   const nextHint = done >= rows.length && rows.length ? 'Все цели закрыты — можно добить рейтинг и историю боёв.' : 'Прогресс считается автоматически из записанных боёв клана.';
   body.innerHTML = pgHead('Квесты недели', 'Общие цели клана, которые обновляются каждый понедельник', '<button class="ghost" id="q_refresh">↻ Обновить</button>')
     + `<div class="db-tiles" id="quests_tiles">
-      <section class="db-tile" data-tile="summary" draggable="true" style="grid-column:span 12">${tileBar()}<div class="qsum" style="margin:0">
+      <section class="db-tile" data-tile="summary" style="grid-column:span 12">${tileBar()}<div class="qsum" style="margin:0">
         <div class="qsum-i"><span>НЕДЕЛЯ</span><b>${esc(ws)}</b></div>
         <div class="qsum-i"><span>ВЫПОЛНЕНО</span><b>${done} / ${rows.length || 0}</b></div>
         <div class="qsum-i"><span>ДО СБРОСА</span><b>${daysLeft} дн.</b></div>
       </div>${tileResize()}</section>
-      <section class="db-tile" data-tile="actions" draggable="true" style="grid-column:span 12">${tileBar()}<div class="card" style="margin:0"><div class="top" style="margin-bottom:8px"><h3 style="margin:0">Как закрывать квесты</h3><span class="chip ${done >= rows.length && rows.length ? 'ok' : ''}">${done >= rows.length && rows.length ? 'Неделя закрыта' : 'В работе'}</span></div><p class="mut" style="margin:0 0 10px">${nextHint}</p><div class="row" style="gap:8px;flex-wrap:wrap">${can('match') ? '<button id="q_match">Записать бой</button>' : ''}<button class="ghost" id="q_history">История боёв</button><button class="ghost" id="q_rating">Рейтинг</button></div></div>${tileResize()}</section>
-      <section class="db-tile" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}<div class="quest-grid">${cards}</div>${tileResize()}</section>
+      <section class="db-tile" data-tile="actions" style="grid-column:span 12">${tileBar()}<div class="card" style="margin:0"><div class="top" style="margin-bottom:8px"><h3 style="margin:0">Как закрывать квесты</h3><span class="chip ${done >= rows.length && rows.length ? 'ok' : ''}">${done >= rows.length && rows.length ? 'Неделя закрыта' : 'В работе'}</span></div><p class="mut" style="margin:0 0 10px">${nextHint}</p><div class="row" style="gap:8px;flex-wrap:wrap">${can('match') ? '<button id="q_match">Записать бой</button>' : ''}<button class="ghost" id="q_history">История боёв</button><button class="ghost" id="q_rating">Рейтинг</button></div></div>${tileResize()}</section>
+      <section class="db-tile" data-tile="list" style="grid-column:span 12">${tileBar()}<div class="quest-grid">${cards}</div>${tileResize()}</section>
     </div>`;
   initTiles(body.querySelector('#quests_tiles'), 'quests');
   const rb = document.getElementById('q_refresh');
@@ -3961,7 +3962,7 @@ async function viewPolls() {
       <p class="mut">${fmtTime(p.created_at)}${p.closes_at ? ' · до ' + fmtTime(p.closes_at) : ''} · ${total} голос(ов)</p>${rows}
       ${actions.length ? `<div class="row" style="margin-top:10px">${actions.join('')}</div>` : ''}</div>`;
   }).join('');
-  const createCard = can('polls') ? `<section class="db-tile card" data-tile="create" draggable="true" style="grid-column:span 12">${tileBar()}<h2 style="display:flex;align-items:center;gap:8px">${svg(18,'<path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/>')} Новый опрос</h2>
+  const createCard = can('polls') ? `<section class="db-tile card" data-tile="create" style="grid-column:span 12">${tileBar()}<h2 style="display:flex;align-items:center;gap:8px">${svg(18,'<path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/>')} Новый опрос</h2>
     <label class="fld"><span>Вопрос</span><input id="poll_q" maxlength="300" placeholder="Например: какой режим добавить в календарь?"></label>
     <div class="fld"><span>Варианты ответа</span>
       <div id="poll_opts_list" style="display:grid;gap:8px">
@@ -3975,7 +3976,7 @@ async function viewPolls() {
   body.innerHTML = pgHead('Опросы клана', 'Один голос на участника. Решения принимаются сообществом, права не меняются.', '<button class="ghost" id="polls_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>')
     + `<div class="db-tiles" id="polls_tiles">`
     + createCard
-    + `<section class="db-tile" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}<div>${cards || `<div class="card empty"><div class="eico">${ICONS.chart}</div><h3>Опросов пока нет</h3><p>${canEdit() ? 'Создай первый опрос выше.' : 'Лидер или офицер ещё не создал ни одного опроса.'}</p></div>`}</div>${tileResize()}</section>`
+    + `<section class="db-tile" data-tile="list" style="grid-column:span 12">${tileBar()}<div>${cards || `<div class="card empty"><div class="eico">${ICONS.chart}</div><h3>Опросов пока нет</h3><p>${canEdit() ? 'Создай первый опрос выше.' : 'Лидер или офицер ещё не создал ни одного опроса.'}</p></div>`}</div>${tileResize()}</section>`
     + `</div>`;
   initTiles(body.querySelector('#polls_tiles'), 'polls');
   const plr = body.querySelector('#polls_layout_reset');
@@ -4155,7 +4156,7 @@ async function viewPulse() {
   const myByKind = Object.entries(KIND).map(([k, label]) => ({ label, pts: pointsOf(myWeek.filter(r => r.kind === k)) })).filter(x => x.pts > 0);
   body.innerHTML = pgHead('Пульс клана', 'Живая активность клана и очки вклада. Всё считается автоматически из событий клана.', '<button class="ghost" id="pulse_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>')
     + `<div class="db-tiles" id="pulse_tiles">
-    <section class="db-tile card" data-tile="pulse" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>')} Пульс клана</h2><span class="pulse-live"><i></i> LIVE</span></div>
+    <section class="db-tile card" data-tile="pulse" style="grid-column:span 12">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>')} Пульс клана</h2><span class="pulse-live"><i></i> LIVE</span></div>
       <div class="row" style="align-items:center;gap:18px;margin-top:10px">
         <svg class="pulse-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-8-5.1-8-10.2C4 7.6 6 5.5 8.6 5.5c1.7 0 2.9.9 3.4 1.9.5-1 1.7-1.9 3.4-1.9C18 5.5 20 7.6 20 10.8 20 15.9 12 21 12 21z"/></svg>
         <div><div class="pulse-num">${pulseIndex}</div><div class="mut" style="font-size:12px">индекс активности · ${recent.length} событий за 24 часа</div></div>
@@ -4165,23 +4166,23 @@ async function viewPulse() {
       <div class="pulse-days">${days.map(d => `<i style="height:${Math.max(3, Math.round(d.n / maxDay * 52))}px" title="${d.s.toLocaleDateString('ru-RU')}: ${d.n} событий"></i>`).join('')}</div>
       <div class="mut" style="font-size:11px;margin-top:6px">Активность по дням за 2 недели: бои, RSVP, чек-ины, тактика и чат.</div>
     ${tileResize()}</section>
-    <section class="db-tile card" data-tile="goal" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')} Командная цель недели</h2><span class="chip">${pct}%</span></div>
+    <section class="db-tile card" data-tile="goal" style="grid-column:span 12">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')} Командная цель недели</h2><span class="chip">${pct}%</span></div>
       <p class="mut">${fmt(teamWeek)} из ${fmt(TEAM_GOAL)} очков. Цель общая, поэтому выгодно помогать друг другу, а не гнаться только за личным топом.</p>
       <div class="poll-bar" style="height:10px"><i style="width:${pct}%"></i></div>${tileResize()}</section>
-    <section class="db-tile card" data-tile="topweek" draggable="true" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 8H5a2 2 0 0 1 0-4h2M17 8h2a2 2 0 0 0 0-4h-2"/>')} Топ недели</h2><span class="mut">${weekRank.length} в игре</span></div>${topList(weekRank)}${tileResize()}</section>
-    <section class="db-tile card" data-tile="my" draggable="true" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<path d="M12 20V10M18 20V4M6 20v-4"/>')} Мой вклад</h2><span class="chip">${myWeekRank ? '#' + myWeekRank : '—'}</span></div>
+    <section class="db-tile card" data-tile="topweek" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 8H5a2 2 0 0 1 0-4h2M17 8h2a2 2 0 0 0 0-4h-2"/>')} Топ недели</h2><span class="mut">${weekRank.length} в игре</span></div>${topList(weekRank)}${tileResize()}</section>
+    <section class="db-tile card" data-tile="my" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<path d="M12 20V10M18 20V4M6 20v-4"/>')} Мой вклад</h2><span class="chip">${myWeekRank ? '#' + myWeekRank : '—'}</span></div>
         <div class="rowline"><span>За неделю</span><b>${fmt(pointsOf(myWeek))}</b></div>
         <div class="rowline"><span>За сезон (8 недель)</span><b>${fmt(pointsOf(mySeason))}${mySeasonRank ? ' · #' + mySeasonRank : ''}</b></div>
         ${myByKind.length ? `<div style="margin-top:8px">${myByKind.map(x => `<div class="rowline"><span class="mut">${x.label}</span><span>${fmt(x.pts)}</span></div>`).join('')}</div>` : '<p class="mut" style="margin-top:8px">На этой неделе очков пока нет.</p>'}
       ${tileResize()}</section>
-    <section class="db-tile card" data-tile="weeks" draggable="true" style="grid-column:span 12">${tileBar()}<h2 style="display:flex;align-items:center;gap:8px">${svg(18,'<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-7"/>')} Динамика по неделям</h2>
+    <section class="db-tile card" data-tile="weeks" style="grid-column:span 12">${tileBar()}<h2 style="display:flex;align-items:center;gap:8px">${svg(18,'<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-7"/>')} Динамика по неделям</h2>
       <div style="display:flex;align-items:flex-end;gap:8px;height:140px;margin-top:12px">${weeks.map((w, i) => `<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%" title="Неделя с ${w.s.toLocaleDateString('ru-RU')}: ${fmt(w.pts)} очков">
         <span class="mut" style="font-size:11px">${fmt(w.pts)}</span>
         <div style="width:100%;max-width:46px;height:${Math.max(4, Math.round(w.pts / maxWeek * 92))}px;background:var(--ac);border-radius:6px 6px 2px 2px;opacity:${i === 7 ? 1 : 0.5}"></div>
         <span class="mut" style="font-size:10px">${w.s.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}</span>
       </div>`).join('')}</div>${tileResize()}</section>
-    <section class="db-tile card" data-tile="season" draggable="true" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<circle cx="12" cy="12" r="9"/><path d="m8 14 2.5-2.5L13 14l3-5"/>')} Сезон: топ-10</h2><span class="chip">8 недель</span></div>${topList(seasonRank)}${tileResize()}</section>
-    <section class="db-tile card" data-tile="attendance" draggable="true" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>')} Явка на сборах</h2><span class="chip">${attEvents} прошедших</span></div>
+    <section class="db-tile card" data-tile="season" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<circle cx="12" cy="12" r="9"/><path d="m8 14 2.5-2.5L13 14l3-5"/>')} Сезон: топ-10</h2><span class="chip">8 недель</span></div>${topList(seasonRank)}${tileResize()}</section>
+    <section class="db-tile card" data-tile="attendance" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>')} Явка на сборах</h2><span class="chip">${attEvents} прошедших</span></div>
       ${attEvents ? `
         <div class="rowline"><span>Ты</span><b>${myAtt ? `${myAtt.came} из ${myAtt.going} · ${myAtt.pct}%` : 'нет записей'}</b></div>
         ${reliable.length ? `<h3 style="margin:14px 0 6px;font-size:14px">✅ Стабильно приходят</h3>${reliable.map(x => `<div class="rowline"><span>${esc(x.name)}</span><b>${x.came}/${x.going} · ${x.pct}%</b></div>`).join('')}` : ''}
@@ -4189,7 +4190,7 @@ async function viewPulse() {
         <p class="mut" style="margin-top:10px">Считается по прошедшим сборам сезона: запись «буду» → check-in. Прогул — записался, но check-in нет.</p>`
         : '<p class="mut">Прошедших сборов ещё нет. После первого ивента здесь появится явка.</p>'}
     ${tileResize()}</section>
-    <section class="db-tile card" data-tile="how" draggable="true" style="grid-column:span 12">${tileBar()}<h2 style="display:flex;align-items:center;gap:8px">${svg(18,'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>')} Как заработать очки</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px">
+    <section class="db-tile card" data-tile="how" style="grid-column:span 12">${tileBar()}<h2 style="display:flex;align-items:center;gap:8px">${svg(18,'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>')} Как заработать очки</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px">
       ${[['Матч', '+5'], ['Победа', '+10'], ['RSVP «буду»', '+2'], ['Check-in на ивенте', '+10'], ['Тактика в галерею', '+5'], ['Сообщение в чат', '+0.5, до 10/день']].map(([a, b]) => `<div class="rowline"><span>${a}</span><b>${b}</b></div>`).join('')}
     </div><p class="mut" style="margin-top:10px">Очки за матчи получают все участники, чьи ники распознаны в статистике боя. Чат-очки не начисляются за сообщения короче 3 символов.</p>${tileResize()}</section>
     </div>`;
@@ -4436,7 +4437,7 @@ const nicksCard = clan ? `<div class="card"><h2>Мои игровые ники</
   body.innerHTML = `<div class="pg-head"><div><h1>Профиль</h1><p>Твой игровой профиль, снаряга и настройки аккаунта.</p></div>
     <div class="pg-head-actions"><button class="ghost" id="profile_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button></div></div>
     <div class="db-tiles" id="profile_tiles">
-    <section class="db-tile card" data-tile="main" draggable="true" style="grid-column:span 7">${tileBar()}<div class="brand">${avImg((user.user_metadata || {}).avatar_url)}<h2 style="margin:0">Мой игровой профиль</h2></div>
+    <section class="db-tile card" data-tile="main" style="grid-column:span 7">${tileBar()}<div class="brand">${avImg((user.user_metadata || {}).avatar_url)}<h2 style="margin:0">Мой игровой профиль</h2></div>
     <p class="mut">Его увидят лидеры кланов, в которые ты подашь заявку, и участники твоего клана. Аватарка подтягивается из Discord или Google автоматически.</p><div class="grid">
     ${fld('Игровой ник', `<input id="p_nick" value="${esc(v.nickname)}">`)}
     ${fld('Фракция', `<select id="p_faction">${selOpts(FACTIONS, v.faction, '—')}</select>`)}
@@ -4444,17 +4445,17 @@ const nicksCard = clan ? `<div class="card"><h2>Мои игровые ники</
     ${fld('Турниров в неделю могу играть', `<select id="p_tpw">${selOpts(WEEK, v.tournaments_per_week || 0)}</select>`)}
     ${fld('Discord для связи', `<input id="p_contact" value="${esc(v.contact)}">`)}</div>
     <label class="chk"><input type="checkbox" id="p_mic" ${v.mic ? 'checked' : ''}> Есть микрофон</label>${tileResize()}</section>
-    <section class="db-tile" data-tile="auth" draggable="true" style="grid-column:span 5">${tileBar()}${authMethodsCard}${tileResize()}</section>
-    ${nicksCard ? `<section class="db-tile" data-tile="nicks" draggable="true" style="grid-column:span 6">${tileBar()}${nicksCard}${tileResize()}</section>` : ''}
-    <section class="db-tile" data-tile="bot" draggable="true" style="grid-column:span ${nicksCard ? 6 : 12}">${tileBar()}<div class="card"><h2>Мои настройки бота</h2>
+    <section class="db-tile" data-tile="auth" style="grid-column:span 5">${tileBar()}${authMethodsCard}${tileResize()}</section>
+    ${nicksCard ? `<section class="db-tile" data-tile="nicks" style="grid-column:span 6">${tileBar()}${nicksCard}${tileResize()}</section>` : ''}
+    <section class="db-tile" data-tile="bot" style="grid-column:span ${nicksCard ? 6 : 12}">${tileBar()}<div class="card"><h2>Мои настройки бота</h2>
       <p class="mut">Личные настройки — видят только вы. Управляют дайджестом в Discord и тихими часами.</p>
       <label class="chk"><input type="checkbox" id="bp_dm" ${botPrefs.dm_digest ? 'checked' : ''}> Личный дайджест в Discord</label>
       ${fld('Тихие часы', `<input id="bp_quiet" placeholder="23-8" value="${esc(botPrefs.quiet_hours || '')}">`)}
       <button id="bp_save" style="margin-top:10px">Сохранить настройки бота</button>
     </div>${tileResize()}</section>
-    <section class="db-tile" data-tile="cosmetic" draggable="true" style="grid-column:span 6">${tileBar()}${cosmeticCard}${tileResize()}</section>
-    <section class="db-tile" data-tile="stats" draggable="true" style="grid-column:span 6">${tileBar()}${autoCard}${tileResize()}</section>
-    <section class="db-tile card" data-tile="gear" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Снаряга</h2>
+    <section class="db-tile" data-tile="cosmetic" style="grid-column:span 6">${tileBar()}${cosmeticCard}${tileResize()}</section>
+    <section class="db-tile" data-tile="stats" style="grid-column:span 6">${tileBar()}${autoCard}${tileResize()}</section>
+    <section class="db-tile card" data-tile="gear" style="grid-column:span 12">${tileBar()}<h2>Снаряга</h2>
     <p class="mut">В каждой карточке можно хранить до 6 сетов и переключать их цифрами. Первый сет считается основным.</p>
     <div id="gear_edit"></div>
     ${fld('Заметки о снаряге', `<textarea id="p_notes">${esc(v.gear_notes)}</textarea>`)}
@@ -4618,14 +4619,14 @@ async function viewSearch() {
   const _avgRoster = _totalClans ? Math.round(dir.data.reduce((a,c)=>a+(c.roster_size||0),0)/_totalClans) : 0;
   body.innerHTML = `<div class="pg-head"><div><h1>Поиск клана</h1><p>Найди команду по требованиям, составу и активности.</p></div><div class="pg-head-actions"><button class="ghost" id="search_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button></div></div>
     <div class="db-tiles" id="search_tiles">
-    ${welcome ? `<section class="db-tile" data-tile="welcome" draggable="true" style="grid-column:span 12">${tileBar()}${welcome}${tileResize()}</section>` : ''}
-    <section class="db-tile" data-tile="kpis" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin:0">
+    ${welcome ? `<section class="db-tile" data-tile="welcome" style="grid-column:span 12">${tileBar()}${welcome}${tileResize()}</section>` : ''}
+    <section class="db-tile" data-tile="kpis" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin:0">
       <div class="pg-kpi b-blue"><span>Кланов в поиске</span><b style="color:var(--ac)">${_totalClans}</b></div>
       <div class="pg-kpi b-green"><span>Есть свободные места</span><b style="color:var(--ok)">${_openClans}</b></div>
       <div class="pg-kpi b-amber"><span>Проверенные</span><b style="color:var(--warn)">${_verClans}</b></div>
       <div class="pg-kpi b-cyan"><span>Средний состав</span><b style="color:#06b6d4">${_avgRoster}</b></div>
     </div>${tileResize()}</section>
-    <section class="db-tile card" data-tile="search" draggable="true" style="grid-column:span 12">${tileBar()}<div class="sbar" style="margin:0">
+    <section class="db-tile card" data-tile="search" style="grid-column:span 12">${tileBar()}<div class="sbar" style="margin:0">
       <input class="sq" data-f="q" placeholder="Поиск по названию" value="${esc(F.q)}">
       <button class="ghost" id="fbtn">${ICONS.gear} Фильтры <span class="badge" id="fcnt"></span></button>
       <div class="sbasic">${sel('tier', TIER_OPTS, 'Любой тир')}${sel('tpw', TPW_OPTS, 'Турниры')}${sel('faction', FACTIONS, 'Фракция')}</div>
@@ -4778,7 +4779,7 @@ async function viewClanCard(cid, backFn) {
   if (c.owner_id && c.owner_id !== user.id) actions.push('<button class="ghost" id="ccdm">Написать лидеру</button>');
   body.innerHTML = `
     <div class="db-tiles" id="clan_tiles">
-      <section class="db-tile" data-tile="hero" draggable="true" style="grid-column:span 12">
+      <section class="db-tile" data-tile="hero" style="grid-column:span 12">
         ${tileBar()}
         <div class="card" style="margin:0;overflow:hidden;border-top:2px solid var(--ac);background:linear-gradient(180deg,rgba(var(--ac-rgb),.10),transparent 140px),var(--card)">
           <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
@@ -4802,7 +4803,7 @@ async function viewClanCard(cid, backFn) {
         ${tileResize()}
       </section>
 
-      <section class="db-tile" data-tile="stats" draggable="true" style="grid-column:span 12">
+      <section class="db-tile" data-tile="stats" style="grid-column:span 12">
         ${tileBar()}
         <div class="pg-kpis" style="margin:0">
           <div class="pg-kpi" style="border-bottom:2px solid var(--ac)"><span>В составе</span><b style="color:var(--ac2)">${esc(String(roster))}</b></div>
@@ -4814,14 +4815,14 @@ async function viewClanCard(cid, backFn) {
         ${tileResize()}
       </section>
 
-      <section class="db-tile card" data-tile="about" draggable="true" style="grid-column:span 7">
+      <section class="db-tile card" data-tile="about" style="grid-column:span 7">
         ${tileBar()}
         <h3 style="margin:0 0 10px">О клане</h3>
         ${c.about ? `<p style="margin:0;white-space:pre-wrap">${esc(c.about)}</p>` : '<p class="mut" style="margin:0">Описание пока не заполнено.</p>'}
         ${tileResize()}
       </section>
 
-      <section class="db-tile card" data-tile="contacts" draggable="true" style="grid-column:span 5">
+      <section class="db-tile card" data-tile="contacts" style="grid-column:span 5">
         ${tileBar()}
         <h3 style="margin:0 0 10px">Контакты и ссылки</h3>
         ${c.contact ? `<p style="margin:0 0 10px"><span class="mut">Контакт:</span> ${esc(c.contact)}</p>` : '<p class="mut" style="margin:0 0 10px">Контакт не указан.</p>'}
@@ -5462,16 +5463,16 @@ async function viewMyApps() {
   const { data, error } = await sb.from('clan_applications').select('id,clan_name,status,message,created_at')
     .eq('user_id', user.id).order('created_at', { ascending: false });
   if (error) return body.innerHTML = failBox(error);
-  if (!data.length) { body.innerHTML = `<div class="db-tiles" id="myapps_tiles"><section class="db-tile card" data-tile="empty" draggable="true" style="grid-column:span 12">${tileBar()}<div class="empty"><div class="eico">${ICONS.file}</div><h3>Заявок пока нет</h3><p>Найди клан во вкладке «Поиск клана» — здесь появятся твои заявки и их статус.</p></div>${tileResize()}</section></div>`; initTiles(body.querySelector('#myapps_tiles'), 'myapps'); return; }
+  if (!data.length) { body.innerHTML = `<div class="db-tiles" id="myapps_tiles"><section class="db-tile card" data-tile="empty" style="grid-column:span 12">${tileBar()}<div class="empty"><div class="eico">${ICONS.file}</div><h3>Заявок пока нет</h3><p>Найди клан во вкладке «Поиск клана» — здесь появятся твои заявки и их статус.</p></div>${tileResize()}</section></div>`; initTiles(body.querySelector('#myapps_tiles'), 'myapps'); return; }
   const pending = data.filter(a => a.status === 'pending').length;
   const done = data.length - pending;
   body.innerHTML = `<div class="db-tiles" id="myapps_tiles">
-    <section class="db-tile card" data-tile="summary" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin:0">
+    <section class="db-tile card" data-tile="summary" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin:0">
       <div class="pg-kpi b-blue"><span>Всего заявок</span><b style="color:var(--ac)">${data.length}</b></div>
       <div class="pg-kpi b-amber"><span>Ожидают ответа</span><b style="color:var(--warn)">${pending}</b></div>
       <div class="pg-kpi b-green"><span>Завершены</span><b style="color:var(--ok)">${done}</b></div>
     </div>${tileResize()}</section>
-    <section class="db-tile card" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Мои заявки</h2><div class="wrap"><table><tr><th>Клан</th><th>Дата</th><th>Статус</th><th></th></tr>${data.map(a => `<tr><td>${esc(a.clan_name)}</td>
+    <section class="db-tile card" data-tile="list" style="grid-column:span 12">${tileBar()}<h2>Мои заявки</h2><div class="wrap"><table><tr><th>Клан</th><th>Дата</th><th>Статус</th><th></th></tr>${data.map(a => `<tr><td>${esc(a.clan_name)}</td>
       <td>${new Date(a.created_at).toLocaleDateString('ru-RU')}</td><td>${STATUS[a.status]}</td>
       <td>${a.status === 'pending' ? `<button class="ghost" data-w="${a.id}">Отозвать</button>` : ''}</td></tr>`).join('')}</table></div>${tileResize()}</section>
     </div>`;
@@ -5992,12 +5993,12 @@ async function viewSettings() {
     const v = permMap.has(k) ? permMap.get(k) : (r === 'officer' && CLAN_PERM_OFFICER_DEFAULT.includes(p));
     return v ? 'checked' : '';
   };
-  const permCard = myRole === 'owner' ? `<section class="db-tile card" data-tile="perms" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2>Права ролей</h2><span class="mut">лидер — полный доступ</span></div>
+  const permCard = myRole === 'owner' ? `<section class="db-tile card" data-tile="perms" style="grid-column:span 12">${tileBar()}<div class="top"><h2>Права ролей</h2><span class="mut">лидер — полный доступ</span></div>
     <div class="wrap"><table><tr><th>Действие</th><th>Лидер</th><th>Офицер</th><th>Участник</th></tr>${CLAN_PERMS.map(([p, l]) => `<tr><td>${esc(l)}</td><td><input type="checkbox" checked disabled aria-label="Лидер"></td>${['officer', 'viewer'].map(r => `<td><input type="checkbox" data-perm="${r}:${p}" ${permChecked(r, p)} aria-label="${esc(r)}"></td>`).join('')}</tr>`).join('')}</table></div>
     <div class="row" style="margin-top:10px"><button id="perm_save">Сохранить права</button></div>${tileResize()}</section>` : '';
   body.innerHTML = `<div class="pg-head"><div><h1>Клан в поиске</h1><p>Профиль клана, требования, роли и верификация.</p></div><div class="pg-head-actions"><button class="ghost" id="settings_layout_reset" title="Сбросить раскладку плиток">↺ Плитки</button></div></div>
     <div class="db-tiles" id="settings_tiles">
-    <section class="db-tile card" data-tile="main" draggable="true" style="grid-column:span 6">${tileBar()}<h2>Основное</h2>
+    <section class="db-tile card" data-tile="main" style="grid-column:span 6">${tileBar()}<h2>Основное</h2>
       <div class="row" style="align-items:center;margin-top:8px">${c.avatar_url ? `<img class="av" src="${esc(c.avatar_url)}" alt="">` : '<div class="av" style="background:var(--bd)"></div>'}
       ${fileField('s_file', 'image/png,image/jpeg,image/webp')}${c.avatar_url ? '<button class="ghost" id="s_rmav">Убрать аватарку</button>' : ''}</div>
       <div class="grid">
@@ -6005,7 +6006,7 @@ async function viewSettings() {
       ${fld('Тир (базовый уровень)', `<select id="s_tier">${selOpts(TIERS, c.tier, '—')}</select>`)}
       ${fld('Контакт (Discord)', `<input id="s_contact" value="${esc(c.contact)}">`)}
       ${fld('Кто пишет в чат клана', `<select id="s_chat">${selOpts({ open: 'Все участники', announce: 'Только лидеры и офицеры (объявления)' }, c.chat_mode)}</select>`)}</div>${tileResize()}</section>
-    <section class="db-tile card" data-tile="reqs" draggable="true" style="grid-column:span 6">${tileBar()}<h2>Требования и активность</h2>
+    <section class="db-tile card" data-tile="reqs" style="grid-column:span 6">${tileBar()}<h2>Требования и активность</h2>
       <div class="grid">
       ${fld('Минимальный уровень', `<select id="s_gear">${selOpts(GEAR, c.min_gear_level)}</select>`)}
       ${fld('Минимальный K/D', `<input id="s_kd" type="number" step="0.01" min="0" value="${esc(c.min_kd)}">`)}
@@ -6017,14 +6018,14 @@ async function viewSettings() {
       <label class="chk" style="margin-top:8px"><input type="checkbox" id="s_mic" ${c.needs_mic ? 'checked' : ''}> Нужен микрофон</label>
       <p class="mut" style="margin-top:10px">Цель клана</p>
       <div>${Object.entries(GOALS).map(([k, v]) => `<label class="chk"><input type="checkbox" data-goal="${k}" ${goals.includes(k) ? 'checked' : ''}> ${esc(v)}</label>`).join('')}</div>${tileResize()}</section>
-    <section class="db-tile card" data-tile="about" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Описание и ссылки</h2>
+    <section class="db-tile card" data-tile="about" style="grid-column:span 12">${tileBar()}<h2>Описание и ссылки</h2>
       ${fld('Описание клана', `<textarea id="s_about" maxlength="1000">${esc(c.about)}</textarea>`)}
       ${fld('Ссылки (по одной в строке: название | https://…)', `<textarea id="s_links" placeholder="Discord | https://discord.gg/…">${esc((c.links || []).map(l => l.label + ' | ' + l.url).join('\n'))}</textarea>`)}
       <p class="mut">Тир в игре зависит от места в сезоне: S — топ-8 от 2000, A — выше 2000, B — 1750–1999, C — 1500–1749, D — 1250–1499, E — до 1249. Здесь он указывается лидером по его пониманию.</p>
       ${missing.length ? `<p class="err" style="font-size:12px">В базе отсутствуют поля: ${esc(missing.join(', '))}. Эти поля не сохранятся — выполни supabase/clan_settings_columns.sql в Supabase SQL Editor.</p>` : ''}
       <div class="row" style="margin-top:10px"><button id="s_save">Сохранить</button></div>${tileResize()}</section>
     ${permCard}
-    <section class="db-tile" data-tile="verif" draggable="true" style="grid-column:span 12">${tileBar()}<div id="verif"></div>${tileResize()}</section>
+    <section class="db-tile" data-tile="verif" style="grid-column:span 12">${tileBar()}<div id="verif"></div>${tileResize()}</section>
     </div>`;
   setupAvatar();
   viewVerification();
@@ -6204,7 +6205,7 @@ async function viewStats() {
     const k = ss.reduce((a, s) => a + (s.kills || 0), 0), dd = ss.reduce((a, s) => a + (s.deaths || 0), 0), aa = ss.reduce((a, s) => a + (s.assists || 0), 0);
     return `<tr><td>${mode}</td><td>${list.length}</td><td>${w}</td><td>${list.length ? Math.round(w / list.length * 100) + '%' : '—'}</td><td>${k}</td><td>${dd}</td><td>${dd ? (k / dd).toFixed(2) : '—'}</td><td>${dd ? ((k + aa) / dd).toFixed(2) : '—'}</td></tr>`;
   }).join('');
-  const modeCard = `<section class="db-tile card wrap" data-tile="modes" draggable="true" style="grid-column:span 12">${tileBar()}<h2>По режимам</h2><table><tr><th>Режим</th><th>Боёв</th><th>Побед</th><th>Винрейт</th><th>K</th><th>D</th><th>K/D</th><th>KDA</th></tr>${modeRows}</table>${tileResize()}</section>`;
+  const modeCard = `<section class="db-tile card wrap" data-tile="modes" style="grid-column:span 12">${tileBar()}<h2>По режимам</h2><table><tr><th>Режим</th><th>Боёв</th><th>Побед</th><th>Винрейт</th><th>K</th><th>D</th><th>K/D</th><th>KDA</th></tr>${modeRows}</table>${tileResize()}</section>`;
   const mapNames = [...new Set(ms.data.map(m => m.extra && m.extra.map).filter(Boolean))];
   const mapRows = mapNames.length ? mapNames.map(map => {
     const list = ms.data.filter(m => m.extra && m.extra.map === map);
@@ -6214,7 +6215,7 @@ async function viewStats() {
     const k = ss.reduce((a, s) => a + (s.kills || 0), 0), dd = ss.reduce((a, s) => a + (s.deaths || 0), 0), aa = ss.reduce((a, s) => a + (s.assists || 0), 0);
     return `<tr><td>${esc(map)}</td><td>${list.length}</td><td>${w}</td><td>${list.length ? Math.round(w / list.length * 100) + '%' : '—'}</td><td>${dd ? (k / dd).toFixed(2) : '—'}</td><td>${dd ? ((k + aa) / dd).toFixed(2) : '—'}</td></tr>`;
   }).join('') : '';
-  const mapCard = mapNames.length ? `<section class="db-tile card wrap" data-tile="maps" draggable="true" style="grid-column:span 12">${tileBar()}<h2>По картам</h2><table><tr><th>Карта</th><th>Боёв</th><th>Побед</th><th>Винрейт</th><th>K/D</th><th>KDA</th></tr>${mapRows}</table>${tileResize()}</section>` : '';
+  const mapCard = mapNames.length ? `<section class="db-tile card wrap" data-tile="maps" style="grid-column:span 12">${tileBar()}<h2>По картам</h2><table><tr><th>Карта</th><th>Боёв</th><th>Побед</th><th>Винрейт</th><th>K/D</th><th>KDA</th></tr>${mapRows}</table>${tileResize()}</section>` : '';
   const agg = {};
   pl.data.forEach(p => agg[p.id] = { id: p.id, nick: p.nick, joined: p.joined_at, n: 0, k: 0, d: 0, ast: 0, sc: 0, tot: 0 });
   st.data.forEach(s => { const a = agg[s.player_id]; if (!a || idleStat(s)) return; a.n++; a.k += s.kills || 0; a.d += s.deaths || 0; a.ast += s.assists || 0; a.sc += s.score || 0; });
@@ -6269,17 +6270,17 @@ async function viewStats() {
   while (clanLevel < 4 && seasonPoints >= LEVEL_STEPS[clanLevel]) clanLevel++;
   const nextStep = LEVEL_STEPS[clanLevel];
   const levelPct = nextStep ? Math.min(100, Math.round((seasonPoints - LEVEL_STEPS[clanLevel - 1]) / (nextStep - LEVEL_STEPS[clanLevel - 1]) * 100)) : 100;
-  const levelCard = `<section class="db-tile card" data-tile="level" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2>Уровень клана</h2><span class="chip">LVL ${clanLevel}</span></div>
+  const levelCard = `<section class="db-tile card" data-tile="level" style="grid-column:span 12">${tileBar()}<div class="top"><h2>Уровень клана</h2><span class="chip">LVL ${clanLevel}</span></div>
     <p class="mut">Сезон ${esc(season.name)} · ${seasonPoints} очков. Уровень косметический и считается только из очков сезона — права и роли не меняются.</p>
     <div class="poll-bar"><i style="width:${levelPct}%"></i></div><p class="mut">${nextStep ? 'До уровня ' + (clanLevel + 1) + ': ' + (nextStep - seasonPoints) + ' очков' : 'Максимальный уровень'}</p>${tileResize()}</section>`;
   const seasonOpts = hall.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
   if (!cmpSeasonA && hall[0]) cmpSeasonA = hall[0].id;
   if (!cmpSeasonB && hall[1]) cmpSeasonB = hall[1].id;
-  const reportsCard = `<section class="db-tile card" data-tile="reports" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2>Отчёты и сравнение</h2><div class="row" style="margin:0"><button class="ghost" id="csv_matches">Бои CSV</button><button class="ghost" id="csv_stats">Статистика CSV</button><button class="ghost" id="print_report">Печать / PDF</button></div></div>
+  const reportsCard = `<section class="db-tile card" data-tile="reports" style="grid-column:span 12">${tileBar()}<div class="top"><h2>Отчёты и сравнение</h2><div class="row" style="margin:0"><button class="ghost" id="csv_matches">Бои CSV</button><button class="ghost" id="csv_stats">Статистика CSV</button><button class="ghost" id="print_report">Печать / PDF</button></div></div>
     <div class="row"><label class="fld" style="flex:1"><span>Сезон A</span><select id="cmp_a">${seasonOpts}</select></label><label class="fld" style="flex:1"><span>Сезон B</span><select id="cmp_b">${seasonOpts}</select></label></div>
     <div id="season_compare_body" class="wrap"><p class="mut">Выбери два сезона для сравнения.</p></div>
     <h3 style="font-size:14px;margin:14px 0 8px">Прогресс игроков (K/D: первая половина → вторая)</h3>${progressRows}${tileResize()}</section>`;
-  const seasonCard = `<section class="db-tile card" data-tile="season" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h3>Сезон ${esc(season.name)}</h3><div class="mut">${season.start} — ${season.end}</div></div><p class="mut">Косметические награды по итогам сезона. Роли не меняются автоматически.</p>${seasonRows.length?`<div class="wrap"><table><tr><th>#</th><th>Игрок</th><th>Очки</th><th>MVP</th><th>Награда</th></tr>${seasonRows.map(r=>`<tr><td>${r.rank||''}</td><td>${esc((r.players&&r.players.nick)||r.nick||'—')}</td><td>${r.score||0}</td><td>${r.mvp_count||0}</td><td>${esc(r.reward||'')}</td></tr>`).join('')}</table></div>`:'<p class="mut">Итоги сезона ещё не зафиксированы.</p>'}<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+  const seasonCard = `<section class="db-tile card" data-tile="season" style="grid-column:span 12">${tileBar()}<div class="top"><h3>Сезон ${esc(season.name)}</h3><div class="mut">${season.start} — ${season.end}</div></div><p class="mut">Косметические награды по итогам сезона. Роли не меняются автоматически.</p>${seasonRows.length?`<div class="wrap"><table><tr><th>#</th><th>Игрок</th><th>Очки</th><th>MVP</th><th>Награда</th></tr>${seasonRows.map(r=>`<tr><td>${r.rank||''}</td><td>${esc((r.players&&r.players.nick)||r.nick||'—')}</td><td>${r.score||0}</td><td>${r.mvp_count||0}</td><td>${esc(r.reward||'')}</td></tr>`).join('')}</table></div>`:'<p class="mut">Итоги сезона ещё не зафиксированы.</p>'}<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
       ${canEdit() && !activeSeason ? '<button class="ghost" id="season_start">Начать сезон</button>' : ''}
       ${canEdit() ? '<button class="ghost" id="season_finalize">'+(activeSeason ? 'Завершить активный сезон' : 'Зафиксировать сезон')+'</button>' : ''}
       ${activeSeason ? '<span class="chip ok">Активный: '+esc(activeSeason.name||'сезон')+'</span>' : '<span class="mut" style="font-size:12px">Активного сезона нет — считается календарный период.</span>'}
@@ -6288,13 +6289,13 @@ const seasonPick = hall.length ? `<label style="display:inline-flex;align-items:
   body.innerHTML = pgHead('Аналитика', 'Динамика боёв, винрейт и эффективность игроков.',
       `${bp(7, 'Неделя')}${bp(30, 'Месяц')}${bp(90, '90 дней')}${bp(0, 'Всё время')}${seasonPick}<button class="ghost" id="stats_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>`)
     + `<div class="db-tiles" id="stats_tiles">
-    <section class="db-tile card" data-tile="activity" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Активность клана</h2><div class="topcard">
+    <section class="db-tile card" data-tile="activity" style="grid-column:span 12">${tileBar()}<h2>Активность клана</h2><div class="topcard">
     <div class="stat"><b>${allN}</b><span>боёв</span></div><div class="stat"><b>${allW}</b><span>побед</span></div>
     <div class="stat"><b>${allN ? Math.round(allW / allN * 100) + '%' : '—'}</b><span>винрейт</span></div>
     <div class="stat"><b>${allD ? (allK / allD).toFixed(2) : '—'}</b><span>средний K/D</span></div></div>${chart}${trend}${tileResize()}</section>
     ${modeCard}
     ${mapCard}
-    <section class="db-tile" data-tile="top" draggable="true" style="grid-column:span 12">${tileBar()}<h2 style="margin:4px 0 12px">Топ клана</h2><div class="grid">${topBlock}</div>${tileResize()}</section>
+    <section class="db-tile" data-tile="top" style="grid-column:span 12">${tileBar()}<h2 style="margin:4px 0 12px">Топ клана</h2><div class="grid">${topBlock}</div>${tileResize()}</section>
     ${seasonCard}
     ${levelCard}
     ${reportsCard}
@@ -6470,14 +6471,14 @@ async function viewTreasury() {
   body.innerHTML = pgHead('Казна клана', 'Доходы, расходы и штрафы. Суммы видно всем, менять записи могут лидер и офицеры.',
       (canEdit() ? '<button class="ghost" id="tx_addform">＋ Добавить запись</button>' : '') + '<button class="ghost" id="tx_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>')
     + `<div class="db-tiles" id="treasury_tiles">
-    <section class="db-tile" data-tile="kpis" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin-bottom:0">${kpi('Баланс', balance, balance >= 0 ? 'var(--ok)' : 'var(--bad)')}${kpi('Доходы', income, 'var(--ok)')}${kpi('Расходы', expense, 'var(--bad)')}${kpi('Штрафы', fine, 'var(--warn)')}</div>${tileResize()}</section>
-    ${canEdit() ? `<section class="db-tile card" data-tile="form" draggable="true" style="grid-column:span 12" id="tx_form" hidden>${tileBar()}<div class="grid">
+    <section class="db-tile" data-tile="kpis" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin-bottom:0">${kpi('Баланс', balance, balance >= 0 ? 'var(--ok)' : 'var(--bad)')}${kpi('Доходы', income, 'var(--ok)')}${kpi('Расходы', expense, 'var(--bad)')}${kpi('Штрафы', fine, 'var(--warn)')}</div>${tileResize()}</section>
+    ${canEdit() ? `<section class="db-tile card" data-tile="form" style="grid-column:span 12" id="tx_form" hidden>${tileBar()}<div class="grid">
       ${fld('Тип', '<select id="tx_kind"><option value="income">Доход</option><option value="expense">Расход</option><option value="fine">Штраф</option></select>')}
       ${fld('Игрок', `<select id="tx_player"><option value="-1">— Клан (без игрока) —</option>${people.map((p, i) => `<option value="${i}">${esc(p.nick)}</option>`).join('')}</select>`)}
       ${fld('Сумма', '<input type="number" id="tx_amount" min="1" placeholder="Сумма">')}
       ${fld('Причина', '<input id="tx_reason" maxlength="200" placeholder="За что">')}</div>
       <div class="row" style="margin-top:8px"><button id="tx_save">Сохранить</button></div>${tileResize()}</section>` : ''}
-    <section class="db-tile card wrap" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Движение средств</h2><div class="wrap"><table class="t-table">
+    <section class="db-tile card wrap" data-tile="list" style="grid-column:span 12">${tileBar()}<h2>Движение средств</h2><div class="wrap"><table class="t-table">
       <tr><th>Дата</th><th>Тип</th><th>Игрок</th><th>Сумма</th><th>Причина</th><th></th></tr>${list}</table></div>${tileResize()}</section>
     </div>`;
   initTiles(body.querySelector('#treasury_tiles'), 'treasury');
@@ -6530,11 +6531,11 @@ async function viewAudit() {
     <td>${esc(AUDIT[n.action] || n.action)}</td><td>${esc(n.target_name || '—')}</td><td>${esc(detail(n))}</td></tr>`).join('');
   const actionOpts = Object.entries(AUDIT).map(([k, v]) => `<option value="${k}" ${auditAction === k ? 'selected' : ''}>${esc(v)}</option>`).join('');
   body.innerHTML = `<div class="db-tiles" id="audit_tiles">
-    <section class="db-tile card wrap" data-tile="filters" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top" style="margin-bottom:8px"><h2 style="margin:0">Журнал клана</h2><button class="ghost" id="audit_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button></div>
+    <section class="db-tile card wrap" data-tile="filters" style="grid-column:span 12">${tileBar()}<div class="top" style="margin-bottom:8px"><h2 style="margin:0">Журнал клана</h2><button class="ghost" id="audit_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button></div>
     <p class="mut">Кто и когда менял звания и роли, принимал заявки и убирал игроков. Последние 100 действий.</p>
     <div class="row"><select id="audit_action"><option value="all">Все действия</option>${actionOpts}</select><input id="audit_q" value="${escAttr(auditQuery)}" placeholder="Кто или кого"></div>
     <p class="mut">Найдено: ${filtered.length} из ${data.length}</p>${tileResize()}</section>
-    <section class="db-tile card wrap" data-tile="table" draggable="true" style="grid-column:span 12">${tileBar()}${filtered.length ? `<table><tr><th>Когда</th><th>Кто</th><th>Действие</th><th>Игрок</th><th>Подробности</th></tr>${rows}</table>` : '<p class="mut">По этим фильтрам записей нет.</p>'}${tileResize()}</section>
+    <section class="db-tile card wrap" data-tile="table" style="grid-column:span 12">${tileBar()}${filtered.length ? `<table><tr><th>Когда</th><th>Кто</th><th>Действие</th><th>Игрок</th><th>Подробности</th></tr>${rows}</table>` : '<p class="mut">По этим фильтрам записей нет.</p>'}${tileResize()}</section>
   </div>`;
   initTiles(body.querySelector('#audit_tiles'), 'audit');
   const alr = body.querySelector('#audit_layout_reset');
@@ -6630,7 +6631,7 @@ async function viewRating() {
     <td>${a.k}</td><td>${a.d}</td><td>${a.d ? (a.k / a.d).toFixed(2) : '—'}</td><td>${a.ast}</td><td>${a.sc}</td>
     <td>${a.last ? new Date(a.last).toLocaleDateString('ru-RU') : 'не был'}</td></tr>`; }).join('');
   body.innerHTML = `<div class="db-tiles" id="rating_tiles">
-    <section class="db-tile" data-tile="summary" draggable="true" style="grid-column:span 12">
+    <section class="db-tile" data-tile="summary" style="grid-column:span 12">
       ${tileBar()}
       <div class="dash-hero" style="margin-bottom:0">
       <div class="dh-top">
@@ -6648,9 +6649,9 @@ async function viewRating() {
       </div>
     </div>
     ${tileResize()}</section>
-    ${podium ? `<section class="db-tile" data-tile="podium" draggable="true" style="grid-column:span 12">${tileBar()}${podium}${tileResize()}</section>` : ''}
-    ${highlights ? `<section class="db-tile" data-tile="highlights" draggable="true" style="grid-column:span 12">${tileBar()}<div class="card" style="margin:0"><div class="top" style="margin-bottom:10px"><h3 style="margin:0">Лидеры периода</h3><span class="mut">${esc(periodNote)}</span></div>${highlights}</div>${tileResize()}</section>` : ''}
-    <section class="db-tile card wrap" data-tile="table" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Рейтинг активности</h2>
+    ${podium ? `<section class="db-tile" data-tile="podium" style="grid-column:span 12">${tileBar()}${podium}${tileResize()}</section>` : ''}
+    ${highlights ? `<section class="db-tile" data-tile="highlights" style="grid-column:span 12">${tileBar()}<div class="card" style="margin:0"><div class="top" style="margin-bottom:10px"><h3 style="margin:0">Лидеры периода</h3><span class="mut">${esc(periodNote)}</span></div>${highlights}</div>${tileResize()}</section>` : ''}
+    <section class="db-tile card wrap" data-tile="table" style="grid-column:span 12">${tileBar()}<h2>Рейтинг активности</h2>
     <p class="mut">Явка считается с учётом даты вступления игрока. Пропуски подсвечены: жёлтый — есть пропуски, красный — пропущено 40% и больше.</p>
     <table><tr><th>#</th><th>Игрок</th><th>Отряд</th><th>Боёв</th><th>Явка</th><th>K</th><th>D</th><th>K/D</th><th>П</th><th>Счёт</th><th>Последний бой</th></tr>${rows}</table>${tileResize()}</section>
   </div>`;
@@ -6746,10 +6747,10 @@ async function viewCatalog() {
   try { cat = await loadCatalog(); } catch (e) { return body.innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
   const groups = Object.fromEntries(Object.entries(CAT_GROUPS).map(([k, v]) => [k, v[0]]));
   body.innerHTML = `<div class="db-tiles" id="catalog_tiles">
-    <section class="db-tile card" data-tile="filters" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Каталог снаряжения</h2><p class="mut">Броня, оружие, рюкзаки, контейнеры и артефакты из игры. Данные и иконки предметов: открытая база EXBO.</p>
+    <section class="db-tile card" data-tile="filters" style="grid-column:span 12">${tileBar()}<h2>Каталог снаряжения</h2><p class="mut">Броня, оружие, рюкзаки, контейнеры и артефакты из игры. Данные и иконки предметов: открытая база EXBO.</p>
       <input id="c_q" placeholder="Поиск по названию" aria-label="Поиск по названию" value="${esc(catQ)}" style="width:100%;margin-bottom:8px">
       <div class="sbasic" style="grid-template-columns:1fr 1fr"><select id="c_g">${selOpts(groups, catGroup, 'Все категории')}</select><select id="c_r">${selOpts(RANKS, catRank, 'Любой ранг')}</select></div>${tileResize()}</section>
-    <section class="db-tile card" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}<p class="mut" id="c_n"></p><div id="c_list"></div>${tileResize()}</section>
+    <section class="db-tile card" data-tile="list" style="grid-column:span 12">${tileBar()}<p class="mut" id="c_n"></p><div id="c_list"></div>${tileResize()}</section>
     </div>`;
   initTiles(body.querySelector('#catalog_tiles'), 'catalog');
   const paint = () => {
@@ -7089,8 +7090,8 @@ function applyTileLayout(wrap, key){
     }
   });
 }
-const tileBar = () => `<div class="db-tile-bar"><button class="db-grip" title="Переместить плитку" aria-label="Переместить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/>')}</button></div>`;
-const tileResize = () => ['n','s','e','w','ne','nw','se','sw'].map(d => `<div class="db-rz db-rz-${d}" data-rz="${d}" title="Тяни край или угол — размер меняется плавно"></div>`).join('');
+const tileBar = () => `<div class="db-tile-bar"><button class="db-grip" draggable="true" title="Переместить плитку" aria-label="Переместить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/>')}</button></div>`;
+const tileResize = () => ['ne','nw','se','sw'].map(d => `<div class="db-rz db-rz-${d}" data-rz="${d}" title="Тяни край или угол — размер меняется плавно"></div>`).join('');
 function initTiles(wrap, key){
   if(!wrap || !key) return;
   applyTileLayout(wrap, key);
@@ -7106,6 +7107,9 @@ function initTiles(wrap, key){
   }
   let dragging = null;
   let placeholder = null;
+  let lastMoveAt = 0;
+  let lastRef = null;
+  let lastAfter = null;
   const tiles = () => [...wrap.querySelectorAll('.db-tile')];
   const ensurePlaceholder = (tile) => {
     if(!placeholder){
@@ -7120,76 +7124,101 @@ function initTiles(wrap, key){
   };
   const clearPlaceholder = () => {
     if(placeholder && placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
-    wrap.querySelectorAll('.db-tile').forEach(x => x.classList.remove('drop-target'));
+    wrap.querySelectorAll('.db-tile').forEach(x => x.classList.remove('drop-outline'));
+    lastRef = null; lastAfter = null;
   };
-  const placePlaceholder = (tile, e) => {
+  // FLIP: плавное перемещение соседних плиток без мерцания
+  const animateReflow = (mutate) => {
+    const items = tiles().filter(x => x !== dragging);
+    const before = new Map(items.map(x => [x, x.getBoundingClientRect()]));
+    mutate();
+    items.forEach(x => {
+      const a = before.get(x), b = x.getBoundingClientRect();
+      const dx = a.left - b.left, dy = a.top - b.top;
+      if(Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      x.style.transition = 'none';
+      x.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      requestAnimationFrame(() => {
+        x.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)';
+        x.style.transform = '';
+        setTimeout(() => { if(!x.classList.contains('resizing')) x.style.transition = ''; }, 240);
+      });
+    });
+  };
+  const commitDrop = () => {
     if(!dragging) return;
+    if(placeholder && placeholder.parentNode) wrap.insertBefore(dragging, placeholder);
+    dragging.classList.remove('dragging');
+    clearPlaceholder();
+    dragging = null;
+    saveTileLayout(wrap, key);
+  };
+  // Расчёт позиции по DOM-порядку с гистерезисом: плитка не «дёргается» туда-сюда
+  const placePlaceholder = (tile, e) => {
+    if(!dragging || dragging === tile) return;
+    const now = performance.now();
+    if(now - lastMoveAt < 55) return;
     const ph = ensurePlaceholder(dragging);
-    const over = tile;
-    if(over === dragging) return;
-    const r = over.getBoundingClientRect();
-    // 2D grid: decide before/after by pointer relative to center; bias by Y when clearly above/below.
+    const r = tile.getBoundingClientRect();
     const relY = (e.clientY - r.top) / Math.max(1, r.height);
     const relX = (e.clientX - r.left) / Math.max(1, r.width);
-    const after = (relY > 0.65) ? true : (relY < 0.35 ? false : relX > 0.5);
-    const ref = after ? over.nextSibling : over;
-    if(ref === ph || ph.nextSibling === ref) return;
-    wrap.querySelectorAll('.db-tile').forEach(x => x.classList.remove('drop-target'));
-    over.classList.add('drop-target');
-    wrap.insertBefore(ph, ref);
+    let after;
+    if(tile === lastRef && lastAfter !== null){
+      // гистерезис: держим решение, пока курсор не ушёл достаточно далеко
+      after = lastAfter ? !(relY < 0.34) : (relY > 0.66);
+      if(relY > 0.34 && relY < 0.66) after = lastAfter;
+      if(Math.abs(relY - 0.5) < 0.16) after = relX > 0.5;
+    } else {
+      after = relY > 0.65 ? true : (relY < 0.35 ? false : relX > 0.5);
+    }
+    let ref = after ? tile.nextElementSibling : tile;
+    while(ref && (ref === ph || ref === dragging || !ref.classList.contains('db-tile') && !ref.classList.contains('db-tile-placeholder'))) ref = ref.nextElementSibling;
+    if(ref === ph || (ph.nextSibling === ref && ref !== null && ref !== dragging)) {
+      // уже на месте — только подсветка
+      wrap.querySelectorAll('.db-tile').forEach(x => x.classList.remove('drop-outline'));
+      tile.classList.add('drop-outline');
+      lastRef = tile; lastAfter = after;
+      return;
+    }
+    lastMoveAt = now;
+    lastRef = tile; lastAfter = after;
+    wrap.querySelectorAll('.db-tile').forEach(x => x.classList.remove('drop-outline'));
+    tile.classList.add('drop-outline');
+    animateReflow(() => { wrap.insertBefore(ph, ref || null); });
   };
 
-  wrap.querySelectorAll('.db-tile').forEach(tile => {
-    tile.addEventListener('dragstart', e => {
-      if(e.target.closest('button,a,input,select,textarea,label,[contenteditable="true"],[data-drag-pid],[data-rz]') && !e.target.closest('.db-grip')){ e.preventDefault(); return; }
-      dragging = tile; tile.classList.add('dragging');
-      try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', tile.dataset.tile || ''); } catch(err){}
-      // show placeholder at current position
+  // Перетаскивание запускается только за ручку-грип (не за всё содержимое плитки)
+  wrap.querySelectorAll('.db-grip').forEach(grip => {
+    const tile = grip.closest('.db-tile');
+    if(!tile) return;
+    grip.addEventListener('dragstart', e => {
+      dragging = tile;
       const ph = ensurePlaceholder(tile);
-      if(tile.nextSibling !== ph) wrap.insertBefore(ph, tile.nextSibling);
+      const r = tile.getBoundingClientRect();
+      try {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', tile.dataset.tile || '');
+        if(e.dataTransfer.setDragImage) e.dataTransfer.setDragImage(tile, Math.min(r.width - 10, Math.max(10, e.clientX - r.left)), Math.min(r.height - 10, Math.max(10, e.clientY - r.top)));
+      } catch(err){}
+      lastMoveAt = 0; lastRef = null; lastAfter = null;
+      tile.classList.add('dragging');
+      wrap.insertBefore(ph, tile.nextSibling);
+      // убираем плитку из потока сетки: больше нет двойных слотов и скачков
+      requestAnimationFrame(() => { if(dragging === tile) tile.classList.add('dragging-out'); });
     });
-    tile.addEventListener('dragend', () => {
-      if(dragging && placeholder && placeholder.parentNode){
-        wrap.insertBefore(dragging, placeholder);
-      }
-      tile.classList.remove('dragging');
-      clearPlaceholder();
-      dragging = null;
-      saveTileLayout(wrap, key);
-    });
+    grip.addEventListener('dragend', commitDrop);
+  });
+
+  wrap.querySelectorAll('.db-tile').forEach(tile => {
     tile.addEventListener('dragover', e => {
       if(!dragging || dragging === tile) return;
       e.preventDefault();
       try { e.dataTransfer.dropEffect = 'move'; } catch(err){}
       placePlaceholder(tile, e);
     });
-    tile.addEventListener('drop', e => {
-      e.preventDefault();
-      if(dragging && placeholder && placeholder.parentNode){
-        wrap.insertBefore(dragging, placeholder);
-      }
-      clearPlaceholder();
-    });
   });
 
-  // Allow dropping into empty space of the grid
-  wrap.addEventListener('dragover', e => {
-    if(!dragging) return;
-    if(e.target.closest('.db-tile')) return;
-    e.preventDefault();
-    const ph = ensurePlaceholder(dragging);
-    if(ph.nextSibling) wrap.appendChild(ph);
-    else if(!ph.parentNode) wrap.appendChild(ph);
-  });
-  wrap.addEventListener('drop', e => {
-    if(!dragging) return;
-    if(e.target.closest('.db-tile')) return;
-    e.preventDefault();
-    if(placeholder && placeholder.parentNode){ wrap.insertBefore(dragging, placeholder); }
-    clearPlaceholder();
-  });
-
-  // Resize: live grid-span update so other tiles reflow (no overlap).
+  // Resize: только за углы, плавное изменение span без наездов
   wrap.querySelectorAll('.db-rz').forEach(h => {
     h.addEventListener('pointerdown', e => {
       e.preventDefault(); e.stopPropagation();
@@ -7204,15 +7233,13 @@ function initTiles(wrap, key){
       try { h.setPointerCapture(e.pointerId); } catch(err){}
       const move = ev => {
         const dx = ev.clientX - startX, dy = ev.clientY - startY;
-        let newW = startW;
-        let newH = startH;
+        let newW = startW, newH = startH;
         if(dir.includes('e')) newW = startW + dx;
         if(dir.includes('w')) newW = startW - dx;
         if(dir.includes('s')) newH = startH + dy;
         if(dir.includes('n')) newH = startH - dy;
         newW = Math.max(180, Math.min(maxW, newW));
         newH = Math.max(80, Math.min(1400, newH));
-        // Live span update keeps grid flow -> no overlap during resize.
         const span = tileSpanFromPx(wrap, newW);
         tile.style.gridColumn = 'span ' + span;
         tile.style.height = newH + 'px';
@@ -7341,25 +7368,25 @@ async function viewDashboard() {
       <div class="db-kpi r"><span>Поражений</span><b>${losses}</b></div>
       <div class="db-kpi y"><span>Win-rate</span><b>${wr}%</b></div></div>
     <div class="db-tiles" id="db_tiles">
-      <section class="db-card db-tile" data-tile="top" draggable="true" style="grid-column:span 6">
+      <section class="db-card db-tile" data-tile="top" style="grid-column:span 6">
         ${tileBar()}
         <div class="db-card-head"><div><h3>${svg(15, '<circle cx="12" cy="8" r="5"/><path d="M4 21a8 8 0 0 1 16 0"/>')} ТОП-5 ИГРОКОВ</div><button class="db-link" data-go="rating">Все игроки →</button></div>
         <p class="sub">Лучшие игроки за выбранный период</p>
         <div class="db-tabs">${[['kd', 'K/D'], ['kda', 'KDA'], ['kills', 'УБИЙСТВА'], ['avg', 'СР.ГР.']].map(([v, l]) => `<button data-metric="${v}" class="${dashMetric === v ? 'on' : ''}">${l}</button>`).join('')}</div>
         ${topHtml}${tileResize()}</section>
-      <section class="db-card db-tile" data-tile="ach" draggable="true" style="grid-column:span 6">
+      <section class="db-card db-tile" data-tile="ach" style="grid-column:span 6">
         ${tileBar()}
         <div class="db-card-head"><div><h3>${svg(15, '<path d="M12 2 4 6v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6z"/>')} ДОСТИЖЕНИЯ</div></div>
         <p class="sub">Рекорды клана за период</p>${achHtml}${tileResize()}</section>
-      <section class="db-card db-tile" data-tile="squads" draggable="true" style="grid-column:span 12">
+      <section class="db-card db-tile" data-tile="squads" style="grid-column:span 12">
         ${tileBar()}
         <div class="db-card-head"><div><h3>${svg(15, '<path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3z"/><path d="M9 3v15M15 6v15"/>')} ТОП ОТРЯДОВ</div></div><button class="db-link" data-go="team">Все отряды →</button>
         <p class="sub">По среднему K/D и винрейту</p>${sqHtml}${tileResize()}</section>
-      <section class="db-card db-tile" data-tile="quests" draggable="true" style="grid-column:span 12">
+      <section class="db-card db-tile" data-tile="quests" style="grid-column:span 12">
         ${tileBar()}
         <div class="db-card-head"><div><h3>${svg(15, '<path d="M12 2l2.5 5 5.5.8-4 3.9.9 5.6-4.9-2.6-4.9 2.6.9-5.6-4-3.9 5.5-.8z"/>')} КВЕСТЫ НЕДЕЛИ</div><div class="mut">${esc(weekStartIso())}</div></div>
         <p class="sub">Общие цели клана, награды косметические</p>${(typeof quests!=='undefined'?quests:[]).length?(typeof quests!=='undefined'?quests:[]).map(q=>{const pct=Math.max(0,Math.min(100,Math.round((q.progress||0)/(q.target||1)*100)));return `<div style="margin:10px 0"><div class="top"><b>${esc(q.title)}</b><span class="mut">${q.progress||0}/${q.target}</span></div><div class="mut" style="font-size:12px">${esc(q.description||'')}</div><div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div><div class="mut" style="font-size:12px;margin-top:4px">Награда: ${esc(q.reward||'—')} ${q.completed_at?'• выполнено':''}</div></div>`;}).join(''):'<p class="mut">Нет данных по квестам.</p>'}${tileResize()}</section>
-      <section class="db-card db-tile" data-tile="games" draggable="true" style="grid-column:span 12">
+      <section class="db-card db-tile" data-tile="games" style="grid-column:span 12">
         ${tileBar()}
         <div class="db-card-head"><div><h3>${svg(15, '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>')} МОИ ИГРЫ</div></div><button class="db-link" data-go="history">Все игры →</button>
         <p class="sub">${matches.length} матчей за период · Страница ${dashPage + 1} из ${pages}</p>
@@ -7426,12 +7453,12 @@ async function viewHistory() {
   body.innerHTML = pgHead('История боёв', 'Последние 30 боёв клана: результаты, явка и статистика игроков.',
       (canEdit() ? '<button class="ghost" id="h_add">Добавить бой</button>' : '') + '<button class="ghost" id="history_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>')
     + `<div class="db-tiles" id="history_tiles">
-      <section class="db-tile" data-tile="kpis" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin-bottom:0">
+      <section class="db-tile" data-tile="kpis" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin-bottom:0">
         <div class="pg-kpi" style="border-bottom:2px solid var(--ac)"><span>Боёв</span><b>${mr.data.length}</b></div>
         <div class="pg-kpi" style="border-bottom:2px solid var(--ok)"><span>Побед</span><b style="color:var(--ok)">${hwins}</b></div>
         <div class="pg-kpi" style="border-bottom:2px solid var(--warn)"><span>Винрейт</span><b style="color:var(--warn)">${hwr}%</b></div>
         <div class="pg-kpi" style="border-bottom:2px solid #f87171"><span>Убийств</span><b style="color:#f87171">${hkills}</b></div></div>${tileResize()}</section>
-      <section class="db-tile" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}<div class="db-tile-inner">${mr.data.map((m, i) => card(m, i === 0)).join('')}</div>${tileResize()}</section>
+      <section class="db-tile" data-tile="list" style="grid-column:span 12">${tileBar()}<div class="db-tile-inner">${mr.data.map((m, i) => card(m, i === 0)).join('')}</div>${tileResize()}</section>
     </div>`;
   const hadd = document.getElementById('h_add');
   if (hadd) hadd.onclick = () => { tab = 'match'; render(); };
@@ -7651,45 +7678,45 @@ async function viewRoster() {
     <div class="pg-bar" style="margin:0">${barricades.map((b, i) => `<span class="chip">${esc(b)}: ${i === 4 ? squads.filter(s => (s.name || '').toLowerCase().includes('ралик')).length : 0}</span>`).join('')}</div></div>`;
   body.innerHTML = `<div id="sq_head_view">${viewHead}</div><div id="sq_head_manage" hidden>${manageHead}</div>
     <div class="db-tiles" id="roster_tiles">
-    <section class="db-tile card" data-tile="bar" data-sqmode="all" draggable="true" style="grid-column:span 12">${tileBar()}
+    <section class="db-tile card" data-tile="bar" data-sqmode="all" style="grid-column:span 12">${tileBar()}
       <div class="pg-bar"><button class="chip on" data-sqtab="view">Отряды</button><span class="spacer"></span>
         <button class="ghost" id="sq_png">${ICONS.file} PNG</button></div>${tileResize()}</section>
-    <section class="db-tile" data-tile="kpis" data-sqmode="view" draggable="true" style="grid-column:span 12">${tileBar()}
+    <section class="db-tile" data-tile="kpis" data-sqmode="view" style="grid-column:span 12">${tileBar()}
       <div class="pg-kpis" style="margin-bottom:0">
         <div class="pg-kpi b-blue"><span>Игроков всего</span><b style="color:var(--ac)">${active.length}</b></div>
         <div class="pg-kpi b-green"><span>Назначено в отряды</span><b style="color:var(--ok)">${assigned}</b></div>
         <div class="pg-kpi b-red"><span>На лавке</span><b style="color:var(--bad)">${bench}</b></div>
         <div class="pg-kpi b-cyan"><span>Заполнение</span><b style="color:#06b6d4">${fill}%</b></div></div>${tileResize()}</section>
-    <section class="db-tile" data-tile="barricades" data-sqmode="view" draggable="true" style="grid-column:span 6">${tileBar()}${barrCard}${tileResize()}</section>
-    ${syncCard ? `<section class="db-tile" data-tile="sync" data-sqmode="view" draggable="true" style="grid-column:span 6">${tileBar()}${syncCard}${tileResize()}</section>` : ''}
-    <section class="db-tile card" data-tile="squads" data-sqmode="view" draggable="true" style="grid-column:span 12">${tileBar()}
+    <section class="db-tile" data-tile="barricades" data-sqmode="view" style="grid-column:span 6">${tileBar()}${barrCard}${tileResize()}</section>
+    ${syncCard ? `<section class="db-tile" data-tile="sync" data-sqmode="view" style="grid-column:span 6">${tileBar()}${syncCard}${tileResize()}</section>` : ''}
+    <section class="db-tile card" data-tile="squads" data-sqmode="view" style="grid-column:span 12">${tileBar()}
       <div class="pg-main"><div class="sq2-grid">${squads.length ? sqCards : '<p class="mut">Отрядов пока нет.</p>'}</div>
         <aside class="lobby2" data-drop-squad="none"><h3><span>Лавка</span><span>${lobby.length} игроков</span></h3>
           ${lobby.length ? lobby.map(lrow).join('') : '<p class="mut">Все в отрядах.</p>'}</aside></div>${tileResize()}</section>
-    <section class="db-tile card" data-tile="manage_form" data-sqmode="edit" draggable="true" style="grid-column:span 12" hidden>${tileBar()}
+    <section class="db-tile card" data-tile="manage_form" data-sqmode="edit" style="grid-column:span 12" hidden>${tileBar()}
       <div id="sq_newform" hidden><div class="row"><input id="sqn" placeholder="Название отряда" aria-label="Название отряда"><button id="sqa">Создать</button></div></div>${tileResize()}</section>
-    <section class="db-tile card" data-tile="manage_squads" data-sqmode="edit" draggable="true" style="grid-column:span 12" hidden>${tileBar()}
+    <section class="db-tile card" data-tile="manage_squads" data-sqmode="edit" style="grid-column:span 12" hidden>${tileBar()}
       <div class="pg-bar" style="margin-top:0"><span class="chip on">Отряды</span><span class="spacer"></span><span class="chip">Отрядов: ${squads.length} / ${SQ_CAP}</span></div>
       <div class="pg-main"><div class="sq2-grid">${squads.length ? manageCards : '<p class="mut">Отрядов пока нет.</p>'}
         ${squads.length < SQ_CAP ? `<div class="sq-new" id="sq_newcard"><span>＋</span><span>Новый отряд</span><span class="mut">Слот ${squads.length + 1} / ${SQ_CAP}</span></div>` : ''}</div>
         <aside class="lobby2"><h3><span>Свободные игроки (лавка)</span><span>${lobby.length} игроков</span></h3>
           <input class="lsearch" id="lsearch" placeholder="Поиск игрока…" aria-label="Поиск по лавке">
           <div id="llist">${lobby.length ? lobby.map(lrow).join('') : '<p class="mut">Все в отрядах.</p>'}</div></aside></div>${tileResize()}</section>
-    <section class="db-tile card" data-tile="add" data-sqmode="all" draggable="true" style="grid-column:span 6">${tileBar()}<h2>Добавить игроков</h2>
+    <section class="db-tile card" data-tile="add" data-sqmode="all" style="grid-column:span 6">${tileBar()}<h2>Добавить игроков</h2>
       <div class="row" style="margin-bottom:8px"><input id="nick_one" class="sq" style="flex:1 1 180px;min-width:0" placeholder="Ник игрока" aria-label="Ник игрока">
         <button class="ghost" id="nick_plus" title="Добавить ник в список">+</button>
         <button class="ghost" id="bulk_toggle">Вставить список</button></div>
       <div id="nick_chips" class="row" style="min-height:34px;margin-bottom:8px"></div>
       <textarea id="nicks" aria-label="Ники игроков, по одному на строку" placeholder="По одному нику на строку" hidden style="min-height:90px"></textarea>
       <div class="row" style="margin-top:8px"><select id="nsq">${opts('')}</select><button id="add">Добавить</button></div>${tileResize()}</section>
-    <section class="db-tile card" data-tile="search" data-sqmode="all" draggable="true" style="grid-column:span 6">${tileBar()}<h2>Поиск по составу</h2>
+    <section class="db-tile card" data-tile="search" data-sqmode="all" style="grid-column:span 6">${tileBar()}<h2>Поиск по составу</h2>
       <div class="sbar"><input id="r_q" class="sq" placeholder="Ник игрока" aria-label="Поиск по нику" value="${esc(RS.q)}">
       <select id="r_rank">${selOpts(CLAN_RANKS, RS.rank, 'Любое звание')}</select>
       <select id="r_squad">${sqFilter}</select>
       <select id="r_faction">${selOpts(FACTIONS, RS.faction, 'Все фракции')}</select>
       <button class="chip ${RS.inactive ? 'on' : ''}" id="r_inactive">Убранные</button></div>
       <p class="mut" id="r_count"></p>${tileResize()}</section>
-    <section class="db-tile card wrap" data-tile="table" data-sqmode="all" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Состав (${active.length})</h2>${canEdit() ? '<p class="mut" style="font-size:12px">Звание и фракцию можно поменять в одноимённых столбцах таблицы — у игроков, привязавших Discord.</p>' : ''}<table>
+    <section class="db-tile card wrap" data-tile="table" data-sqmode="all" style="grid-column:span 12">${tileBar()}<h2>Состав (${active.length})</h2>${canEdit() ? '<p class="mut" style="font-size:12px">Звание и фракцию можно поменять в одноимённых столбцах таблицы — у игроков, привязавших Discord.</p>' : ''}<table>
     <tr><th>Игрок</th><th>Звание</th><th>Фракция</th><th>Отряд</th><th>Статус</th><th>Снаряга</th><th></th></tr><tbody id="r_rows"></tbody></table>${tileResize()}</section>
     </div>`;
   const rowsHost = document.getElementById('r_rows');
@@ -8202,15 +8229,15 @@ async function viewTeam() {
   body.innerHTML = pgHead('Команда клана', 'Роли, звания и приглашения участников.',
       (owner ? `<select id="irole"><option value="officer">Офицер</option><option value="viewer">Участник</option></select><button id="inew">${svg(14,'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>')} Создать ссылку</button>` : '') + `<button class="ghost" id="team_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>`)
     + `<div class="db-tiles" id="team_tiles">
-    <section class="db-tile" data-tile="kpis" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin-bottom:0">
+    <section class="db-tile" data-tile="kpis" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin-bottom:0">
         <div class="pg-kpi"><span>Участников</span><b>${members.length}</b></div>
         <div class="pg-kpi"><span>Офицеров</span><b style="color:var(--ok)">${members.filter(m => m.role === 'officer').length}</b></div>
         <div class="pg-kpi"><span>Приглашений</span><b style="color:#38bdf8">${iv.data.length}</b></div>
         <div class="pg-kpi"><span>Твоя роль</span><b style="font-size:16px">${esc(ROLE[myRole] || myRole)}</b></div></div>${tileResize()}</section>
-    <section class="db-tile card wrap" data-tile="members" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Участники</h2>
+    <section class="db-tile card wrap" data-tile="members" style="grid-column:span 12">${tileBar()}<h2>Участники</h2>
     <table><tr><th>Участник</th><th>Звание</th><th>Роль</th><th></th></tr>${rows}</table>
     <p class="mut">Офицеры вносят бои и управляют составом, участники только смотрят рейтинг и историю.</p>${tileResize()}</section>
-    ${owner ? `<section class="db-tile card wrap" data-tile="invites" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Приглашения</h2>
+    ${owner ? `<section class="db-tile card wrap" data-tile="invites" style="grid-column:span 12">${tileBar()}<h2>Приглашения</h2>
     ${iv.data.length ? `<table>${invRows}</table>` : '<p class="mut">Активных приглашений нет.</p>'}
     <p class="mut">Ссылка действует 7 дней и подходит для нескольких человек. Чтобы по ней могли зайти другие, сайт должен быть доступен из интернета, а не только на твоём компьютере.</p>${tileResize()}</section>` : ''}
     </div>`;
@@ -9675,13 +9702,13 @@ async function viewNotifs() {
   const types = ['all','unread',...Object.keys(NOTIF_LABELS)];
   const list = (data || []).filter(n => notifFilter === 'all' ? true : notifFilter === 'unread' ? !n.read_at : n.type === notifFilter);
   body.innerHTML = `<div class="db-tiles" id="notifs_tiles">
-    <section class="db-tile card" data-tile="filters" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2>Уведомления</h2><div class="row" style="gap:8px;flex-wrap:wrap">
+    <section class="db-tile card" data-tile="filters" style="grid-column:span 12">${tileBar()}<div class="top"><h2>Уведомления</h2><div class="row" style="gap:8px;flex-wrap:wrap">
       ${data.some(n => !n.read_at) ? '<button class="ghost" id="nall">Прочитать все</button>' : ''}
       ${data.some(n => n.read_at) ? '<button class="ghost" id="nclear">Удалить прочитанные</button>' : ''}
       <button class="ghost" id="nprefs">Настройки</button></div></div>
       <div class="row nf-filters" style="gap:6px;flex-wrap:wrap;margin:10px 0">${types.map(t => `<button class="ghost ${notifFilter===t?'on':''}" data-nf="${t}">${esc(t==='all'?'Все':t==='unread'?'Непрочитанные':(NOTIF_LABELS[t]||t))}</button>`).join('')}</div>
       <div id="npanel" hidden class="card" style="margin:10px 0;padding:12px"></div>${tileResize()}</section>
-    <section class="db-tile card" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}
+    <section class="db-tile card" data-tile="list" style="grid-column:span 12">${tileBar()}
       ${list.length ? list.map(n => `<div class="msg ${n.read_at ? '' : 'unread'}" data-n="${escAttr(n.id)}">
         <div class="brand"><b>${ICON[n.type] || ICONS.bell} ${esc(LABEL[n.type] || n.type)}</b>
           <span class="mut">${fmtTime(n.created_at)}</span></div>
@@ -12218,7 +12245,7 @@ async function viewEvents() {
   body.innerHTML = `<div class="pg-head"><div><h1>События и турниры</h1><p>Календарь клана, дропы, турниры и RSVP.</p></div>
     <div class="pg-head-actions"><button class="ghost" id="events_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button></div></div>
     <div class="db-tiles" id="events_tiles">
-    <section class="db-tile card" data-tile="calendar" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2>Календарь</h2><div class="row">
+    <section class="db-tile card" data-tile="calendar" style="grid-column:span 12">${tileBar()}<div class="top"><h2>Календарь</h2><div class="row">
     <button class="ghost" id="cal_prev">←</button><b>${esc(title)}</b><button class="ghost" id="cal_next">→</button>
     <button class="ghost ${calMode==='week'?'on':''}" id="cal_week">Неделя</button><button class="ghost ${calMode==='month'?'on':''}" id="cal_month">Месяц</button>
     <button class="ghost" id="evn_new" ${canEdit() ? '' : 'disabled'}>+ Событие</button><button class="ghost" id="tour_new_btn" ${canEdit() ? '' : 'disabled'}>+ Турнир</button><button class="ghost" id="zone_new" ${canEdit() ? '' : 'disabled'}>+ Зона</button></div></div>
@@ -12227,12 +12254,12 @@ async function viewEvents() {
       <select id="cal_rsvp"><option value="all">Любой RSVP</option>${Object.entries(RSVP).map(([k,v])=>`<option value="${k}" ${calRsvpFilter===k?'selected':''}>Мой RSVP: ${esc(v)}</option>`).join('')}</select>
     </div>
     <div class="calgrid ${calMode==='month'?'month':''}">${cells}</div>${tileResize()}</section>
-    <section class="db-tile" data-tile="drops" draggable="true" style="grid-column:span 6">${tileBar()}${dropsScheduleCard}${tileResize()}</section>
-    <section class="db-tile" data-tile="dropmap" draggable="true" style="grid-column:span 6">${tileBar()}${dropCard}${tileResize()}</section>
-    ${form ? `<section class="db-tile" data-tile="event_form" draggable="true" style="grid-column:span 12">${tileBar()}${form}${tileResize()}</section>` : ''}
-    <section class="db-tile" data-tile="tournaments" draggable="true" style="grid-column:span 12">${tileBar()}${tourCard}${tileResize()}</section>
-    <section class="db-tile" data-tile="zone" draggable="true" style="grid-column:span 12">${tileBar()}${zoneCard}${tileResize()}</section>
-    <section class="db-tile" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}${filtered.length ? filtered.map(card).join('') : `<div class="card empty"><div class="eico">${ICONS.cal}</div><h3>Событий нет</h3><p>Измени фильтры или создай новое событие.</p></div>`}${tileResize()}</section>
+    <section class="db-tile" data-tile="drops" style="grid-column:span 6">${tileBar()}${dropsScheduleCard}${tileResize()}</section>
+    <section class="db-tile" data-tile="dropmap" style="grid-column:span 6">${tileBar()}${dropCard}${tileResize()}</section>
+    ${form ? `<section class="db-tile" data-tile="event_form" style="grid-column:span 12">${tileBar()}${form}${tileResize()}</section>` : ''}
+    <section class="db-tile" data-tile="tournaments" style="grid-column:span 12">${tileBar()}${tourCard}${tileResize()}</section>
+    <section class="db-tile" data-tile="zone" style="grid-column:span 12">${tileBar()}${zoneCard}${tileResize()}</section>
+    <section class="db-tile" data-tile="list" style="grid-column:span 12">${tileBar()}${filtered.length ? filtered.map(card).join('') : `<div class="card empty"><div class="eico">${ICONS.cal}</div><h3>Событий нет</h3><p>Измени фильтры или создай новое событие.</p></div>`}${tileResize()}</section>
     </div>`;
   document.getElementById('cal_prev').onclick = () => { calOffset--; viewEvents(); };
   document.getElementById('cal_next').onclick = () => { calOffset++; viewEvents(); };
