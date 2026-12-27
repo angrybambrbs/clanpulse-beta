@@ -953,9 +953,15 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .land-stats-head + .land-bento{margin-top:22px}
 @media(max-width:560px){.land-session{flex-wrap:wrap;justify-content:center;text-align:center}.land-session .ls-go{margin:4px auto 0}.land-session .ls-switch{margin:4px 0 0}}
 .role-badge{display:inline-flex;align-items:center;gap:4px;margin:0 0 3px 8px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.06em;vertical-align:middle;border:1px solid var(--bd2);color:var(--mut);background:var(--in)}
-.role-badge.owner{color:var(--warn);border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.12)}
-.role-badge.officer{color:var(--ac2);border-color:rgba(var(--ac-rgb),.45);background:var(--g1)}
+.role-badge.leader,.role-badge.owner{color:#f59e0b;border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.14)}
+.role-badge.colonel{color:#ef4444;border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.14)}
+.role-badge.officer{color:#8b5cf6;border-color:rgba(139,92,246,.5);background:rgba(139,92,246,.14)}
+.role-badge.sergeant{color:#3b82f6;border-color:rgba(59,130,246,.5);background:rgba(59,130,246,.14)}
+.role-badge.fighter{color:#10b981;border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.14)}
+.role-badge.private{color:#94a3b8;border-color:rgba(148,163,184,.5);background:rgba(148,163,184,.14)}
 .role-badge svg{width:11px;height:11px;flex:none}
+/* Drag & Drop spring & dropzone highlight */
+.drag-over{border-color:var(--ac)!important;background:rgba(var(--ac-rgb),.12)!important;transform:scale(1.01);box-shadow:0 0 20px rgba(var(--ac-rgb),.3);transition:all .2s cubic-bezier(0.175,0.885,0.32,1.275)}
 /* ===== Дашборд клана (плитки) ===== */
 .db-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
 .db-brand{display:flex;gap:12px;align-items:center}
