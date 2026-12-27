@@ -2342,6 +2342,15 @@ function showDiscordGate(action) {
   if (link) link.onclick = () => cpLinkDiscord();
 }
 
+function joinErrorText(err) {
+  const raw = (err && err.message) ? String(err.message) : String(err || 'Не удалось выполнить действие');
+  if (/discord/i.test(raw)) return 'Для вступления в клан сначала привяжи Discord к аккаунту. Кнопка «Привязать Discord» ниже.';
+  if (/профил|nickname|gear_level|не заполнен/i.test(raw)) return 'Сначала заполни игровой профиль (минимум ник и снарягу), затем повтори.';
+  if (/недействительно|просрочен|приглаш|code/i.test(raw)) return 'Приглашение не найдено или просрочено. Попроси лидера клана прислать новую ссылку.';
+  if (/уже подал|уже отправ|pending|заявк/i.test(raw)) return 'Ты уже подавал заявку в этот клан. Статус смотри во вкладке «Мои заявки».';
+  if (/мест|свободн|полон|slots/i.test(raw)) return 'Свободных мест в клане сейчас нет. Попробуй другой клан или напиши лидеру.';
+  return raw;
+}
 function requireDiscord(action) {
   if (hasDiscord()) return true;
   showDiscordGate(action);
@@ -2635,6 +2644,7 @@ function showLanding(errText, invited) {
     { v: 'v22.75', date: '8 декабря', t: 'Калькулятор ТТК', d: 'Новая вкладка: время до убийства по текущей сборке, оружию и патронам. Движок и данные STALZONE Wiki, локально.', list: ['Оружие, подходящие патроны, уровень, магазин, очередь и заряженный выстрел.', 'Цель — активная сборка из калькулятора; отдельно выбирается бронепластина.', 'Результаты по голове, телу и конечностям для дистанций 0–250 м.', 'Сверено с Wiki: CR-72 с «Аккумулятором CR-380» на манекене — 1 выстрел.'] },
     { v: 'v22.74', date: '7 декабря', t: 'Итоги как в Wiki', d: 'Приведённое здоровье, скорость и общая стойкость теперь считаются и показываются как в калькуляторе STALZONE Wiki.', list: ['База скорости передвижения 100% вместо дельты.', 'Добавлена «Общая стойкость» по формуле Wiki.', 'Сверено с Wiki на сборке «Берлога-6» + «Вождь» 15 ур.: 501.83 / 84.94% / 90%.'] },
     { v: 'v22.73', date: '7 декабря', t: 'Данные из STALZONE Wiki', d: 'Справочник калькулятора собран заново по Wiki: контейнеры, рюкзаки, броня, артефакты и усиления.', list: ['Все ID, названия, цвета и статы — из страниц STALZONE Wiki.', 'Добавлены недостающие предметы: «Рюкзак», «Мобильный лагерь», «Регалий» и другие.', 'Старые сборки по ID автоматически открываются с новыми предметами.'] },
+    { v: 'v22.101', date: '27 декабря', t: 'Как вступить в клан', d: 'Пошаговый онбординг для новичков без клана.', list: ['Три понятных шага: привязать Discord, заполнить профиль, выбрать клан.', 'Привязать Discord можно прямо на экране заявки, до её отправки.', 'Понятные подсказки вместо сырых ошибок БД и ссылка на «Мои заявки».', 'После заполнения профиля возврат к выбранному клану.'] },
     { v: 'v22.98', date: '27 декабря', t: 'Роли, права и плитки беты', d: 'Шесть ролей в команде, отдельная панель прав и починка плиток.', list: ['Лидер (несколько, без передачи владения), полковник, офицер, сержант, боец, рядовой.', 'Отдельная вкладка «Права ролей»: приглашения, управление участниками, настройки и другие действия.', 'Убраны личные настройки бота и шестерёнка настроек сайта.', 'Перетаскивание плиток в обе стороны и ресайз по краю/углу.'] },
     { v: 'v22.72', date: '7 декабря', t: 'Личные настройки бота', d: 'В профиле: дайджест в Discord и тихие часы; настройки только ваши.', list: ['`dm_digest`/`quiet_hours` в `notif_prefs`.', 'Бот шлёт дайджест в DM и соблюдает тихие часы.', 'Сайт тоже не показывает тосты в тихие часы.'] },
     { v: 'v22.71', date: '6 декабря', t: 'Убранные не в списке', d: 'Таблица «Состав» показывает только активных; архив — по кнопке «Убранные».', list: ['После «Убрать» строка сразу исчезает.', 'Кнопка «Убранные» показывает архив и «Вернуть».'] },
@@ -2741,7 +2751,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.100</b></div>
+    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.101</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Нашли баг?" aria-label="Нашли баг?">🐞<span class="lbl"> Нашли баг?</span></button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок" title="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Крупный текст" title="Крупный текст">[М]</button>
         <button class="ghost" data-snow-toggle aria-pressed="${(typeof cpSnowOn === 'function' ? cpSnowOn() : true) ? 'true' : 'false'}" title="Отключить снег" aria-label="Отключить снег">❄</button>
@@ -2810,7 +2820,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="changelog.html">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.100</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.101</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -3720,7 +3730,7 @@ async function viewStart() {
     const code = (raw.match(/invite=([0-9a-f]+)/i) || [])[1] || raw;
     if (!code) return;
     const { error } = await sb.rpc('join_clan', { p_code: code });
-    if (error) return document.getElementById('ie').textContent = error.message;
+    if (error) return document.getElementById('ie').textContent = joinErrorText(error);
     await openCabinet();
   };
 }
@@ -3926,11 +3936,13 @@ async function viewProfile() {
     const { error: e } = await sb.from('profiles').upsert(row);
     if (e) return alert(e.message);
     alert('Профиль сохранён');
+    if (returnToClan) { openClan = returnToClan; returnToClan = null; tab = 'search'; saveTab(); renderHub(); }
   };
 }
 const F0 = { q: '', tier: '', tpw: '', faction: '', goal: '', bpw: '', gear: '', kd: '', ehp: '', speed: '', nomic: false, verified: false, slots: false, sort: 'tier' };
 const F = Object.assign({ init: false }, F0);
 let openClan = null;
+let returnToClan = null;
 const TIER_OPTS = { S: 'Только S', A: 'A и выше', B: 'B и выше', C: 'C и выше', D: 'D и выше', E: 'E и выше' };
 const TPW_OPTS = { 1: 'Турниры: от 1', 2: 'Турниры: от 2', 3: 'Турниры: 3' };
 const BPW_OPTS = { 1: 'От 1 в неделю', 2: 'От 2 в неделю', 3: '3 в неделю' };
@@ -4001,16 +4013,26 @@ async function viewSearch() {
   const profFields = ['gear_level', 'kd', 'ehp', 'speed'];
   const filled = profFields.filter(k => prof && prof[k] !== null && prof[k] !== undefined && prof[k] !== '').length;
   const profPct = Math.round(filled / profFields.length * 100);
+  const discordOk = hasDiscord();
+  const appsCount = (ap.data || []).length;
   const welcome = clan ? '' : `<div class="card onboard">
-      <div class="top"><h2 style="margin:0">Добро пожаловать, ${esc(nick0)}</h2><span class="chip">Ты без клана</span></div>
-      <p class="mut" style="margin-top:8px">Найди команду ниже, создай свою или введи приглашение. Чем полнее профиль — тем охотнее лидер ответит на заявку.</p>
+      <div class="top"><h2 style="margin:0">Как вступить в клан</h2><span class="chip">Ты без клана</span></div>
+      <p class="mut" style="margin-top:8px">Привет, ${esc(nick0)}! Всего 3 шага. Сначала привяжи Discord — без него бот не сможет добавить тебя в клан.</p>
       <div class="onboard-grid">
-        <button class="onb" data-go="search"><b>Найти клан</b><span>Подбор по твоим показателям</span></button>
-        <button class="onb" data-go="start"><b>Создать клан</b><span>Стань лидером за минуту</span></button>
-        <button class="onb" data-go="profile"><b>Заполнить профиль</b><span>Готово: ${profPct}%</span></button>
+        <button class="onb" id="onb_discord"><b>${discordOk ? '✓ Discord привязан' : '1. Привязать Discord'}</b><span>${discordOk ? 'Можно подавать заявки' : 'Обязательно для вступления'}</span></button>
+        <button class="onb" data-go="profile"><b>${profPct >= 75 ? '✓ Профиль заполнен' : '2. Заполнить профиль'}</b><span>Готово: ${profPct}% · лидер увидит твою снарягу</span></button>
+        <button class="onb" data-go="search"><b>3. Выбрать клан</b><span>Список кланов сразу под этой подсказкой</span></button>
       </div>
-      <div class="row" style="margin-top:12px"><input id="onb_invite" placeholder="Код или ссылка приглашения"><button id="onb_join">Вступить</button></div>
-      <p class="mut" id="onb_note" style="margin-top:6px"></p>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd2)">
+        <b>Есть приглашение от лидера?</b>
+        <p class="mut" style="margin:4px 0 8px">Вставь код или ссылку — вступишь сразу, без заявки. Discord всё равно нужен.</p>
+        <div class="row"><input id="onb_invite" placeholder="Код или ссылка приглашения"><button id="onb_join">Вступить по приглашению</button></div>
+        <p class="mut" id="onb_note" style="margin-top:6px"></p>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="ghost" data-go="myapps">Мои заявки${appsCount ? ' (' + appsCount + ')' : ''}</button>
+        <button class="ghost" data-go="start">Создать свой клан</button>
+      </div>
     </div>`;
   body.innerHTML = welcome + `<div class="sbar">
       <input class="sq" data-f="q" placeholder="Поиск по названию" value="${esc(F.q)}">
@@ -4030,6 +4052,8 @@ async function viewSearch() {
       <h3>Порядок</h3>${fld('Сортировка', sel('sort', SORTS))}
       <div class="sfoot"><button class="ghost" id="freset">Сбросить всё</button><button id="fshow">Показать</button></div>
     </div>`;
+  const onbDiscord = document.getElementById('onb_discord');
+  if (onbDiscord) onbDiscord.onclick = () => discordOk ? toast('Discord уже привязан', 'ok') : cpLinkDiscord();
   body.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
     if (b.dataset.go === 'search') { const s = document.querySelector('.sbar'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     tab = b.dataset.go; saveTab(); renderHub();
@@ -4041,7 +4065,7 @@ async function viewSearch() {
     const code = (raw.match(/invite=([0-9a-f]+)/i) || [])[1] || raw;
     if (!code) return alert('Введи код или ссылку приглашения');
     const { error } = await sb.rpc('join_clan', { p_code: code });
-    if (error) { document.getElementById('onb_note').textContent = error.message; return; }
+    if (error) { document.getElementById('onb_note').textContent = joinErrorText(error); return; }
     await openCabinet();
     toast('Ты вступил в клан', 'ok');
   };
@@ -4074,9 +4098,11 @@ function viewClanProfile(body, c, prof, applied) {
   const reqs = prof ? fitHtml(fitList(c, prof, 'у тебя')) : '';
   const plain = [`Снаряга от: ${GEAR[c.min_gear_level]}`, c.min_kd ? `K/D от ${c.min_kd}` : '', c.min_ehp ? `Приведёнка от ${c.min_ehp}` : '',
     c.min_speed ? `Скорость от ${c.min_speed}` : '', c.needs_mic ? 'Нужен микрофон' : ''].filter(Boolean).map(t => `<p>• ${t}</p>`).join('');
+  const discordOk = hasDiscord();
+  const discordNote = discordOk ? '' : `<div class="card" style="border-color:rgba(251,191,36,.45);margin-bottom:10px"><b>Сначала привяжи Discord</b><p class="mut" style="margin:4px 0 8px">Без Discord бот не сможет добавить тебя в клан. Почта и Google останутся для входа.</p><button id="bind_discord">${CP_ICON_DISCORD} Привязать Discord</button></div>`;
   let apply;
-  if (applied.has(c.id)) apply = '<p class="mut">Заявка отправлена. Ответ смотри во вкладке «Мои заявки».</p>';
-  else if (!prof) apply = '<p class="mut">Чтобы подать заявку, сначала заполни игровой профиль: лидер увидит твою снарягу и показатели.</p><button id="toprof">Заполнить профиль</button>';
+  if (applied.has(c.id)) apply = '<p class="mut">Заявка отправлена. Ответ смотри во вкладке «Мои заявки».</p><button class="ghost" data-go="myapps">Открыть мои заявки →</button>';
+  else if (!prof) apply = '<p class="mut">Чтобы подать заявку, сначала заполни игровой профиль: лидер увидит твою снарягу и показатели.</p><button id="toprof">Заполнить профиль и вернуться сюда</button>';
   else apply = `${fld('Сообщение лидеру (необязательно)', '<textarea id="amsg" maxlength="500" placeholder="Расскажи, чем можешь быть полезен клану"></textarea>')}<button id="apply">Подать заявку</button>`;
   body.innerHTML = `<button class="ghost" id="cback">← К списку кланов</button>
     <div class="card" style="margin-top:12px"><div class="brand" style="align-items:flex-start;gap:14px">${clanAv(c, 'lg')}
@@ -4086,19 +4112,22 @@ function viewClanProfile(body, c, prof, applied) {
     <div class="card"><h2>Чем занимается клан</h2><div>${(c.goals || []).map(g => `<span class="chip">${esc(GOALS[g])}</span>`).join('') || '<span class="mut">Цель не указана</span>'}</div>
       <p class="mut">Турниров в неделю: ${c.tournaments_per_week ?? 0} · потасовок в неделю: ${c.brawls_per_week ?? 0}</p></div>
     <div class="card"><h2>Требования${prof ? ' и твои показатели' : ''}</h2>${reqs || plain}</div>
-    <div class="card"><h2>Заявка</h2>${apply}
+    <div class="card"><h2>Заявка</h2>${discordNote}${apply}
       ${c.owner_id && c.owner_id !== user.id ? '<div class="row" style="margin-top:10px"><button class="ghost" id="dmlead">Написать лидеру</button></div>' : ''}</div>`;
   document.getElementById('cback').onclick = () => { openClan = null; viewSearch(); };
   const dm = document.getElementById('dmlead');
   if (dm) dm.onclick = () => openDm(c.owner_id);
+  const bd = document.getElementById('bind_discord');
+  if (bd) bd.onclick = () => cpLinkDiscord();
+  body.querySelectorAll('[data-go="myapps"]').forEach(b => b.onclick = () => { tab = 'myapps'; saveTab(); renderHub(); });
   const tp = document.getElementById('toprof');
-  if (tp) tp.onclick = () => { tab = 'profile'; renderHub(); };
+  if (tp) tp.onclick = () => { returnToClan = c.id; tab = 'profile'; saveTab(); renderHub(); };
   const ap = document.getElementById('apply');
   if (ap) ap.onclick = async () => {
     if (!requireDiscord('Заявка в клан')) return;
     const { error } = await sb.rpc('apply_to_clan', { cid: c.id, msg: val('amsg') });
-    if (error) return alert(error.message);
-    alert('Заявка отправлена');
+    if (error) return alert(joinErrorText(error));
+    toast('Заявка отправлена. Статус — в «Моих заявках»', 'ok');
     viewSearch();
   };
 }
