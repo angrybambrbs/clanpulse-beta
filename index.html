@@ -1843,7 +1843,7 @@ window.alert = text => toast(text);
 const plural = (n, one, few, many) => { const m = n % 100, k = n % 10; return n + ' ' + (m > 10 && m < 20 ? many : k === 1 ? one : k >= 2 && k <= 4 ? few : many); };
 
 let myRole = 'viewer';
-const canEdit = () => myRole === 'owner' || myRole === 'officer';
+const canEdit = () => myRole === 'owner' || ['match','roster','events','settings','apps','treasury','tactics','polls','audit','chat','invites','members'].some(p => can(p));
 const CLAN_ROLES = [
   ['leader', 'Лидер'], ['colonel', 'Полковник'], ['officer', 'Офицер'],
   ['sergeant', 'Сержант'], ['fighter', 'Боец'], ['private', 'Рядовой']
@@ -1867,6 +1867,15 @@ let clanPerms = {};
 let myFieldRole = 'private';
 const can = p => myRole === 'owner' ? true
   : (p in clanPerms ? clanPerms[p] === true : (CLAN_ROLE_DEFAULT[myFieldRole] || []).includes(p));
+async function refreshMyPerms() {
+  if (!clan || !user) return;
+  const cm = await safe(() => sb.from('clan_members').select('role, rank').eq('clan_id', clan.id).eq('user_id', user.id).maybeSingle(), { data: null });
+  if (cm.data) { myRole = cm.data.role; myFieldRole = teamRoleOf(cm.data); }
+  const pp = await safe(() => sb.from('clan_role_permissions').select('role,perm,allowed').eq('clan_id', clan.id).in('role', [myFieldRole, myRole]), { data: [] });
+  const mine = (pp.data || []).filter(r => r.role === myFieldRole);
+  const legacy = mine.length ? mine : (pp.data || []).filter(r => r.role === myRole);
+  clanPerms = Object.fromEntries(legacy.map(r => [r.perm, !!r.allowed]));
+}
 const ROLE = { owner: 'владелец', officer: 'офицер', viewer: 'участник' };
 const TEAM_ROLE = {
   leader:   { label: 'Лидер',     dbRole: 'owner',   rank: 'LEADER' },
@@ -2422,6 +2431,7 @@ async function openCabinet() {
   const minePerms = (pp.data || []).filter(r => r.role === myFieldRole);
   const legacyPerms = minePerms.length ? minePerms : (pp.data || []).filter(r => r.role === myRole);
   clanPerms = Object.fromEntries(legacyPerms.map(r => [r.perm, !!r.allowed]));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMyPerms().then(render); });
   await safe(() => sb.rpc('touch_member', { cid: clan.id }), null);
   render();
   if (note) alert(note);
@@ -2493,7 +2503,7 @@ function showLanding(errText, invited) {
   const loginLabel = user ? 'Открыть кабинет' : 'Войти в ClanPulse';
   const md = user ? (user.user_metadata || {}) : {};
   const nick = md.name || md.nickname || md.full_name || (user ? String(user.email || 'Игрок').split('@')[0] : 'Игрок');
-  const roleText = myRole === 'owner' ? 'лидер клана' : myRole === 'officer' ? 'офицер' : myRole === 'viewer' ? 'участник' : '';
+  const roleText = (TEAM_ROLE[myFieldRole] || {}).label || ROLE[myRole] || '';
   const sessionBar = user ? `<div class="land-session" data-reveal>
     ${md.avatar_url ? `<img class="av sm" referrerpolicy="no-referrer" src="${esc(md.avatar_url)}" alt="">` : `<div class="av ph sm">${esc(String(nick).slice(0, 2).toUpperCase())}</div>`}
     <div class="ls-txt"><b>Ты в аккаунте${roleText ? ' · ' + roleText : ''}</b><span>${esc(nick)}${clan ? ' · ' + esc(clan.name) : ''}</span></div>
@@ -2539,7 +2549,7 @@ function showLanding(errText, invited) {
       'На уровне базы join_clan/apply_to_clan тоже требуют привязанный Discord для клан-функций.'
     ] },
     { v: 'v22.98', date: '13 декабря', t: 'Вход по коду прямо на сайте', d: 'После запроса письма появляется поле для 6-значного кода — вход происходит в том браузере, где открыт сайт.', list: ['Добавлено поле кода из письма в окне входа.', 'Код подтверждается на сайте, телефон и другое устройство не нужны.', 'Ссылка из письма и вход через Google/Discord остались на месте.'] },
-    { v: 'v22.97', date: '11 декабря', t: 'Возврат на последнюю вкладку', d: 'Если закрыть сайт или браузер из кабинета, при следующем открытии приложение сразу вернёт тебя на ту же вкладку.', list: [
+    { v: 'v22.98', date: '11 декабря', t: 'Возврат на последнюю вкладку', d: 'Если закрыть сайт или браузер из кабинета, при следующем открытии приложение сразу вернёт тебя на ту же вкладку.', list: [
       'Запоминается, что ты был внутри приложения, и последняя открытая вкладка — календарь, чат, тактика и любая другая.',
       'Если уйти на главную намеренно, следующий запуск останется на главной; ссылки с якорем раздела тоже открывают главную.',
       'Общие ссылки на сборки и параметр ?tab= продолжили работать как раньше.'
@@ -2625,6 +2635,7 @@ function showLanding(errText, invited) {
     { v: 'v22.75', date: '8 декабря', t: 'Калькулятор ТТК', d: 'Новая вкладка: время до убийства по текущей сборке, оружию и патронам. Движок и данные STALZONE Wiki, локально.', list: ['Оружие, подходящие патроны, уровень, магазин, очередь и заряженный выстрел.', 'Цель — активная сборка из калькулятора; отдельно выбирается бронепластина.', 'Результаты по голове, телу и конечностям для дистанций 0–250 м.', 'Сверено с Wiki: CR-72 с «Аккумулятором CR-380» на манекене — 1 выстрел.'] },
     { v: 'v22.74', date: '7 декабря', t: 'Итоги как в Wiki', d: 'Приведённое здоровье, скорость и общая стойкость теперь считаются и показываются как в калькуляторе STALZONE Wiki.', list: ['База скорости передвижения 100% вместо дельты.', 'Добавлена «Общая стойкость» по формуле Wiki.', 'Сверено с Wiki на сборке «Берлога-6» + «Вождь» 15 ур.: 501.83 / 84.94% / 90%.'] },
     { v: 'v22.73', date: '7 декабря', t: 'Данные из STALZONE Wiki', d: 'Справочник калькулятора собран заново по Wiki: контейнеры, рюкзаки, броня, артефакты и усиления.', list: ['Все ID, названия, цвета и статы — из страниц STALZONE Wiki.', 'Добавлены недостающие предметы: «Рюкзак», «Мобильный лагерь», «Регалий» и другие.', 'Старые сборки по ID автоматически открываются с новыми предметами.'] },
+    { v: 'v22.98', date: '27 декабря', t: 'Роли, права и плитки беты', d: 'Шесть ролей в команде, отдельная панель прав и починка плиток.', list: ['Лидер (несколько, без передачи владения), полковник, офицер, сержант, боец, рядовой.', 'Отдельная вкладка «Права ролей»: приглашения, управление участниками, настройки и другие действия.', 'Убраны личные настройки бота и шестерёнка настроек сайта.', 'Перетаскивание плиток в обе стороны и ресайз по краю/углу.'] },
     { v: 'v22.72', date: '7 декабря', t: 'Личные настройки бота', d: 'В профиле: дайджест в Discord и тихие часы; настройки только ваши.', list: ['`dm_digest`/`quiet_hours` в `notif_prefs`.', 'Бот шлёт дайджест в DM и соблюдает тихие часы.', 'Сайт тоже не показывает тосты в тихие часы.'] },
     { v: 'v22.71', date: '6 декабря', t: 'Убранные не в списке', d: 'Таблица «Состав» показывает только активных; архив — по кнопке «Убранные».', list: ['После «Убрать» строка сразу исчезает.', 'Кнопка «Убранные» показывает архив и «Вернуть».'] },
     { v: 'v22.70', date: '6 декабря', t: 'Свою запись может убрать сам', d: 'Участник может удалить автоматически созданную запись со своим Discord-именем.', list: ['RPC разрешает удаление своей записи по user_id.', 'Кнопки «Убрать»/«Удалить» доступны владельцу записи.'] },
@@ -3236,7 +3247,7 @@ function shell(title, tabs, views, again, icon, primary) {
   const quickIds = getQuickIds(_quickDefault, tabs);
   const quick = quickIds.filter(id => label[id]).map(id => `<button class="ghost ${tab === id ? 'on' : ''}" data-t="${id}">${NAV_ICON[id] || ''}<span class="ql">${esc(label[id])}</span></button>`).join('')
     + `<button class="ghost quick-edit" id="quick_edit" title="Настроить быстрый доступ" aria-label="Настроить быстрый доступ">${svg(14,'<path d="M12.3 6.3 17.7 11.7 8 21.4 2.6 16z"/><path d="m14.5 4.1 2.1-2.1a1.5 1.5 0 0 1 2.1 0l3.3 3.3a1.5 1.5 0 0 1 0 2.1l-2.1 2.1z"/>')}</button>`;
-  const roleBadge = clan && myRole !== 'viewer' ? `<span class="role-badge ${myRole}">${myRole === 'owner' ? svg(11, '<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>') + 'Лидер клана' : svg(11, '<path d="M12 2 4 6v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6z"/>') + 'Офицер'}</span>` : '';
+  const roleBadge = clan && myFieldRole !== 'private' ? `<span class="role-badge ${myRole}">${svg(11, '<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>') + esc((TEAM_ROLE[myFieldRole] || {}).label || ROLE[myRole] || '')}</span>` : '';
   const cur = curAccent();
   const accRow = `<div class="acc-row" role="group" aria-label="Цветовая схема сайта"><span class="alab">Акцент</span>${Object.entries(ACCENTS).map(([k, v]) => `<button class="acsw ${cur === k ? 'on' : ''}" data-accent="${k}" style="--sw:${v[1]}" aria-label="Акцент: ${esc(v[0])}" aria-pressed="${cur === k}"></button>`).join('')}
     <label class="acsw acsw-custom" title="Свой цвет" aria-label="Свой цвет"><input type="color" data-custom-color value="${esc(hexFromCurrent())}"></label></div>`;
@@ -3424,7 +3435,7 @@ async function viewPolls() {
   body.innerHTML = pgHead('Опросы клана', 'Один голос на участника. Решения принимаются сообществом, права не меняются.', '<button class="ghost" id="polls_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>')
     + `<div class="db-tiles" id="polls_tiles">`
     + createCard
-    + `<section class="db-tile" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}<div>${cards || `<div class="card empty"><div class="eico">${ICONS.chart}</div><h3>Опросов пока нет</h3><p>${canEdit() ? 'Создай первый опрос выше.' : 'Лидер или офицер ещё не создал ни одного опроса.'}</p></div>`}</div>${tileResize()}</section>`
+    + `<section class="db-tile" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}<div>${cards || `<div class="card empty"><div class="eico">${ICONS.chart}</div><h3>Опросов пока нет</h3><p>${can('polls') ? 'Создай первый опрос выше.' : 'Лидер или офицер ещё не создал ни одного опроса.'}</p></div>`}</div>${tileResize()}</section>`
     + `</div>`;
   initTiles(body.querySelector('#polls_tiles'), 'polls');
   const plr = body.querySelector('#polls_layout_reset');
@@ -4133,8 +4144,8 @@ async function viewClanCard(cid, backFn) {
   const ver = c.verified_tier ? 'Подтверждён' : 'Без верификации';
   const own = clan && cid === clan.id;
   const actions = [];
-  if (canEdit() && own) actions.push('<button id="ccranks">Состав и звания →</button>');
-  if (canEdit() && own && myRole === 'owner') actions.push('<button class="ghost" id="ccedit">Настройки клана</button>');
+  if (can('roster') && own) actions.push('<button id="ccranks">Состав и звания →</button>');
+  if (can('settings') && own && myRole === 'owner') actions.push('<button class="ghost" id="ccedit">Настройки клана</button>');
   if (c.owner_id && c.owner_id !== user.id) actions.push('<button class="ghost" id="ccdm">Написать лидеру</button>');
   body.innerHTML = `
     <div class="db-tiles" id="clan_tiles">
@@ -4186,7 +4197,7 @@ async function viewClanCard(cid, backFn) {
         <h3 style="margin:0 0 10px">Контакты и ссылки</h3>
         ${c.contact ? `<p style="margin:0 0 10px"><span class="mut">Контакт:</span> ${esc(c.contact)}</p>` : '<p class="mut" style="margin:0 0 10px">Контакт не указан.</p>'}
         ${linksHtml(c.links) || '<p class="mut" style="margin:0">Ссылки не добавлены.</p>'}
-        ${own && canEdit() ? '<p class="mut" style="margin-top:12px;font-size:12px">Звания и фракции игроков меняются в разделе «Состав» (для игроков с привязкой Discord).</p>' : ''}
+        ${own && can('roster') ? '<p class="mut" style="margin-top:12px;font-size:12px">Звания и фракции игроков меняются в разделе «Состав» (для игроков с привязкой Discord).</p>' : ''}
         ${tileResize()}
       </section>
     </div>`;
@@ -4448,7 +4459,7 @@ async function viewGlobalChat() {
     log.innerHTML = list.length ? list.map(m => {
       const mine = m.user_id === user.id;
       const av = avImg(m.avatar_url,'sm') || `<span class="av ph sm">${esc((m.nick||'П').slice(0,2).toUpperCase())}</span>`;
-      const pinBtn = canEdit() ? `<button class="msg-tool" data-pinmsg="${escAttr(m.id)}">${m.pinned_at?'Открепить':'Закрепить'}</button>` : '';
+      const pinBtn = can('chat') ? `<button class="msg-tool" data-pinmsg="${escAttr(m.id)}">${m.pinned_at?'Открепить':'Закрепить'}</button>` : '';
       const delBtn = mine ? `<button class="msg-tool" data-delmsg="${escAttr(m.id)}">Удалить</button>` : '';
       return `<div class="bub ${mine?'me':''}" data-msgid="${escAttr(m.id)}">
         <button class="gavatar" data-user="${escAttr(m.user_id)}" data-gname="${escAttr(m.nick||'')}" data-gavatar="${escAttr(m.avatar_url||'')}" aria-label="Профиль">${av}</button>
@@ -4477,7 +4488,7 @@ async function viewGlobalChat() {
     .on('broadcast', { event: 'typing' }, p => { const v=p.payload||{}; if (v.nick && v.nick !== tacNick()) showTyping(v.nick); }).subscribe();
   showTyping = wireTyping(globalChan, document.getElementById('gmsg'), typing, 'global', fn => { showTyping = fn; });
   mentionDropdown(document.getElementById('gmsg'), () => chatNames);
-  attachMenu(document.querySelector('#gattach').parentElement, sendRaw, canEdit());
+  attachMenu(document.querySelector('#gattach').parentElement, sendRaw, can('chat'));
   const send = async () => { sendRaw(val('gmsg').trim()); };
   async function sendRaw(t) {
     if (!t) return;
@@ -4520,11 +4531,11 @@ async function viewApps() {
   if (apps.error) return body.innerHTML = failBox(apps.error);
   const claims = cr.data || [];
   let claimProfiles = {};
-  if (claims.length && canEdit()) {
+  if (claims.length && can('apps')) {
     const pr = await sb.from('profiles').select('user_id,nickname,avatar_url').in('user_id', claims.map(c => c.user_id));
     claimProfiles = Object.fromEntries((pr.data || []).map(p => [p.user_id, p]));
   }
-  const claimsHtml = canEdit() && claims.length ? `<div class="card"><h2>Запросы на привязку ников</h2>
+  const claimsHtml = can('apps') && claims.length ? `<div class="card"><h2>Запросы на привязку ников</h2>
     <p class="mut">Игрок просит связать игровой ник со своим аккаунтом. Подтверди, если это действительно он.</p>
     ${claims.map(c => {
       const p = claimProfiles[c.user_id] || {};
@@ -5017,8 +5028,7 @@ async function viewRolePerms() {
     });
     const { error } = await sb.from('clan_role_permissions').upsert(rowsOut, { onConflict: 'clan_id,role,perm' });
     if (error) return alert(error.message);
-    const fresh = await sb.from('clan_role_permissions').select('perm,allowed').eq('clan_id', clan.id).eq('role', myFieldRole);
-    clanPerms = Object.fromEntries((fresh.data || []).map(r => [r.perm, !!r.allowed]));
+    await refreshMyPerms();
     toast('Права ролей сохранены');
   };
 }
@@ -5282,7 +5292,7 @@ async function viewStats() {
     <div class="row"><label class="fld" style="flex:1"><span>Сезон A</span><select id="cmp_a">${seasonOpts}</select></label><label class="fld" style="flex:1"><span>Сезон B</span><select id="cmp_b">${seasonOpts}</select></label></div>
     <div id="season_compare_body" class="wrap"><p class="mut">Выбери два сезона для сравнения.</p></div>
     <h3 style="font-size:14px;margin:14px 0 8px">Прогресс игроков (K/D: первая половина → вторая)</h3>${progressRows}${tileResize()}</section>`;
-  const seasonCard = `<section class="db-tile card" data-tile="season" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h3>Сезон ${esc(season.name)}</h3><div class="mut">${season.start} — ${season.end}</div></div><p class="mut">Косметические награды по итогам сезона. Роли не меняются автоматически.</p>${seasonRows.length?`<div class="wrap"><table><tr><th>#</th><th>Игрок</th><th>Очки</th><th>MVP</th><th>Награда</th></tr>${seasonRows.map(r=>`<tr><td>${r.rank||''}</td><td>${esc((r.players&&r.players.nick)||r.nick||'—')}</td><td>${r.score||0}</td><td>${r.mvp_count||0}</td><td>${esc(r.reward||'')}</td></tr>`).join('')}</table></div>`:'<p class="mut">Итоги сезона ещё не зафиксированы.</p>'}<div class="row" style="margin-top:10px">${canEdit()?'<button class="ghost" id="season_finalize">Зафиксировать сезон</button>':''}</div><h4 style="margin-top:14px">Зал славы</h4>${hall.length?hall.map(h=>`<div class="rowline"><span><b>${esc(h.name)}</b> <span class="mut">${esc(h.starts_at||'')}—${esc(h.ends_at||'')}</span></span><span class="mut">${esc(h.status||'')}</span></div>`).join(''):'<p class="mut">Пока нет закрытых сезонов.</p>'}<${tileResize()}</section>`;
+  const seasonCard = `<section class="db-tile card" data-tile="season" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h3>Сезон ${esc(season.name)}</h3><div class="mut">${season.start} — ${season.end}</div></div><p class="mut">Косметические награды по итогам сезона. Роли не меняются автоматически.</p>${seasonRows.length?`<div class="wrap"><table><tr><th>#</th><th>Игрок</th><th>Очки</th><th>MVP</th><th>Награда</th></tr>${seasonRows.map(r=>`<tr><td>${r.rank||''}</td><td>${esc((r.players&&r.players.nick)||r.nick||'—')}</td><td>${r.score||0}</td><td>${r.mvp_count||0}</td><td>${esc(r.reward||'')}</td></tr>`).join('')}</table></div>`:'<p class="mut">Итоги сезона ещё не зафиксированы.</p>'}<div class="row" style="margin-top:10px">${can('settings')?'<button class="ghost" id="season_finalize">Зафиксировать сезон</button>':''}</div><h4 style="margin-top:14px">Зал славы</h4>${hall.length?hall.map(h=>`<div class="rowline"><span><b>${esc(h.name)}</b> <span class="mut">${esc(h.starts_at||'')}—${esc(h.ends_at||'')}</span></span><span class="mut">${esc(h.status||'')}</span></div>`).join(''):'<p class="mut">Пока нет закрытых сезонов.</p>'}<${tileResize()}</section>`;
 body.innerHTML = pgHead('Аналитика', 'Динамика боёв, винрейт и эффективность игроков.',
       `${bp(7, 'Неделя')}${bp(30, 'Месяц')}${bp(90, 'Сезон')}${bp(0, 'Всё время')}<button class="ghost" id="stats_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>`)
     + `<div class="db-tiles" id="stats_tiles">
@@ -5304,7 +5314,7 @@ body.innerHTML = pgHead('Аналитика', 'Динамика боёв, вин
   if (slr) slr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('stats')); } catch(e){} viewStats(); toast('Расположение плиток сброшено'); };
   const sf = document.getElementById('season_finalize');
   if (sf) sf.onclick = async () => {
-    if (!canEdit()) return;
+    if (!can('settings')) return;
     if (!confirm('Зафиксировать сезон ' + season.name + ' (' + season.start + ' — ' + season.end + ')? Итоги сезона будут перезаписаны.')) return;
     sf.disabled = true;
     try {
@@ -5435,13 +5445,13 @@ async function viewTreasury() {
     <td><span class="chip" style="color:${(TREASURY_KIND[r.kind] || ['', ''])[1]};border-color:${(TREASURY_KIND[r.kind] || ['', ''])[1]}">${(TREASURY_KIND[r.kind] || [String(r.kind), ''])[0]}</span></td>
     <td>${esc(r.player_nick || (r.player_id ? pname[r.player_id] || 'Игрок' : '') || '—')}</td>
     <td><b>${esc(r.amount)}</b></td><td>${esc(r.reason || '—')}</td>
-    <td>${canEdit() ? `<button class="ghost x" data-txdel="${r.id}" aria-label="Удалить">${ICONS.x}</button>` : ''}</td></tr>`).join('')
+    <td>${can('treasury') ? `<button class="ghost x" data-txdel="${r.id}" aria-label="Удалить">${ICONS.x}</button>` : ''}</td></tr>`).join('')
     : '<tr><td colspan="6" class="mut">Записей пока нет.</td></tr>';
   body.innerHTML = pgHead('Казна клана', 'Доходы, расходы и штрафы. Суммы видно всем, менять записи могут лидер и офицеры.',
-      (canEdit() ? '<button class="ghost" id="tx_addform">＋ Добавить запись</button>' : '') + '<button class="ghost" id="tx_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>')
+      (can('treasury') ? '<button class="ghost" id="tx_addform">＋ Добавить запись</button>' : '') + '<button class="ghost" id="tx_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>')
     + `<div class="db-tiles" id="treasury_tiles">
     <section class="db-tile" data-tile="kpis" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin-bottom:0">${kpi('Баланс', balance, balance >= 0 ? 'var(--ok)' : 'var(--bad)')}${kpi('Доходы', income, 'var(--ok)')}${kpi('Расходы', expense, 'var(--bad)')}${kpi('Штрафы', fine, 'var(--warn)')}</div>${tileResize()}</section>
-    ${canEdit() ? `<section class="db-tile card" data-tile="form" draggable="true" style="grid-column:span 12" id="tx_form" hidden>${tileBar()}<div class="grid">
+    ${can('treasury') ? `<section class="db-tile card" data-tile="form" draggable="true" style="grid-column:span 12" id="tx_form" hidden>${tileBar()}<div class="grid">
       ${fld('Тип', '<select id="tx_kind"><option value="income">Доход</option><option value="expense">Расход</option><option value="fine">Штраф</option></select>')}
       ${fld('Игрок', `<select id="tx_player"><option value="-1">— Клан (без игрока) —</option>${people.map((p, i) => `<option value="${i}">${esc(p.nick)}</option>`).join('')}</select>`)}
       ${fld('Сумма', '<input type="number" id="tx_amount" min="1" placeholder="Сумма">')}
@@ -5546,7 +5556,7 @@ async function viewRating() {
   if (!pl.data.length) {
     body.innerHTML = `<div class="card empty"><div class="eico">${ICONS.users}</div><h3>Состав пока пуст</h3>
       <p>Добавь игроков — и здесь появится боевая сводка, пьедестал и рейтинг активности.</p>
-      ${canEdit() ? '<button data-jump="roster">Перейти в состав</button>' : ''}</div>`;
+      ${can('roster') ? '<button data-jump="roster">Перейти в состав</button>' : ''}</div>`;
     const jump0 = body.querySelector('[data-jump]');
     if (jump0) jump0.onclick = () => { tab = 'roster'; render(); };
     return;
@@ -6067,7 +6077,7 @@ async function viewDashboard() {
   const matches = mr.data || [], players = pl.data || [], squads = sq.data || [], quests = Array.isArray(qr) ? qr : [];
   if (!players.length) {
     body.innerHTML = `<div class="card empty"><div class="eico">${ICONS.users}</div><h3>Состав пока пуст</h3>
-      <p>Добавь игроков — и здесь появится сводка клана.</p>${canEdit() ? '<button data-go="roster">Перейти в состав</button>' : ''}</div>`;
+      <p>Добавь игроков — и здесь появится сводка клана.</p>${can('roster') ? '<button data-go="roster">Перейти в состав</button>' : ''}</div>`;
     const j = body.querySelector('[data-go]'); if (j) j.onclick = () => { tab = j.dataset.go; render(); };
     return;
   }
@@ -6201,7 +6211,7 @@ async function viewHistory() {
   const err = mr.error || pr.error;
   if (err) return body.innerHTML = failBox(err);
   if (!mr.data.length) {
-    body.innerHTML = `<div class="card empty"><div class="eico">${ICONS.sword}</div><h3>Боёв пока нет</h3><p>Добавь первый бой — и в истории появятся результаты, явка и статистика игроков.</p>${canEdit() ? '<button data-jump="match">Добавить бой</button>' : ''}</div>`;
+    body.innerHTML = `<div class="card empty"><div class="eico">${ICONS.sword}</div><h3>Боёв пока нет</h3><p>Добавь первый бой — и в истории появятся результаты, явка и статистика игроков.</p>${can('match') ? '<button data-jump="match">Добавить бой</button>' : ''}</div>`;
     const jump = body.querySelector('[data-jump]');
     if (jump) jump.onclick = () => { tab = 'match'; render(); };
     return;
@@ -6230,14 +6240,14 @@ async function viewHistory() {
       ${m.team_score != null ? `<p class="mut">Очки клана: <b style="color:var(--tx)">${esc(String(m.team_score))}</b></p>` : ''}
       ${opp.length ? `<p class="mut" style="margin-bottom:2px">Противники:</p><div>${opp.map(t => `<span class="chip">${esc(t.name)} · ${nv(t.score)}${t.place ? ' (' + t.place + ' место)' : ''}</span>`).join('')}</div>` : ''}
       <div class="wrap"><table><tr><th>Игрок</th><th>K</th><th>D</th><th>П</th><th>Счёт</th></tr>${rows}</table></div>
-      ${canEdit() ? `<div class="row" style="margin-top:8px"><select id="em_${m.id}">${selOpts(MATCH_MODES, m.mode || '', 'Режим')}</select>
+      ${can('match') ? `<div class="row" style="margin-top:8px"><select id="em_${m.id}">${selOpts(MATCH_MODES, m.mode || '', 'Режим')}</select>
         <select id="emap_${m.id}">${selOpts(mapOpts, emap, 'Карта')}</select><select id="eres_${m.id}">${selOpts(RESULTS, m.result || '', 'Итог')}</select>
         <input type="number" id="epl_${m.id}" min="1" max="4" value="${m.place || ''}" placeholder="место 1–4" style="width:100px">
         <button class="ghost" data-editmeta="${m.id}">Сохранить правки</button>
         <button class="ghost" data-del="${m.id}">Удалить бой</button></div>` : ''}</details></div>`;
   };
   body.innerHTML = pgHead('История боёв', 'Последние 30 боёв клана: результаты, явка и статистика игроков.',
-      (canEdit() ? '<button class="ghost" id="h_add">Добавить бой</button>' : '') + '<button class="ghost" id="history_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>')
+      (can('match') ? '<button class="ghost" id="h_add">Добавить бой</button>' : '') + '<button class="ghost" id="history_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>')
     + `<div class="db-tiles" id="history_tiles">
       <section class="db-tile" data-tile="kpis" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin-bottom:0">
         <div class="pg-kpi" style="border-bottom:2px solid var(--ac)"><span>Боёв</span><b>${mr.data.length}</b></div>
@@ -6290,7 +6300,7 @@ async function loadSquads() {
 // не виден в отрядах и не попадает в бои. Досоздаём запись и/или привязываем user_id.
 const memberNick = (m, profiles) => ((profiles.find(p => p.user_id === m.user_id) || {}).nickname || m.display_name || '').trim().slice(0, 40);
 async function syncRoster(members, profiles, players) {
-  if (!canEdit()) return { added: 0, error: '' };
+  if (!can('roster')) return { added: 0, error: '' };
   const byUser = new Map(players.filter(p => p.active && p.user_id).map(p => [p.user_id, p]));
   const add = [], link = [];
   for (const m of members) {
@@ -6399,13 +6409,13 @@ async function viewRoster() {
   }, { k: 0, d: 0, a: 0 });
   const syncCard = orphan.length ? `<div class="card" style="border-color:var(--warn)">
     <h2>Участники без записи в составе (${orphan.length})</h2>
-    <p class="mut">Эти люди в клане, но их нет в составе: они не попадают в отряды и в бои.${canEdit() ? ' Добавь их одной кнопкой.' : ' Попроси офицера добавить их в состав.'}</p>
+    <p class="mut">Эти люди в клане, но их нет в составе: они не попадают в отряды и в бои.${can('roster') ? ' Добавь их одной кнопкой.' : ' Попроси офицера добавить их в состав.'}</p>
     <div class="row" style="margin-bottom:0">${orphan.map(m => `<span class="chip">${esc(m.display_name || memberNick(m, profiles) || 'без имени')}</span>`).join('')}</div>
-    ${canEdit() ? '<button id="rsync" style="margin-top:10px">Добавить в состав</button>' : ''}
+    ${can('roster') ? '<button id="rsync" style="margin-top:10px">Добавить в состав</button>' : ''}
     ${sync.error ? `<p class="err" style="margin-top:8px">${esc(sync.error)}</p>` : ''}</div>` : '';
   const tileReset = '<button class="ghost roster-reset" title="Сбросить расположение плиток">⟲ Плитки</button>';
-  const viewHead = pgHead('Отряды', canEdit() ? 'Перетаскивай игроков между отрядами и лавкой. Крестик ✕ в строке — убрать игрока из отряда.' : 'Расстановка игроков по отрядам на каждой карте, со статистикой и баррикадами.',
-      (canEdit() ? `<button class="ghost" id="sq_mode">${ICONS.gear} Управление</button>` : '') + tileReset);
+  const viewHead = pgHead('Отряды', can('roster') ? 'Перетаскивай игроков между отрядами и лавкой. Крестик ✕ в строке — убрать игрока из отряда.' : 'Расстановка игроков по отрядам на каждой карте, со статистикой и баррикадами.',
+      (can('roster') ? `<button class="ghost" id="sq_mode">${ICONS.gear} Управление</button>` : '') + tileReset);
   const manageHead = pgHead('Управление отрядами', `Перетаскивай игроков между отрядами и лавкой. Максимум ${SQ_CAP} отрядов на карте.`,
       `<button class="ghost" id="sq_new">${ICONS.plus} Новый отряд</button><button class="ghost" id="sq_copy">${ICONS.file} Копировать</button>
        <button class="ghost" id="sq_clear">${ICONS.x} Очистить</button><button class="ghost" id="sq_all">${ICONS.x} Очистить всё</button>
@@ -6417,7 +6427,7 @@ async function viewRoster() {
       <span class="sq2-name">${esc(x.name)}</span>
       <span class="sq2-chip" title="Соотношение убийств к смертям всего отряда">K/D ${kdOf(s)}</span><span class="sq2-chip" title="Всего убийств отряда">K ${s.k}</span></div>
       <div class="sq2-tb"><div class="sq2-row th"><span>ИГРОК</span><span title="Убийства">K</span><span title="Смерти">D</span><span title="Помощь">П</span><span title="K/D">K/D</span><span title="Счёт">Очки</span><span></span></div>
-      ${mem.length ? mem.map(p => `<div class="sq2-row" ${canEdit() ? `draggable="true" data-drag-pid="${p.id}" title="Перетащи в другой отряд или в лавку"` : ''}>${plLink(p.id, p.nick)}${statCells(p)}${canEdit() ? `<button class="ico x" data-unsq="${p.id}" title="Убрать из отряда" aria-label="Убрать ${esc(p.nick)} из отряда">${ICONS.x}</button>` : '<span></span>'}</div>`).join('') : '<div class="sq2-empty">Нет игроков</div>'}</div></div>`;
+      ${mem.length ? mem.map(p => `<div class="sq2-row" ${can('roster') ? `draggable="true" data-drag-pid="${p.id}" title="Перетащи в другой отряд или в лавку"` : ''}>${plLink(p.id, p.nick)}${statCells(p)}${can('roster') ? `<button class="ico x" data-unsq="${p.id}" title="Убрать из отряда" aria-label="Убрать ${esc(p.nick)} из отряда">${ICONS.x}</button>` : '<span></span>'}</div>`).join('') : '<div class="sq2-empty">Нет игроков</div>'}</div></div>`;
   }).join('');
   const manageCards = squads.map((x, i) => {
     const color = SQ_COLORS[i % SQ_COLORS.length];
@@ -6434,7 +6444,7 @@ async function viewRoster() {
           : `<div class="sq2-slot empty" data-drop-slot="${s}">Свободный слот</div>`;
       }).join('')}</div></div>`;
   }).join('');
-  const lrow = p => `<div class="lrow" data-lobby-pick="${p.id}" ${canEdit() ? `draggable="true" data-drag-pid="${p.id}" title="Перетащи в отряд или нажми — в первый свободный"` : 'title="Нажми, чтобы назначить в первый свободный отряд"'}>${esc(p.nick)}</div>`;
+  const lrow = p => `<div class="lrow" data-lobby-pick="${p.id}" ${can('roster') ? `draggable="true" data-drag-pid="${p.id}" title="Перетащи в отряд или нажми — в первый свободный"` : 'title="Нажми, чтобы назначить в первый свободный отряд"'}>${esc(p.nick)}</div>`;
   const sqFilter = '<option value="">Все отряды</option><option value="none" ' + (RS.squad === 'none' ? 'selected' : '') + '>Без отряда</option>' +
     squads.map(x => `<option value="${x.id}" ${RS.squad === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
   const barricades = ['Листовая баррикада', 'Баррикада с окном', 'Баррикада без окна', 'Габон', 'Раликс'];
@@ -6480,7 +6490,7 @@ async function viewRoster() {
       <select id="r_faction">${selOpts(FACTIONS, RS.faction, 'Все фракции')}</select>
       <button class="chip ${RS.inactive ? 'on' : ''}" id="r_inactive">Убранные</button></div>
       <p class="mut" id="r_count"></p>${tileResize()}</section>
-    <section class="db-tile card wrap" data-tile="table" data-sqmode="all" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Состав (${active.length})</h2>${canEdit() ? '<p class="mut" style="font-size:12px">Звание и фракцию можно поменять в одноимённых столбцах таблицы — у игроков, привязавших Discord.</p>' : ''}<table>
+    <section class="db-tile card wrap" data-tile="table" data-sqmode="all" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Состав (${active.length})</h2>${can('roster') ? '<p class="mut" style="font-size:12px">Звание и фракцию можно поменять в одноимённых столбцах таблицы — у игроков, привязавших Discord.</p>' : ''}<table>
     <tr><th>Игрок</th><th>Звание</th><th>Фракция</th><th>Отряд</th><th>Статус</th><th>Снаряга</th><th></th></tr><tbody id="r_rows"></tbody></table>${tileResize()}</section>
     </div>`;
   const rowsHost = document.getElementById('r_rows');
@@ -6498,13 +6508,13 @@ async function viewRoster() {
     document.getElementById('r_count').textContent = 'Показано ' + list.length + ' из ' + (RS.inactive ? players.filter(p => !p.active).length : active.length);
     rowsHost.innerHTML = list.length ? list.map(p => {
       const i = info(p);
-      const noDiscord = canEdit() && p.active && !p.discord_id ? ' <span class="chip" style="font-size:10px;padding:2px 6px;border-color:rgba(240,179,122,.35);color:#f0b37a">нет Discord</span>' : '';
+      const noDiscord = can('roster') && p.active && !p.discord_id ? ' <span class="chip" style="font-size:10px;padding:2px 6px;border-color:rgba(240,179,122,.35);color:#f0b37a">нет Discord</span>' : '';
       return `<tr><td>${plLink(p.id, p.nick)}${noDiscord}</td>
-        <td>${p.user_id && canEdit() ? `<select data-rankm="${p.id}">${selOpts(CLAN_RANKS, i.rankKey, '—')}</select>` : esc(i.rankLabel)}</td>
-        <td>${p.user_id && canEdit() ? `<select data-factm="${p.id}">${selOpts(FACTIONS, i.fKey, '—')}</select>` : (i.fKey ? factionChip(i.fKey) : '<span class="chip">—</span>')}</td>
+        <td>${p.user_id && can('roster') ? `<select data-rankm="${p.id}">${selOpts(CLAN_RANKS, i.rankKey, '—')}</select>` : esc(i.rankLabel)}</td>
+        <td>${p.user_id && can('roster') ? `<select data-factm="${p.id}">${selOpts(FACTIONS, i.fKey, '—')}</select>` : (i.fKey ? factionChip(i.fKey) : '<span class="chip">—</span>')}</td>
         <td><select data-sq="${p.id}">${opts(p.squad_id)}</select></td><td>${p.active ? 'в клане' : 'убран'}</td>
         <td><button class="ghost" data-gearpl="${p.id}" title="Посмотреть снарягу" aria-label="Посмотреть снарягу ${esc(p.nick)}">${ICONS.box} Снаряга</button></td>
-        <td>${p.active ? `<button class="ghost" data-a="${p.id}" data-v="true">Убрать</button><button class="ghost bad" data-delpl="${p.id}" title="Удалить из состава и снять привязку">${ICONS.x} Удалить</button>` : canEdit() ? `<button class="ghost" data-a="${p.id}" data-v="false">Вернуть</button>` : '<span class="mut">—</span>'}</td></tr>`;
+        <td>${p.active ? `<button class="ghost" data-a="${p.id}" data-v="true">Убрать</button><button class="ghost bad" data-delpl="${p.id}" title="Удалить из состава и снять привязку">${ICONS.x} Удалить</button>` : can('roster') ? `<button class="ghost" data-a="${p.id}" data-v="false">Вернуть</button>` : '<span class="mut">—</span>'}</td></tr>`;
     }).join('') : '<tr><td colspan="7" class="mut">Никого не найдено.</td></tr>';
     wirePl(rowsHost);
     rowsHost.addEventListener('click', e => { const gb = e.target.closest('[data-gearpl]'); if (gb) showGear(gb.dataset.gearpl); });
@@ -6541,7 +6551,7 @@ async function viewRoster() {
   });
   rowsHost.addEventListener('click', async e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
-    if (!canEdit()) {
+    if (!can('roster')) {
       const { data: ok, error } = await sb.rpc('remove_player_from_roster', { p_player: b.dataset.a });
       if (error || !ok) return alert('Не удалось убрать запись из состава');
       toast('Убрано из состава'); again(); return;
@@ -6712,7 +6722,7 @@ async function viewRoster() {
       });
     });
   };
-  if (canEdit()) {
+  if (can('roster')) {
     wireDrag(body.querySelector('#roster_tiles'));
     body.querySelectorAll('[data-drop-slot]').forEach(z => {
       z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('slot-target'); });
@@ -6843,7 +6853,7 @@ async function viewMatch() {
   catch (e) { return body.innerHTML = failBox(e); }
   // Если кто-то вступил в клан, но ещё не попал в состав, досоздаём запись,
   // иначе его нельзя отметить в бою.
-  if (canEdit()) {
+  if (can('match')) {
     try {
       const [mb, pf] = await Promise.all([
         sb.from('clan_members').select('user_id,rank,display_name').eq('clan_id', clan.id),
@@ -6859,7 +6869,7 @@ async function viewMatch() {
   if (!players.length) {
     body.innerHTML = `<div class="card empty"><div class="eico">${ICONS.users}</div><h3>Пока некого отмечать</h3>
       <p>В составе нет активных игроков. Добавь их во вкладке «Состав» — после этого они появятся здесь и в отрядах.</p>
-      ${canEdit() ? '<button id="mgo">Открыть состав</button>' : ''}</div>`;
+      ${can('match') ? '<button id="mgo">Открыть состав</button>' : ''}</div>`;
     const go = document.getElementById('mgo');
     if (go) go.onclick = () => { tab = 'roster'; render(); };
     return;
@@ -6885,7 +6895,7 @@ async function viewMatch() {
       <button class="ghost" id="mall">Отметить всех</button><button class="ghost" id="mnone">Снять всех</button>
       <span class="mut" id="mcount" style="font-size:12px"></span></div>
     <div class="wrap"><table><tr><th>Был</th><th>Игрок</th><th>Отряд</th><th>K</th><th>D</th><th>П</th><th>Счёт</th></tr>${rows}</table></div>
-    <div class="row" style="margin-top:12px"><button id="save">Сохранить бой</button>${canEdit() ? '<button class="ghost" id="mgoto">Состав и отряды</button>' : ''}</div></div>`;
+    <div class="row" style="margin-top:12px"><button id="save">Сохранить бой</button>${can('match') ? '<button class="ghost" id="mgoto">Состав и отряды</button>' : ''}</div></div>`;
   document.getElementById('msq').onchange = e => {
     const id = e.target.value; if (!id) return;
     body.querySelectorAll('tr[data-pid]').forEach(r => { if (r.dataset.sq === id) r.querySelector('.at').checked = true; });
@@ -6948,7 +6958,7 @@ async function viewTeam() {
   const canManage = can('members');
   const [mb, iv] = await Promise.all([
     sb.from('clan_members').select('user_id,role,display_name,avatar_url,rank').eq('clan_id', clan.id),
-    canInvites ? sb.from('clan_invites').select('code,role,expires_at').eq('clan_id', clan.id)
+    canInvites ? sb.from('clan_invites').select('code,role,rank,expires_at').eq('clan_id', clan.id)
       .gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }) : Promise.resolve({ data: [] })
   ]);
   const err = mb.error || iv.error;
@@ -6969,19 +6979,19 @@ async function viewTeam() {
   }).join('');
   const link = c => location.origin + location.pathname + '?invite=' + c;
   const invRows = iv.data.map(i => `<tr><td style="white-space:normal"><input readonly style="width:100%" value="${esc(link(i.code))}"></td>
-    <td>${ROLE[i.role]}</td><td>до ${new Date(i.expires_at).toLocaleDateString('ru-RU')}</td>
+    <td>${TEAM_ROLE[(i.rank || '').toLowerCase()] ? TEAM_ROLE[(i.rank || '').toLowerCase()].label : (ROLE[i.role] || i.role)}</td><td>до ${new Date(i.expires_at).toLocaleDateString('ru-RU')}</td>
     <td><button data-copy="${esc(link(i.code))}">${svg(14,'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>')} Копировать</button> <button class="ghost" data-delinv="${esc(i.code)}">${svg(14,'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>')} Удалить</button></td></tr>`).join('');
   body.innerHTML = pgHead('Команда клана', 'Роли, звания и приглашения участников.',
-      (owner ? `<select id="irole"><option value="officer">Офицер</option><option value="viewer">Участник</option></select>` : '') + (canInvites ? `<button id="inew">${svg(14,'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>')} Создать ссылку</button>` : '') + (owner ? `<button class="ghost" data-t="roleperms">Права ролей →</button>` : '') + `<button class="ghost" id="team_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>`)
+      (owner ? `<select id="irole">${CLAN_ROLES.map(([k, l]) => `<option value="${k}" ${k === 'officer' ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>` : '') + (canInvites ? `<button id="inew">${svg(14,'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>')} Создать ссылку</button>` : '') + (owner ? `<button class="ghost" data-t="roleperms">Права ролей →</button>` : '') + `<button class="ghost" id="team_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>`)
     + `<div class="db-tiles" id="team_tiles">
     <section class="db-tile" data-tile="kpis" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin-bottom:0">
         <div class="pg-kpi"><span>Участников</span><b>${members.length}</b></div>
-        <div class="pg-kpi"><span>Офицеров</span><b style="color:var(--ok)">${members.filter(m => m.role === 'officer').length}</b></div>
+        <div class="pg-kpi"><span>Офицеры и выше</span><b style="color:var(--ok)">${members.filter(m => m.role === 'officer' || m.role === 'owner').length}</b></div>
         <div class="pg-kpi"><span>Приглашений</span><b style="color:#38bdf8">${iv.data.length}</b></div>
-        <div class="pg-kpi"><span>Твоя роль</span><b style="font-size:16px">${esc(ROLE[myRole] || myRole)}</b></div></div>${tileResize()}</section>
+        <div class="pg-kpi"><span>Твоя роль</span><b style="font-size:16px">${esc((TEAM_ROLE[myFieldRole] || {}).label || ROLE[myRole] || myRole)}</b></div></div>${tileResize()}</section>
     <section class="db-tile card wrap" data-tile="members" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Участники</h2>
     <table><tr><th>Участник</th><th>Звание</th><th>Роль</th><th></th></tr>${rows}</table>
-    <p class="mut">Офицеры вносят бои и управляют составом, участники только смотрят рейтинг и историю.</p>${tileResize()}</section>
+    <p class="mut">Права каждой роли настраивает владелец в разделе «Права ролей».</p>${tileResize()}</section>
     ${canInvites ? `<section class="db-tile card wrap" data-tile="invites" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Приглашения</h2>
     ${iv.data.length ? `<table>${invRows}</table>` : '<p class="mut">Активных приглашений нет.</p>'}
     <p class="mut">Ссылка действует 7 дней и подходит для нескольких человек. Чтобы по ней могли зайти другие, сайт должен быть доступен из интернета, а не только на твоём компьютере.</p>${tileResize()}</section>` : ''}
@@ -7146,7 +7156,7 @@ function warnTacSave() { if (!TAC_SAVE_WARNED) { TAC_SAVE_WARNED = true; toast('
 async function tacSaveAll() {
   clearTimeout(TAC_SAVE); saveLocalPlan();
   if (!sb || !clan || !user) return true;
-  if (!canEdit()) return false;
+  if (!can('tactics')) return false;
   let ok = true;
   await Promise.all(Object.keys(TAC_MAPS).map(async map => {
     try {
@@ -7581,11 +7591,11 @@ async function renderGallery(hostOverride) {
       ${g.notes ? `<p>${esc(g.notes)}</p>` : ''}
       <div class="tac-gact">
         <button class="tac-tool ${liked.has(g.id) ? 'on' : ''}" data-glike="${esc(g.id)}" aria-label="Нравится">${TAC_HEART}<span>${likes}</span></button>
-        ${canEdit() ? `<button class="tac-tool ${g.pinned ? 'on' : ''}" data-gpin="${esc(g.id)}">${TAC_PIN}<span>${g.pinned ? 'Открепить' : 'Закрепить'}</span></button>` : ''}
+        ${can('tactics') ? `<button class="tac-tool ${g.pinned ? 'on' : ''}" data-gpin="${esc(g.id)}">${TAC_PIN}<span>${g.pinned ? 'Открепить' : 'Закрепить'}</span></button>` : ''}
         <button class="tac-tool" data-gload="${esc(g.id)}">Взять в план</button>
         <button class="tac-tool" data-gchat="${esc(g.id)}">В чат</button>
-        ${g.author_id === user.id || canEdit() ? `<button class="tac-tool" data-gedit="${esc(g.id)}">Изменить</button>` : ''}
-        ${g.author_id === user.id || canEdit() ? `<button class="tac-tool" data-gdel="${esc(g.id)}">Удалить</button>` : ''}
+        ${g.author_id === user.id || can('tactics') ? `<button class="tac-tool" data-gedit="${esc(g.id)}">Изменить</button>` : ''}
+        ${g.author_id === user.id || can('tactics') ? `<button class="tac-tool" data-gdel="${esc(g.id)}">Удалить</button>` : ''}
       </div>
     </div>
   </div>`;
@@ -7679,7 +7689,7 @@ function viewTactics() {
   if (!TAC_MAPS[TAC.map]) TAC.map = 'berdovka';
   const m = TAC_MAPS[TAC.map];
   const list = plan.maps[TAC.map];
-  const editable = canEdit();
+  const editable = can('tactics');
   const safeName = s => String(s || 'plan').replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 40);
   const sbtn = ([k, v]) => `<button type="button" class="tac-tool tac-stamp ${TAC.stamp === k ? 'on' : ''}" data-stamp="${k}" aria-pressed="${TAC.stamp === k}">${svg(15, v[1])}<span>${v[0]}</span></button>`;
   const sideBtn = ([k, v]) => `<button type="button" class="tac-side-b ${k} ${TAC.side === k ? 'on' : ''}" data-side="${k}" aria-pressed="${TAC.side === k}"><i style="background:${v[1]}"></i>${v[0]}</button>`;
@@ -8212,9 +8222,9 @@ function viewTactics() {
   };
   const fileEl = document.getElementById('tac_json_file');
   const jsonImp = document.getElementById('tac_json_imp');
-  if (jsonImp && fileEl) jsonImp.onclick = () => { if (canEdit()) fileEl.click(); };
+  if (jsonImp && fileEl) jsonImp.onclick = () => { if (can('tactics')) fileEl.click(); };
   if (fileEl) fileEl.onchange = async () => {
-    if (!canEdit()) { fileEl.value = ''; return; }
+    if (!can('tactics')) { fileEl.value = ''; return; }
     const f = fileEl.files && fileEl.files[0];
     if (!f) return;
     let data = null;
@@ -8241,7 +8251,7 @@ function viewTactics() {
     const ok = await tacConfirm('Импортировать план?', 'Текущая разметка на всех картах будет заменена данными из файла. Это действие нельзя отменить.', 'Импортировать');
     fileEl.value = '';
     if (!ok) return;
-    if (!canEdit()) { fileEl.value = ''; return; }
+    if (!can('tactics')) { fileEl.value = ''; return; }
     const previousMaps = JSON.parse(JSON.stringify(TAC_PLAN.maps || {}));
     TAC_PLAN.maps = maps;
     let saved = false;
@@ -8492,7 +8502,7 @@ async function viewChat() {
   (mb.data || []).forEach(m => { const p = profiles[m.user_id]; const id = discordIdFromAvatar(p && p.avatar_url); if (id && m.display_name) discordIdNames[id] = m.display_name; });
   (r.data || []).forEach(m => { const id = discordIdFromAvatar(m.author_avatar || (m.user_cards && m.user_cards.avatar_url)); if (id && (m.author_name || (m.user_cards && m.user_cards.name))) discordIdNames[id] = m.author_name || m.user_cards.name; });
   if (r.error) return body.innerHTML = failBox(r.error);
-  const canPost = canEdit() || (cm.data && cm.data.chat_mode !== 'announce');
+  const canPost = can('chat') || (cm.data && cm.data.chat_mode !== 'announce');
   body.innerHTML = `<div class="card"><div class="top" style="margin-bottom:8px"><h2 style="margin:0">Чат клана</h2><div class="row" style="gap:8px"><input id="csearch" placeholder="Поиск по сообщениям" style="max-width:240px"><span class="mut" id="ccount"></span></div></div>
     ${canPost ? '' : '<p class="mut">В этом чате писать могут только лидер и офицеры.</p>'}
     <div id="cpinned" class="pinned-bar" hidden></div>
@@ -8523,8 +8533,8 @@ async function viewChat() {
       const av = avImg(who.avatar, 'sm') || `<span class="av ph sm">${esc(who.name.slice(0, 2).toUpperCase())}</span>`;
       const name = who.name;
       const uprof = `data-user="${escAttr(m.user_id || '')}" data-gname="${escAttr(who.name)}" data-gavatar="${escAttr(who.avatar || '')}"`;
-      const pinBtn = canEdit() ? `<button class="msg-tool" data-pinmsg="${escAttr(m.id)}">${m.pinned_at?'Открепить':'Закрепить'}</button>` : '';
-      const delBtn = (mine || canEdit()) ? `<button class="msg-tool" data-delmsg="${escAttr(m.id)}">Удалить</button>` : '';
+      const pinBtn = can('chat') ? `<button class="msg-tool" data-pinmsg="${escAttr(m.id)}">${m.pinned_at?'Открепить':'Закрепить'}</button>` : '';
+      const delBtn = (mine || can('chat')) ? `<button class="msg-tool" data-delmsg="${escAttr(m.id)}">Удалить</button>` : '';
       return `<div class="bub ${mine?'me':''}" data-msgid="${escAttr(m.id)}"><button class="gavatar" ${uprof} aria-label="Профиль">${av}</button>
         <div class="txt"><div class="who">${m.reply_to ? '<span class="rq-mark" title="Ответ">↩</span>' : ''}<button class="gnick" ${uprof}>${esc(name)}</button><span>${fmtTime(m.created_at)}</span>
         <div class="msg-tools"><button class="msg-tool" data-reply="clan" data-mid="${escAttr(m.id)}">Ответить</button>${pinBtn}${delBtn}</div></div>
@@ -8552,7 +8562,7 @@ async function viewChat() {
   if (!canPost) return;
   showTyping = wireTyping(chan, document.getElementById('cmsg'), typing, 'clan', fn => { showTyping = fn; });
   mentionDropdown(document.getElementById('cmsg'), chatNames);
-  attachMenu(document.querySelector('#cattach').parentElement, sendRaw, canEdit());
+  attachMenu(document.querySelector('#cattach').parentElement, sendRaw, can('chat'));
   const send = async () => { sendRaw(val('cmsg').trim()); };
   async function sendRaw(t) {
     if (!t) return;
@@ -10854,7 +10864,7 @@ async function viewEvents() {
   }).join('');
   const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1); tomorrow.setHours(20,0,0,0);
   const tourCard = `<div class="card"><div class="top"><h2>Турнирный хаб</h2><div class="mut">Без фиксированной сетки: чек-ин, раунды и итог по факту.</div></div>
-    ${canEdit()?`<div id="tour_form" hidden style="margin-top:10px"><div class="grid" style="margin-top:10px">
+    ${can('events')?`<div id="tour_form" hidden style="margin-top:10px"><div class="grid" style="margin-top:10px">
       ${fld('Название', '<input id="t_title" placeholder="Clan War / Турнир">')}
       ${fld('Время (опц.)', '<input type="datetime-local" id="t_dt">')}
       ${fld('Формат', '<input id="t_format" placeholder="5v5, BO1/BO3, custom">')}
@@ -10877,12 +10887,12 @@ async function viewEvents() {
       <div class="rowline" style="margin-top:6px"><span>${t.placement?('Место: '+t.placement+' '):''}${esc(t.result||'')}</span><span class="mut">${t.mvp_nick?('MVP: '+esc(t.mvp_nick)):''}</span></div>
       ${t.recap&&t.recap.text?`<p class="mut" style="margin-top:6px">${esc(t.recap.text)}</p>`:''}
       ${recapLink?`<p style="margin-top:6px"><a href="${escAttr(recapLink)}" target="_blank" rel="noopener noreferrer">Ссылка/клип</a></p>`:''}
-      ${canEdit()?`<div class="row" style="margin-top:8px"><button class="ghost" data-tdel="${t.id}">Удалить</button></div>`:''}
+      ${can('events')?`<div class="row" style="margin-top:8px"><button class="ghost" data-tdel="${t.id}">Удалить</button></div>`:''}
     </div>`;}).join('') : '<p class="mut">Пока нет турнирных записей.</p>'}
   </div>`;
   const zoneCard = `<div class="card"><h2>События зоны</h2>
     <p class="mut">Хроноразломы и аирдропы — планируйте вылазки клана и добавляйте их в календарь. Голд-дроп появляется в случайном месте из доступных точек на карте ниже.</p>
-    ${canEdit() ? `<div class="zone-form" id="zone_form" hidden><div class="grid">
+    ${can('events') ? `<div class="zone-form" id="zone_form" hidden><div class="grid">
       ${fld('Тип события', '<select id="z_kind"><option value="chrono">Хроноразлом</option><option value="airdrop">Аирдроп</option></select>')}
       ${fld('Тип аирдропа', `<select id="z_atype">${selOpts(Object.fromEntries(Object.entries(AIRDROP_TYPES).map(([k,a])=>[k,a.label])),'normal')}</select>`)}
       ${fld('Локация', `<select id="z_loc">${selOpts(Object.fromEntries(ZONE_LOCATIONS.map(x=>[x,x])), ZONE_LOCATIONS[0])}</select>`)}
@@ -10911,7 +10921,7 @@ async function viewEvents() {
         <p class="mut" style="margin-top:12px">Локации: ${ZONE_LEGEND.map(z => `${esc(z.old)} → ${esc(z.now)}`).join(' · ')}</p></div>
     </div>
   </div>`;
-  const form = canEdit() ? `<div class="card" id="event_form" hidden><h2>Новое событие</h2><div class="grid">
+  const form = can('events') ? `<div class="card" id="event_form" hidden><h2>Новое событие</h2><div class="grid">
     ${fld('Тип', `<select id="e_kind">${selOpts(EV_KIND,'tournament')}</select>`)}
     ${fld('Название', '<input id="e_title" maxlength="120">')}
     ${fld('Дата и время', `<input type="datetime-local" id="e_dt" value="${localDt(tomorrow)}">`)}
@@ -10924,7 +10934,7 @@ async function viewEvents() {
     const resSel = `<select id="res_${e.id}">${selOpts(RESULTS, link ? link.result : '', '—')}</select>`;
     const resultBlock = link
       ? `<p>Результат: <b>${esc(link.result || ('Место ' + (link.place || '—')))}</b></p><div class="row">${resSel}<button class="ghost" data-res="${e.id}" data-mid="${link.id}">Обновить</button></div>`
-      : (new Date(e.starts_at) <= new Date() && canEdit() ? `<div class="row">${resSel}<button class="ghost" data-res="${e.id}">Записать результат</button></div>` : '');
+      : (new Date(e.starts_at) <= new Date() && can('events') ? `<div class="row">${resSel}<button class="ghost" data-res="${e.id}">Записать результат</button></div>` : '');
     const repDays = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
     const rep = { daily:'Каждый день', weekly:'Каждую неделю' + ((e.repeat_days||[]).length ? ' ('+e.repeat_days.map(d=>repDays[Number(d)]).join(', ')+')':''), weekdays:'По дням'}[e.repeat_rule];
     return `<div class="card"><div class="top"><h3>${esc(e.title || EV_KIND[e.kind] || 'Событие')}</h3><span class="tag">${esc(EV_KIND[e.kind] || e.kind)}</span></div>
@@ -10933,7 +10943,7 @@ async function viewEvents() {
       ${eventSlotsHtml(e, slots, signups, names)}
       <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="ghost" data-ics="${e.id}">.ics</button><button class="ghost" data-evopen="${e.id}">Подробнее</button></div>
       ${resultBlock}
-      ${canEdit() ? `<div class="row"><button class="ghost" data-delev="${e.id}">Удалить</button>${e.series_id ? `<button class="ghost" data-delseries="${e.series_id}">Удалить серию</button>` : ''}</div>` : ''}</div>`;
+      ${can('events') ? `<div class="row"><button class="ghost" data-delev="${e.id}">Удалить</button>${e.series_id ? `<button class="ghost" data-delseries="${e.series_id}">Удалить серию</button>` : ''}</div>` : ''}</div>`;
   };
   body.innerHTML = `<div class="pg-head"><div><h1>События и турниры</h1><p>Календарь клана, дропы, турниры и RSVP.</p></div>
     <div class="pg-head-actions"><button class="ghost" id="events_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button></div></div>
@@ -10941,7 +10951,7 @@ async function viewEvents() {
     <section class="db-tile card" data-tile="calendar" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2>Календарь</h2><div class="row">
     <button class="ghost" id="cal_prev">←</button><b>${esc(title)}</b><button class="ghost" id="cal_next">→</button>
     <button class="ghost ${calMode==='week'?'on':''}" id="cal_week">Неделя</button><button class="ghost ${calMode==='month'?'on':''}" id="cal_month">Месяц</button>
-    <button class="ghost" id="evn_new" ${canEdit() ? '' : 'disabled'}>+ Событие</button><button class="ghost" id="tour_new_btn" ${canEdit() ? '' : 'disabled'}>+ Турнир</button><button class="ghost" id="zone_new" ${canEdit() ? '' : 'disabled'}>+ Зона</button></div></div>
+    <button class="ghost" id="evn_new" ${can('events') ? '' : 'disabled'}>+ Событие</button><button class="ghost" id="tour_new_btn" ${can('events') ? '' : 'disabled'}>+ Турнир</button><button class="ghost" id="zone_new" ${can('events') ? '' : 'disabled'}>+ Зона</button></div></div>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
       <select id="cal_kind"><option value="all">Все типы</option>${Object.entries(EV_KIND).map(([k,v])=>`<option value="${k}" ${calKindFilter===k?'selected':''}>${esc(v)}</option>`).join('')}</select>
       <select id="cal_rsvp"><option value="all">Любой RSVP</option>${Object.entries(RSVP).map(([k,v])=>`<option value="${k}" ${calRsvpFilter===k?'selected':''}>Мой RSVP: ${esc(v)}</option>`).join('')}</select>
@@ -11053,7 +11063,7 @@ function openEventModal(e, by, mine, matches, slots = [], signups = [], names = 
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">${Object.entries(RSVP).map(([k,l])=>`<div class="card" style="padding:10px"><b>${l}</b><div class="mut" style="margin-top:6px">${(g[k].length?g[k].map(esc).join(', '):'—')}</div></div>`).join('')}</div>
     ${eventSlotsHtml(e, slots, signups, names, true)}
     ${link?`<p style="margin-top:10px">Результат: <b>${esc(link.result || ('Место '+(link.place||'—')))}</b></p>`:''}
-    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="ghost" id="evics">Экспорт .ics</button>${canEdit()?`<button class="ghost" id="evdel">Удалить</button>`:''}</div></div>`;
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="ghost" id="evics">Экспорт .ics</button>${can('events')?`<button class="ghost" id="evdel">Удалить</button>`:''}</div></div>`;
   const ov = modal(body);
   const evx = (ov && ov.querySelector('#evx')) || document.getElementById('evx');
   const evics = (ov && ov.querySelector('#evics')) || document.getElementById('evics');
