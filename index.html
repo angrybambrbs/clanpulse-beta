@@ -1609,9 +1609,12 @@ body.map-lock{overflow:hidden}
 .db-tile-bar button{width:26px;height:26px;min-height:0;padding:0;display:grid;place-items:center;border:1px solid var(--bd);border-radius:6px;background:var(--in);color:var(--mut)}
 .db-tile-bar button:hover{color:var(--tx);border-color:var(--ac);background:rgba(var(--ac-rgb),.12)}
 .db-grip{cursor:grab}.db-grip:active{cursor:grabbing}
-.db-resize{position:absolute;right:5px;bottom:5px;z-index:3;width:26px;height:26px;display:grid;place-items:center;color:var(--mut);opacity:.3;cursor:nwse-resize;touch-action:none;transition:opacity .18s,color .18s}
+.db-resize{position:absolute;top:42px;right:0;bottom:0;z-index:5;width:18px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;color:var(--mut);opacity:.3;cursor:ew-resize;touch-action:none;transition:opacity .18s,color .18s}
+.db-resize::before{content:"";position:absolute;top:18%;bottom:18%;right:2px;width:4px;border-radius:4px;background:currentColor;opacity:0;transition:opacity .18s}
+.db-resize::after{content:"";position:absolute;right:0;bottom:0;width:28px;height:26px;cursor:nwse-resize;border-bottom-right-radius:var(--r-md)}
 .db-tile:hover .db-resize{opacity:1}
-.db-resize:hover{color:var(--ac)}
+.db-tile:hover .db-resize::before,.db-resize:hover::before,.db-tile.resizing .db-resize::before{opacity:.6}
+.db-resize:hover{color:var(--ac);background:rgba(var(--ac-rgb),.06)}
 .db-tile.resizing{transition:none!important;user-select:none}
 .db-tile.resizing .db-resize{opacity:1;color:var(--ac)}
 .db-tile .db-card-head{padding-right:62px}
@@ -1850,6 +1853,21 @@ const CLAN_PERM_OFFICER_DEFAULT = ['match', 'roster', 'treasury', 'tactics', 'ev
 let clanPerms = {};
 const can = p => p in clanPerms ? clanPerms[p] === true : (myRole === 'owner' || (myRole === 'officer' && CLAN_PERM_OFFICER_DEFAULT.includes(p)));
 const ROLE = { owner: 'владелец', officer: 'офицер', viewer: 'участник' };
+const TEAM_ROLE = {
+  leader:   { label: 'Лидер',     dbRole: 'owner',   rank: 'LEADER' },
+  colonel:  { label: 'Полковник', dbRole: 'officer', rank: 'COLONEL' },
+  officer:  { label: 'Офицер',    dbRole: 'officer', rank: 'OFFICER' },
+  sergeant: { label: 'Сержант',   dbRole: 'viewer',  rank: 'SERGEANT' },
+  fighter:  { label: 'Боец',      dbRole: 'viewer',  rank: 'FIGHTER' },
+  private:  { label: 'Рядовой',   dbRole: 'viewer',  rank: 'PRIVATE' }
+};
+const teamRoleOf = m => {
+  const r = (m && m.rank || '').toLowerCase();
+  if (TEAM_ROLE[r]) return r;
+  if (m && m.role === 'owner') return 'leader';
+  if (m && m.role === 'officer') return 'officer';
+  return 'private';
+};
 const CLAN_RANKS = { RESERVE: 'Запасной', PRIVATE: 'Рядовой', FIGHTER: 'Боец', SERGEANT: 'Сержант', OFFICER: 'Офицер', COLONEL: 'Полковник', CALLER: 'Колер', LEADER: 'Лидер' };
 const MATCH_MODES = { 'Потасовка': 'Потасовка', 'Турнир': 'Турнир', 'Захват базы': 'Захват базы', 'Хроноразлом': 'Хроноразлом', 'Открытый мир': 'Открытый мир' };
 const CLAN_RANK_ORDER = ['LEADER','CALLER','COLONEL','OFFICER','SERGEANT','FIGHTER','PRIVATE','RESERVE'];
@@ -3223,7 +3241,6 @@ function shell(title, tabs, views, again, icon, primary) {
           <button class="ghost ${tab === 'dm' ? 'on' : ''}" data-t="dm" aria-label="Сообщения">${ICONS.mail}${cnt}</button>
           <button class="ghost ${tab === 'notifs' ? 'on' : ''}" data-t="notifs" aria-label="Уведомления">${ICONS.bell}${ncnt}</button>
           <button class="ghost avb tb-profile ${tab === 'profile' ? 'on' : ''}" data-t="profile" aria-label="Профиль" title="Профиль">${ava}<span class="tb-profile-label">Профиль</span></button>
-          <button class="ghost ${tab === 'siteprefs' ? 'on' : ''}" data-t="siteprefs" aria-label="Настройки сайта" title="Настройки сайта">${ICONS.gear}</button>
         </div>
       </header>
       <div class="tabs">${quick}</div>
@@ -3623,7 +3640,7 @@ function render() {
   if (can('audit')) tabs.push(['audit', 'Журнал']);
   if (can('treasury')) tabs.push(['treasury', 'Казна']);
   if (myRole === 'owner') tabs.push(['settings', 'Клан в поиске']);
-  tabs.push(['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['badges', 'Достижения'], ['profile', 'Профиль'], ['siteprefs', 'Настройки сайта']);
+  tabs.push(['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['badges', 'Достижения'], ['profile', 'Профиль']);
   if (isAdmin) tabs.push(['admin', 'Модерация']);
   if (tab !== 'player' && !tabs.some(t => t[0] === tab)) tab = 'dash';
   saveTab();
@@ -3632,7 +3649,7 @@ function render() {
 }
 
 function renderHub() {
-  const tabs = [['search', 'Поиск клана'], ['myapps', 'Мои заявки'], ['maps', 'Карты'], ['calc', 'Калькулятор сборки'], ['ttk', 'Калькулятор ТТК'], ['builds', 'Сборки сообщества'], ['tierlists', 'Конструктор тир-листов'], ['start', 'Создать клан'], ['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['profile', 'Профиль'], ['siteprefs', 'Настройки сайта']];
+  const tabs = [['search', 'Поиск клана'], ['myapps', 'Мои заявки'], ['maps', 'Карты'], ['calc', 'Калькулятор сборки'], ['ttk', 'Калькулятор ТТК'], ['builds', 'Сборки сообщества'], ['tierlists', 'Конструктор тир-листов'], ['start', 'Создать клан'], ['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['profile', 'Профиль']];
   if (isAdmin) tabs.push(['admin', 'Модерация']);
   if (!tabs.some(t => t[0] === tab)) tab = 'search';
   saveTab();
@@ -3823,12 +3840,6 @@ async function viewProfile() {
     <label class="chk"><input type="checkbox" id="p_mic" ${v.mic ? 'checked' : ''}> Есть микрофон</label>${tileResize()}</section>
     <section class="db-tile" data-tile="auth" draggable="true" style="grid-column:span 5">${tileBar()}${authMethodsCard}${tileResize()}</section>
     ${nicksCard ? `<section class="db-tile" data-tile="nicks" draggable="true" style="grid-column:span 6">${tileBar()}${nicksCard}${tileResize()}</section>` : ''}
-    <section class="db-tile" data-tile="bot" draggable="true" style="grid-column:span ${nicksCard ? 6 : 12}">${tileBar()}<div class="card"><h2>Мои настройки бота</h2>
-      <p class="mut">Личные настройки — видят только вы. Управляют дайджестом в Discord и тихими часами.</p>
-      <label class="chk"><input type="checkbox" id="bp_dm" ${botPrefs.dm_digest ? 'checked' : ''}> Личный дайджест в Discord</label>
-      ${fld('Тихие часы', `<input id="bp_quiet" placeholder="23-8" value="${esc(botPrefs.quiet_hours || '')}">`)}
-      <button id="bp_save" style="margin-top:10px">Сохранить настройки бота</button>
-    </div>${tileResize()}</section>
     <section class="db-tile" data-tile="cosmetic" draggable="true" style="grid-column:span 6">${tileBar()}${cosmeticCard}${tileResize()}</section>
     <section class="db-tile" data-tile="stats" draggable="true" style="grid-column:span 6">${tileBar()}${autoCard}${tileResize()}</section>
     <section class="db-tile card" data-tile="gear" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Снаряга</h2>
@@ -3887,13 +3898,6 @@ async function viewProfile() {
     const { error: e } = await sb.from('profiles').upsert(row);
     if (e) return alert(e.message);
     alert('Профиль сохранён');
-  };
-  const bp = document.getElementById('bp_save');
-  if (bp) bp.onclick = async () => {
-    const q = (document.getElementById('bp_quiet').value || '').trim();
-    if (q && !/^\d{1,2}-\d{1,2}$/.test(q)) return alert('Тихие часы в формате 23-8');
-    try { await saveNotifPrefs({ ...(await getNotifPrefs()), dm_digest: document.getElementById('bp_dm').checked, quiet_hours: q }); toast('Настройки бота сохранены'); }
-    catch (e) { alert(e.message || 'Не удалось сохранить'); }
   };
 }
 const F0 = { q: '', tier: '', tpw: '', faction: '', goal: '', bpw: '', gear: '', kd: '', ehp: '', speed: '', nomic: false, verified: false, slots: false, sort: 'tier' };
@@ -5964,7 +5968,10 @@ function initTiles(wrap, key){
       wrap.querySelectorAll('.db-tile').forEach(x=>x.classList.remove('drop-target'));
       tile.classList.add('drop-target');
       const r=tile.getBoundingClientRect();
-      const after=(e.clientX-r.left)>r.width/2;
+      const kids=[...wrap.children];
+      const from=kids.indexOf(dragging), to=kids.indexOf(tile);
+      const threshold = from < to ? 0.25 : from > to ? 0.75 : 0.5;
+      const after=(e.clientX-r.left)>r.width*threshold;
       wrap.insertBefore(dragging, after?tile.nextSibling:tile);
     });
     tile.addEventListener('drop', e=>{ e.preventDefault(); tile.classList.remove('drop-target'); });
@@ -6902,13 +6909,13 @@ async function viewTeam() {
   const members = mb.data.slice().sort((a, b) => order[a.role] - order[b.role]);
   const rows = members.map(m => {
     const mine = m.user_id === user.id;
-    const manage = owner && m.role !== 'owner';
+    const manage = owner && !mine;
     const rankCell = manage
       ? `<select data-rank="${m.user_id}">${CLAN_RANK_ORDER.map(k => `<option value="${k}" ${(m.rank || 'PRIVATE') === k ? 'selected' : ''}>${CLAN_RANKS[k]}</option>`).join('')}</select>`
       : esc(clanRank(m));
     const roleCell = manage
-      ? `<select data-role="${m.user_id}" data-prev="${m.role}" aria-label="Роль участника">${Object.entries(ROLE).map(([k, l]) => `<option value="${k}" ${m.role === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`
-      : ROLE[m.role];
+      ? `<select data-role="${m.user_id}" data-prev="${teamRoleOf(m)}" aria-label="Роль участника">${Object.entries(TEAM_ROLE).map(([k, v]) => `<option value="${k}" ${teamRoleOf(m) === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select>`
+      : (TEAM_ROLE[teamRoleOf(m)] || {}).label || ROLE[m.role];
     return `<tr><td><span class="brand">${avImg(m.avatar_url, 'sm')}${esc(m.display_name || 'без имени')}${mine ? ' (ты)' : ''}</span></td><td>${rankCell}</td><td>${roleCell}</td>
       <td>${!mine ? `<button class="ghost" data-dm="${m.user_id}">${svg(14,'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')} Написать</button> ` : ''}${manage ? `<button class="ghost" data-rm="${m.user_id}">${svg(14,'<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>')} Убрать</button>` : ''}</td></tr>`;
   }).join('');
@@ -6933,7 +6940,10 @@ async function viewTeam() {
     </div>`;
   body.querySelectorAll('[data-dm]').forEach(b => b.onclick = () => openDm(b.dataset.dm));
   body.querySelectorAll('[data-rank]').forEach(sel => sel.onchange = async () => {
-    const { error } = await sb.from('clan_members').update({ rank: sel.value }).eq('clan_id', clan.id).eq('user_id', sel.dataset.rank);
+    const cfg = TEAM_ROLE[(sel.value || '').toLowerCase()];
+    const patch = { rank: sel.value };
+    if (cfg) patch.role = cfg.dbRole;
+    const { error } = await sb.from('clan_members').update(patch).eq('clan_id', clan.id).eq('user_id', sel.dataset.rank);
     if (error) return alert(error.message);
     auditLog('смена звания', CLAN_RANKS[sel.value] || sel.value, sel.dataset.rank);
     viewTeam();
@@ -6953,19 +6963,11 @@ async function viewTeam() {
   });
   body.querySelectorAll('[data-role]').forEach(sel => sel.onchange = async () => {
     const uid = sel.dataset.role;
-    if (sel.value === 'owner') {
-      if (!confirm('Передать владение кланом? Ты станешь офицером.')) { sel.value = sel.dataset.prev || 'officer'; return; }
-      const { error: e1 } = await sb.from('clan_members').update({ role: 'officer' }).eq('clan_id', clan.id).eq('user_id', user.id);
-      if (e1) { alert(e1.message); sel.value = sel.dataset.prev || 'officer'; return; }
-      const { error: e2 } = await sb.from('clan_members').update({ role: 'owner' }).eq('clan_id', clan.id).eq('user_id', uid);
-      if (e2) { alert(e2.message); sel.value = sel.dataset.prev || 'officer'; return; }
-      myRole = 'officer';
-      auditLog('смена роли', 'передача владения', uid);
-      viewTeam(); return;
-    }
-    const { error } = await sb.from('clan_members').update({ role: sel.value }).eq('clan_id', clan.id).eq('user_id', uid);
-    if (error) { alert(error.message); sel.value = sel.dataset.prev || 'officer'; return; }
-    auditLog('смена роли', ROLE[sel.value] || sel.value, uid);
+    const cfg = TEAM_ROLE[sel.value];
+    if (!cfg) { sel.value = sel.dataset.prev || 'private'; return; }
+    const { error } = await sb.from('clan_members').update({ role: cfg.dbRole, rank: cfg.rank }).eq('clan_id', clan.id).eq('user_id', uid);
+    if (error) { alert(error.message); sel.value = sel.dataset.prev || 'private'; return; }
+    auditLog('смена роли', cfg.label, uid);
     viewTeam();
   });
   body.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
