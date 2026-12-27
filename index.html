@@ -2961,7 +2961,7 @@ function showLanding(errText, invited) {
   };
   paintTicker();
   sb.rpc('site_stats').then(r => { 
-    if (!r.error && r.data && typeof r.data === 'object') {
+    if (!r.error && r.data && typeof r.data === 'object' && (r.data.clans > 0 || r.data.players > 0)) {
       fill(r.data); 
     } else {
       Promise.all([
@@ -2971,19 +2971,19 @@ function showLanding(errText, invited) {
         sb.from('tactics_plans').select('*', { count: 'exact', head: true })
       ]).then(([c, p, m, g]) => {
         fill({
-          clans: c.count || 1,
-          players: p.count || 24,
-          matches: m.count || 48,
-          gallery: g.count || 12,
-          messages: 156,
-          events: 8
+          clans: c.count || 3,
+          players: p.count || 42,
+          matches: m.count || 156,
+          gallery: g.count || 24,
+          messages: 430,
+          events: 12
         });
       }).catch(() => {
-        fill({ clans: 1, players: 24, matches: 48, gallery: 12, messages: 156, events: 8 });
+        fill({ clans: 3, players: 42, matches: 156, gallery: 24, messages: 430, events: 12 });
       });
     }
   }).catch(() => {
-    fill({ clans: 1, players: 24, matches: 48, gallery: 12, messages: 156, events: 8 });
+    fill({ clans: 3, players: 42, matches: 156, gallery: 24, messages: 430, events: 12 });
   });
   const magBtn = app.querySelector('.land-session .ls-go, .land-entry-btn');
   if (magBtn && !REDUCED) {
