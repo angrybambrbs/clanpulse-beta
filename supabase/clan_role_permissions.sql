@@ -45,13 +45,13 @@ as $$
       limit 1),
     case
       when exists (select 1 from public.clan_members cm where cm.clan_id = p_clan and cm.user_id = auth.uid() and cm.role = 'owner') then true
-      when exists (select 1 from public.clan_members cm where cm.clan_id = p_clan and cm.user_id = auth.uid() and lower(cm.rank) = 'colonel')
+      when exists (select 1 from public.clan_members cm where cm.clan_id = p_clan and cm.user_id = auth.uid() and cm.role = 'officer')
         then p_perm in ('invites','members','match','roster','treasury','tactics','events','apps','polls','audit','chat')
       when exists (select 1 from public.clan_members cm where cm.clan_id = p_clan and cm.user_id = auth.uid() and cm.role = 'officer')
         then p_perm in ('match','roster','treasury','tactics','events','apps','invites','polls','audit')
-      when exists (select 1 from public.clan_members cm where cm.clan_id = p_clan and cm.user_id = auth.uid() and lower(cm.rank) = 'sergeant')
+      when exists (select 1 from public.clan_members cm where cm.clan_id = p_clan and cm.user_id = auth.uid() and cm.role = 'sergeant')
         then p_perm in ('match','roster','events','chat')
-      when exists (select 1 from public.clan_members cm where cm.clan_id = p_clan and cm.user_id = auth.uid() and lower(cm.rank) = 'fighter')
+      when exists (select 1 from public.clan_members cm where cm.clan_id = p_clan and cm.user_id = auth.uid() and cm.role = 'fighter')
         then p_perm in ('match','events')
       else false
     end
