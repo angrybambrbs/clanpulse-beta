@@ -1844,14 +1844,29 @@ const plural = (n, one, few, many) => { const m = n % 100, k = n % 10; return n 
 
 let myRole = 'viewer';
 const canEdit = () => myRole === 'owner' || myRole === 'officer';
+const CLAN_ROLES = [
+  ['leader', 'Лидер'], ['colonel', 'Полковник'], ['officer', 'Офицер'],
+  ['sergeant', 'Сержант'], ['fighter', 'Боец'], ['private', 'Рядовой']
+];
 const CLAN_PERMS = [
-  ['match', 'Вносить бои'], ['roster', 'Состав и отряды'], ['treasury', 'Казна'],
-  ['tactics', 'Тактика'], ['events', 'События и турниры'], ['apps', 'Заявки'],
-  ['invites', 'Приглашения'], ['polls', 'Опросы'], ['audit', 'Журнал'], ['settings', 'Настройки клана']
+  ['invites', 'Создание приглашений'], ['members', 'Управление участниками (роли, звания, исключение)'],
+  ['settings', 'Настройки клана'], ['match', 'Внести бои'], ['roster', 'Состав и отряды'],
+  ['apps', 'Заявки'], ['treasury', 'Казна'], ['tactics', 'Тактика'],
+  ['events', 'События и турниры'], ['polls', 'Опросы'], ['audit', 'Журнал'], ['chat', 'Управление чатом']
 ];
 const CLAN_PERM_OFFICER_DEFAULT = ['match', 'roster', 'treasury', 'tactics', 'events', 'apps', 'invites', 'polls', 'audit'];
+const CLAN_ROLE_DEFAULT = {
+  leader: CLAN_PERMS.map(([p]) => p),
+  colonel: ['invites', 'members', 'match', 'roster', 'treasury', 'tactics', 'events', 'apps', 'polls', 'audit', 'chat'],
+  officer: ['invites', 'match', 'roster', 'treasury', 'tactics', 'events', 'apps', 'polls', 'audit', 'chat'],
+  sergeant: ['match', 'roster', 'events', 'chat'],
+  fighter: ['match', 'events'],
+  private: []
+};
 let clanPerms = {};
-const can = p => p in clanPerms ? clanPerms[p] === true : (myRole === 'owner' || (myRole === 'officer' && CLAN_PERM_OFFICER_DEFAULT.includes(p)));
+let myFieldRole = 'private';
+const can = p => myRole === 'owner' ? true
+  : (p in clanPerms ? clanPerms[p] === true : (CLAN_ROLE_DEFAULT[myFieldRole] || []).includes(p));
 const ROLE = { owner: 'владелец', officer: 'офицер', viewer: 'участник' };
 const TEAM_ROLE = {
   leader:   { label: 'Лидер',     dbRole: 'owner',   rank: 'LEADER' },
@@ -2397,14 +2412,16 @@ async function openCabinet() {
     clearInvite();
     if (error) note = error.message;
   }
-  let cm = await safe(() => sb.from('clan_members').select('role, clans(id,name,avatar_url,faction)').eq('user_id', user.id).limit(1), { data: [], error: null });
-  if (cm.error && /faction/.test(cm.error.message)) cm = await safe(() => sb.from('clan_members').select('role, clans(id,name,avatar_url)').eq('user_id', user.id).limit(1), cm);
+  let cm = await safe(() => sb.from('clan_members').select('role, rank, clans(id,name,avatar_url,faction)').eq('user_id', user.id).limit(1), { data: [], error: null });
+  if (cm.error && /faction/.test(cm.error.message)) cm = await safe(() => sb.from('clan_members').select('role, rank, clans(id,name,avatar_url)').eq('user_id', user.id).limit(1), cm);
   const { data, error } = cm;
   if (error) { if (!sharedCalc && !requestedTab) tab = 'search'; hubNote = 'Ошибка загрузки клана: ' + error.message; return renderHub(); }
   if (!data || !data.length) { if (!sharedCalc && !requestedTab) tab = 'search'; hubNote = note; return renderHub(); }
-  clan = data[0].clans; myRole = data[0].role;
-  const pp = await safe(() => sb.from('clan_role_permissions').select('perm,allowed').eq('clan_id', clan.id).eq('role', myRole), { data: [] });
-  clanPerms = Object.fromEntries((pp.data || []).map(r => [r.perm, !!r.allowed]));
+  clan = data[0].clans; myRole = data[0].role; myFieldRole = teamRoleOf(data[0]);
+  const pp = await safe(() => sb.from('clan_role_permissions').select('role,perm,allowed').eq('clan_id', clan.id).in('role', [myFieldRole, myRole]), { data: [] });
+  const minePerms = (pp.data || []).filter(r => r.role === myFieldRole);
+  const legacyPerms = minePerms.length ? minePerms : (pp.data || []).filter(r => r.role === myRole);
+  clanPerms = Object.fromEntries(legacyPerms.map(r => [r.perm, !!r.allowed]));
   await safe(() => sb.rpc('touch_member', { cid: clan.id }), null);
   render();
   if (note) alert(note);
@@ -3104,7 +3121,7 @@ const NAV_ICON = {
   roster: ICONS.users, team: ICONS.users, apps: ICONS.inbox, audit: ICONS.book,
   treasury: svg(16, '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h4.5a1.5 1.5 0 0 1 0 3H10a1.5 1.5 0 0 0 0 3h5"/>'),
   settings: ICONS.gear, chat: ICONS.chat, catalog: ICONS.box, dm: ICONS.mail,
-  siteprefs: ICONS.gear,
+  siteprefs: ICONS.gear, roleperms: ICONS.gear,
   notifs: ICONS.bell, profile: ICONS.user, admin: ICONS.shield, search: ICONS.search,
   myapps: ICONS.file, start: ICONS.plus, player: ICONS.user,
   pulse: svg(16, '<path d="M3 12h4l2-6 4 12 2-6h6"/>'),
@@ -3119,7 +3136,7 @@ const NAV_GROUP = {
   maps: 'Инструменты', calc: 'Инструменты', ttk: 'Инструменты', builds: 'Инструменты', tierlists: 'Инструменты', catalog: 'Инструменты', polls: 'Разделы',
   roster: 'Управление', apps: 'Управление', audit: 'Управление', treasury: 'Управление', settings: 'Управление', admin: 'Управление',
   search: 'Клан', myapps: 'Клан', start: 'Клан',
-  dm: 'Аккаунт', notifs: 'Аккаунт', badges: 'Аккаунт', profile: 'Аккаунт', global: 'Аккаунт', siteprefs: 'Аккаунт'
+  dm: 'Аккаунт', notifs: 'Аккаунт', badges: 'Аккаунт', profile: 'Аккаунт', global: 'Аккаунт', siteprefs: 'Аккаунт', roleperms: 'Управление'
 };
 
 const CP_BOT_INVITE_PERMISSIONS_DEFAULT = '248832';
@@ -3639,13 +3656,13 @@ function render() {
   if (can('apps')) tabs.push(['apps', 'Заявки']);
   if (can('audit')) tabs.push(['audit', 'Журнал']);
   if (can('treasury')) tabs.push(['treasury', 'Казна']);
-  if (myRole === 'owner') tabs.push(['settings', 'Клан в поиске']);
+  if (myRole === 'owner') tabs.push(['settings', 'Клан в поиске'], ['roleperms', 'Права ролей']);
   tabs.push(['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['badges', 'Достижения'], ['profile', 'Профиль']);
   if (isAdmin) tabs.push(['admin', 'Модерация']);
   if (tab !== 'player' && !tabs.some(t => t[0] === tab)) tab = 'dash';
   saveTab();
   shell(clan.name, tabs, { dash: viewDashboard, quests: viewQuests, clan: () => viewClanCard(clan.id, () => { tab = 'dash'; render(); }), rating: viewRating, match: viewMatch, history: viewHistory, stats: viewStats, seasons: viewSeasons, tactics: viewTactics, roster: viewRoster, team: viewTeam, apps: viewApps, audit: viewAudit,
-    settings: viewSettings, profile: viewProfile, badges: viewBadges, admin: viewAdmin, chat: viewChat, dm: viewDm, notifs: viewNotifs, events: viewEvents, tours: viewTours, polls: viewPolls, player: viewPlayer, catalog: viewCatalog, global: viewGlobalChat, treasury: viewTreasury, pulse: viewPulse, maps: viewMaps, calc: viewCalc, ttk: (...args) => window.viewTTK(...args), builds: viewBuilds, tierlists: (...args) => window.viewTierLists(...args), siteprefs: viewSiteSettings }, render, clan.avatar_url, ['dash', 'rating', 'pulse', 'maps', 'calc', 'ttk', 'builds', 'tierlists', 'match', 'tactics', 'events', 'polls', 'chat', ...(isAdmin ? ['admin'] : [])]);
+    settings: viewSettings, roleperms: viewRolePerms, profile: viewProfile, badges: viewBadges, admin: viewAdmin, chat: viewChat, dm: viewDm, notifs: viewNotifs, events: viewEvents, tours: viewTours, polls: viewPolls, player: viewPlayer, catalog: viewCatalog, global: viewGlobalChat, treasury: viewTreasury, pulse: viewPulse, maps: viewMaps, calc: viewCalc, ttk: (...args) => window.viewTTK(...args), builds: viewBuilds, tierlists: (...args) => window.viewTierLists(...args), siteprefs: viewSiteSettings }, render, clan.avatar_url, ['dash', 'rating', 'pulse', 'maps', 'calc', 'ttk', 'builds', 'tierlists', 'match', 'tactics', 'events', 'polls', 'chat', ...(isAdmin ? ['admin'] : [])]);
 }
 
 function renderHub() {
@@ -4954,6 +4971,58 @@ async function viewAdmin() {
   });
 }
 
+async function viewRolePerms() {
+  const body = document.getElementById('body');
+  if (myRole !== 'owner') return body.innerHTML = failBox({ message: 'Права ролей настраивает только владелец клана' });
+  const pr = await sb.from('clan_role_permissions').select('role,perm,allowed').eq('clan_id', clan.id);
+  if (pr.error) return body.innerHTML = failBox(pr.error);
+  const map = new Map((pr.data || []).map(r => [r.role + ':' + r.perm, !!r.allowed]));
+  const defCheck = (role, perm) => {
+    if (role === 'leader') return true;
+    if ((CLAN_ROLE_DEFAULT[role] || []).includes(perm)) return true;
+    if (role === 'colonel' || role === 'officer') return CLAN_PERM_OFFICER_DEFAULT.includes(perm);
+    return false;
+  };
+  const isChecked = (role, perm) => {
+    const k = role + ':' + perm;
+    if (map.has(k)) return map.get(k);
+    return defCheck(role, perm);
+  };
+  const cols = CLAN_ROLES.map(([r, label]) => r === 'leader'
+    ? '<th title="Лидер всегда имеет полный доступ">' + esc(label) + '</th>'
+    : '<th>' + esc(label) + '</th>').join('');
+  const rows = CLAN_PERMS.map(([p, label]) => '<tr><td>' + esc(label) + '</td>'
+    + '<td><input type="checkbox" checked disabled aria-label="Лидер"></td>'
+    + CLAN_ROLES.filter(([r]) => r !== 'leader').map(([r]) =>
+        '<td><input type="checkbox" data-rp="' + r + ':' + p + '" ' + (isChecked(r, p) ? 'checked' : '') + ' aria-label="' + esc(r) + '"></td>'
+      ).join('') + '</tr>').join('');
+  body.innerHTML = pgHead('Права ролей', 'Разреши действия для каждой роли: приглашения, управление участниками, настройки клана и другое. Лидер всегда имеет полный доступ.')
+    + '<div class="card"><div class="top"><h2>Матрица прав</h2><span class="mut">Изменения применяются после сохранения</span></div>'
+    + '<div class="wrap"><table><tr><th>Действие</th>' + cols + '</tr>' + rows + '</table></div>'
+    + '<div class="row" style="margin-top:12px"><button id="rp_save">Сохранить права</button><button class="ghost" id="rp_defaults">По умолчанию</button></div>'
+    + '<p class="mut" style="margin-top:10px">Роль в таблице участников и звание синхронизированы; права проверяются и на сайте, и на сервере базы данных.</p></div>';
+  const rpDefaults = document.getElementById('rp_defaults');
+  if (rpDefaults) rpDefaults.onclick = () => {
+    body.querySelectorAll('[data-rp]').forEach(el => {
+      const [r, p] = el.dataset.rp.split(':');
+      el.checked = defCheck(r, p);
+    });
+    toast('Выставлены значения по умолчанию — нажми «Сохранить права»');
+  };
+  document.getElementById('rp_save').onclick = async () => {
+    const rowsOut = [];
+    body.querySelectorAll('[data-rp]').forEach(el => {
+      const [role, perm] = el.dataset.rp.split(':');
+      rowsOut.push({ clan_id: clan.id, role, perm, allowed: !!el.checked });
+    });
+    const { error } = await sb.from('clan_role_permissions').upsert(rowsOut, { onConflict: 'clan_id,role,perm' });
+    if (error) return alert(error.message);
+    const fresh = await sb.from('clan_role_permissions').select('perm,allowed').eq('clan_id', clan.id).eq('role', myFieldRole);
+    clanPerms = Object.fromEntries((fresh.data || []).map(r => [r.perm, !!r.allowed]));
+    toast('Права ролей сохранены');
+  };
+}
+
 async function viewSettings() {
   const body = document.getElementById('body');
   const raw = await sb.from('clans').select('*').eq('id', clan.id).single();
@@ -4962,16 +5031,9 @@ async function viewSettings() {
   const goals = c.goals || [];
   const expected = ['faction', 'tier', 'min_gear_level', 'min_kd', 'min_ehp', 'min_speed', 'chat_mode', 'links', 'tournaments_per_week', 'brawls_per_week', 'open_slots', 'contact', 'needs_mic', 'about', 'goals'];
   const missing = expected.filter(k => !(k in c));
-  const pr = myRole === 'owner' ? await sb.from('clan_role_permissions').select('role,perm,allowed').eq('clan_id', clan.id) : { data: [] };
-  const permMap = new Map((pr.data || []).map(r => [r.role + ':' + r.perm, !!r.allowed]));
-  const permChecked = (r, p) => {
-    const k = r + ':' + p;
-    const v = permMap.has(k) ? permMap.get(k) : (r === 'officer' && CLAN_PERM_OFFICER_DEFAULT.includes(p));
-    return v ? 'checked' : '';
-  };
-  const permCard = myRole === 'owner' ? `<div class="card"><div class="top"><h2>Права ролей</h2><span class="mut">Лидер — всегда полный доступ</span></div>
-    <div class="wrap"><table><tr><th>Действие</th><th>Лидер</th><th>Офицер</th><th>Участник</th></tr>${CLAN_PERMS.map(([p, l]) => `<tr><td>${esc(l)}</td><td><input type="checkbox" checked disabled aria-label="Лидер"></td>${['officer', 'viewer'].map(r => `<td><input type="checkbox" data-perm="${r}:${p}" ${permChecked(r, p)} aria-label="${esc(r)}"></td>`).join('')}</tr>`).join('')}</table></div>
-    <button id="perm_save">Сохранить права</button></div>` : '';
+  const permLink = myRole === 'owner' ? `<div class="card"><div class="top"><h2>Права ролей</h2><span class="mut">Отдельная панель настроек</span></div>
+    <p class="mut">Разреши создание приглашений, управление участниками, настройки клана и другие действия для каждой роли.</p>
+    <button data-t="roleperms">Открыть панель прав →</button></div>` : '';
   body.innerHTML = `<div class="card"><h2>Клан в поиске</h2>
     <div class="row" style="align-items:center">${c.avatar_url ? `<img class="av" src="${esc(c.avatar_url)}" alt="">` : '<div class="av" style="background:var(--bd)"></div>'}
     ${fileField('s_file', 'image/png,image/jpeg,image/webp')}${c.avatar_url ? '<button class="ghost" id="s_rmav">Убрать аватарку</button>' : ''}</div>
@@ -4994,7 +5056,8 @@ async function viewSettings() {
     ${fld('Ссылки (по одной на строку: Название | https://…)', `<textarea id="s_links" placeholder="Discord | https://discord.gg/…">${esc((c.links || []).map(l => l.label + ' | ' + l.url).join('\n'))}</textarea>`)}
     <p class="mut">Тир в игре зависит от рейтинга: S — топ-8 от 2000, A — выше 2000, B — 1750–1999, C — 1500–1749, D — 1250–1499, E — до 1249. Здесь он указывается лидером и не проверяется.</p>
     ${missing.length ? `<p class="err" style="font-size:12px">В базе отсутствуют колонки: ${esc(missing.join(', '))}. Эти поля не сохранятся — выполни supabase/clan_settings_columns.sql в Supabase SQL Editor.</p>` : ''}
-    <button id="s_save">Сохранить</button></div>${permCard}<div id="verif"></div>`;
+    <button id="s_save">Сохранить</button></div>${permLink}<div id="verif"></div>`;
+  body.querySelectorAll('[data-t="roleperms"]').forEach(b => b.onclick = () => { tab = 'roleperms'; render(); });
   setupAvatar();
   viewVerification();
   document.getElementById('s_save').onclick = async () => {
@@ -5011,23 +5074,6 @@ async function viewSettings() {
     const { error: e } = await sb.from('clans').update(clean).eq('id', clan.id);
     if (e) return alert(e.message);
     alert(skipped.length ? 'Сохранено. Пропущены отсутствующие в базе поля: ' + skipped.join(', ') : 'Сохранено');
-  };
-  const ps = document.getElementById('perm_save');
-  if (ps) ps.onclick = async () => {
-    const seen = new Set();
-    const rows = [...body.querySelectorAll('[data-perm]')].map(el => {
-      const [role, perm] = el.dataset.perm.split(':');
-      return { clan_id: clan.id, role, perm, allowed: el.checked };
-    }).filter(r => {
-      const k = r.clan_id + '|' + r.role + '|' + r.perm;
-      if (seen.has(k)) return false; seen.add(k); return true;
-    });
-   // insert не умеет onConflict — используем upsert, иначе дубли << Per PK
-    const { error } = await sb.from('clan_role_permissions').upsert(rows, { onConflict: 'clan_id,role,perm' });
-    if (error) return alert(error.message);
-    const fresh = await sb.from('clan_role_permissions').select('perm,allowed').eq('clan_id', clan.id).eq('role', myRole);
-    clanPerms = Object.fromEntries((fresh.data || []).map(r => [r.perm, !!r.allowed]));
-    alert('Права сохранены.');
   };
 }
 
@@ -6898,9 +6944,11 @@ async function viewMatch() {
 async function viewTeam() {
   const body = document.getElementById('body');
   const owner = myRole === 'owner';
+  const canInvites = can('invites');
+  const canManage = can('members');
   const [mb, iv] = await Promise.all([
     sb.from('clan_members').select('user_id,role,display_name,avatar_url,rank').eq('clan_id', clan.id),
-    owner ? sb.from('clan_invites').select('code,role,expires_at').eq('clan_id', clan.id)
+    canInvites ? sb.from('clan_invites').select('code,role,expires_at').eq('clan_id', clan.id)
       .gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }) : Promise.resolve({ data: [] })
   ]);
   const err = mb.error || iv.error;
@@ -6909,7 +6957,7 @@ async function viewTeam() {
   const members = mb.data.slice().sort((a, b) => order[a.role] - order[b.role]);
   const rows = members.map(m => {
     const mine = m.user_id === user.id;
-    const manage = owner && !mine;
+    const manage = canManage && !mine && (myRole === 'owner' || m.role !== 'owner');
     const rankCell = manage
       ? `<select data-rank="${m.user_id}">${CLAN_RANK_ORDER.map(k => `<option value="${k}" ${(m.rank || 'PRIVATE') === k ? 'selected' : ''}>${CLAN_RANKS[k]}</option>`).join('')}</select>`
       : esc(clanRank(m));
@@ -6924,7 +6972,7 @@ async function viewTeam() {
     <td>${ROLE[i.role]}</td><td>до ${new Date(i.expires_at).toLocaleDateString('ru-RU')}</td>
     <td><button data-copy="${esc(link(i.code))}">${svg(14,'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>')} Копировать</button> <button class="ghost" data-delinv="${esc(i.code)}">${svg(14,'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>')} Удалить</button></td></tr>`).join('');
   body.innerHTML = pgHead('Команда клана', 'Роли, звания и приглашения участников.',
-      (owner ? `<select id="irole"><option value="officer">Офицер</option><option value="viewer">Участник</option></select><button id="inew">${svg(14,'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>')} Создать ссылку</button>` : '') + `<button class="ghost" id="team_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>`)
+      (owner ? `<select id="irole"><option value="officer">Офицер</option><option value="viewer">Участник</option></select>` : '') + (canInvites ? `<button id="inew">${svg(14,'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>')} Создать ссылку</button>` : '') + (owner ? `<button class="ghost" data-t="roleperms">Права ролей →</button>` : '') + `<button class="ghost" id="team_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>`)
     + `<div class="db-tiles" id="team_tiles">
     <section class="db-tile" data-tile="kpis" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin-bottom:0">
         <div class="pg-kpi"><span>Участников</span><b>${members.length}</b></div>
@@ -6934,7 +6982,7 @@ async function viewTeam() {
     <section class="db-tile card wrap" data-tile="members" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Участники</h2>
     <table><tr><th>Участник</th><th>Звание</th><th>Роль</th><th></th></tr>${rows}</table>
     <p class="mut">Офицеры вносят бои и управляют составом, участники только смотрят рейтинг и историю.</p>${tileResize()}</section>
-    ${owner ? `<section class="db-tile card wrap" data-tile="invites" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Приглашения</h2>
+    ${canInvites ? `<section class="db-tile card wrap" data-tile="invites" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Приглашения</h2>
     ${iv.data.length ? `<table>${invRows}</table>` : '<p class="mut">Активных приглашений нет.</p>'}
     <p class="mut">Ссылка действует 7 дней и подходит для нескольких человек. Чтобы по ней могли зайти другие, сайт должен быть доступен из интернета, а не только на твоём компьютере.</p>${tileResize()}</section>` : ''}
     </div>`;
@@ -6948,7 +6996,8 @@ async function viewTeam() {
     auditLog('смена звания', CLAN_RANKS[sel.value] || sel.value, sel.dataset.rank);
     viewTeam();
   });
-  if (!owner) return;
+  body.querySelectorAll('[data-t="roleperms"]').forEach(b => b.onclick = () => { tab = 'roleperms'; render(); });
+  if (!canInvites) return;
   document.getElementById('inew').onclick = async () => {
     const { error } = await sb.rpc('create_invite', { cid: clan.id, r: document.getElementById('irole').value });
     if (error) return alert(error.message);
@@ -6970,6 +7019,7 @@ async function viewTeam() {
     auditLog('смена роли', cfg.label, uid);
     viewTeam();
   });
+  if (!canManage) return;
   body.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
     if (!confirm('Убрать участника из клана?')) return;
     const { error } = await sb.from('clan_members').delete().eq('clan_id', clan.id).eq('user_id', b.dataset.rm);

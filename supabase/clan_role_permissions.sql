@@ -1,7 +1,8 @@
 -- Fine-grained clan role permissions. Owner is always full access; defaults are encoded in the app and in has_clan_perm().
+-- Role keys match the team role field (leader/colonel/officer/sergeant/fighter/private); owner/officer/viewer are kept for compatibility.
 create table if not exists public.clan_role_permissions (
   clan_id uuid not null references public.clans(id) on delete cascade,
-  role text not null check (role in ('owner', 'officer', 'viewer')),
+  role text not null check (role in ('owner', 'officer', 'viewer', 'leader', 'colonel', 'sergeant', 'fighter', 'private')),
   perm text not null,
   allowed boolean not null default false,
   primary key (clan_id, role, perm)
@@ -32,13 +33,26 @@ as $$
       join public.clan_members cm on cm.clan_id = rp.clan_id
       where rp.clan_id = p_clan
         and rp.perm = p_perm
-        and rp.role = cm.role
         and cm.user_id = auth.uid()
+        and rp.role = coalesce(nullif(lower(cm.rank), ''), cm.role)
+      limit 1),
+    (select rp.allowed from public.clan_role_permissions rp
+      join public.clan_members cm on cm.clan_id = rp.clan_id
+      where rp.clan_id = p_clan
+        and rp.perm = p_perm
+        and cm.user_id = auth.uid()
+        and rp.role = cm.role
       limit 1),
     case
       when exists (select 1 from public.clan_members cm where cm.clan_id = p_clan and cm.user_id = auth.uid() and cm.role = 'owner') then true
+      when exists (select 1 from public.clan_members cm where cm.clan_id = p_clan and cm.user_id = auth.uid() and lower(cm.rank) = 'colonel')
+        then p_perm in ('invites','members','match','roster','treasury','tactics','events','apps','polls','audit','chat')
       when exists (select 1 from public.clan_members cm where cm.clan_id = p_clan and cm.user_id = auth.uid() and cm.role = 'officer')
         then p_perm in ('match','roster','treasury','tactics','events','apps','invites','polls','audit')
+      when exists (select 1 from public.clan_members cm where cm.clan_id = p_clan and cm.user_id = auth.uid() and lower(cm.rank) = 'sergeant')
+        then p_perm in ('match','roster','events','chat')
+      when exists (select 1 from public.clan_members cm where cm.clan_id = p_clan and cm.user_id = auth.uid() and lower(cm.rank) = 'fighter')
+        then p_perm in ('match','events')
       else false
     end
   );
@@ -46,7 +60,25 @@ $$;
 revoke all on function public.has_clan_perm(uuid, text) from public, anon;
 grant execute on function public.has_clan_perm(uuid, text) to authenticated;
 
--- Polls are the first module fully backed by the fine-grained permission.
+-- Invite creation is controlled by the fine-grained 'invites' permission.
+create or replace function public.create_invite(cid uuid, r text default 'officer')
+returns text language plpgsql security definer set search_path = 'public'
+as $function$
+declare c text;
+begin
+  if not public.has_clan_perm(cid, 'invites') then
+    raise exception 'Недостаточно прав для создания приглашений';
+  end if;
+  if r not in ('officer', 'viewer') then
+    raise exception 'Неверная роль';
+  end if;
+  c := substr(replace(gen_random_uuid()::text, '-', ''), 1, 12);
+  insert into clan_invites (code, clan_id, role, created_by) values (c, cid, r, auth.uid());
+  return c;
+end;
+$function$;
+
+-- Polls are backed by the fine-grained permission.
 drop policy if exists polls_insert on public.clan_polls;
 create policy polls_insert on public.clan_polls for insert to authenticated
   with check (public.has_clan_perm(clan_id, 'polls'));
