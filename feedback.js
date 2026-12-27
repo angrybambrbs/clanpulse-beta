@@ -32,7 +32,7 @@
       '<p class="feedback-sub">Напишите, что произошло. Модерация получит уведомление и разберёт сообщение. Без входа тоже можно.</p>' +
       '<div class="feedback-grid">' +
         '<label class="feedback-field"><span>Тип</span><select id="feedbackKind">' + KINDS.map(function (k) { return '<option value="' + k[0] + '"' + (k[0] === kind ? ' selected' : '') + '>' + E(k[1]) + '</option>'; }).join('') + '</select></label>' +
-        '<label class="feedback-field"><span>Контакт <small>необязательно</small></span><input id="feedbackContact" maxlength="200" placeholder="email / Discord / ник"></label>' +
+        '<label class="feedback-field"><span>Контакт <small>необязательно</small></span><input id="feedbackContact" maxlength="200" value="angrybambr (#9497)" placeholder="email / Discord / ник"></label>' +
       '</div>' +
       '<label class="feedback-field"><span>Сообщение</span><textarea id="feedbackMessage" rows="5" maxlength="4000" placeholder="Что не работает, что улучшить, что предложить…" required></textarea></label>' +
       '<label class="feedback-field"><span>Страница</span><input id="feedbackPage" maxlength="1000" value="' + E(page) + '"></label>' +
