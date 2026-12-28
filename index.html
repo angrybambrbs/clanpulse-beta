@@ -493,6 +493,8 @@ a.navi{text-decoration:none}
 .sq2-slot.slot-target{outline:2px dashed var(--ac);outline-offset:1px;background:rgba(var(--ac-rgb),.1)}
 .sq2-drag{color:var(--mut);cursor:grab;font-size:12px;letter-spacing:-2px}
 .sq2-acts{display:flex;align-items:center;gap:4px;margin-top:8px;padding-top:6px;border-top:1px dashed var(--bd)}
+.sq2-off-btn{font-size:10px;padding:3px 8px;min-height:24px;border:1px solid rgba(var(--ac-rgb),.45);color:var(--ac2);border-radius:8px;white-space:nowrap;flex:none}
+.sq2-off-btn:hover{border-color:var(--ac);background:rgba(var(--ac-rgb),.12);color:var(--tx)}
 #sq_mode{color:var(--ac2)!important;border-color:rgba(var(--ac-rgb),.65)!important;background:rgba(var(--ac-rgb),.16)!important;box-shadow:0 0 0 1px rgba(var(--ac-rgb),.18),0 4px 14px -6px rgba(var(--ac-rgb),.7)}
 .sq2-acts [data-sqedit]{color:var(--ac2)!important;border-color:rgba(var(--ac-rgb),.55)!important;background:rgba(var(--ac-rgb),.13)!important}
 .ico{border:0;background:transparent;color:var(--mut);cursor:pointer;padding:4px 8px;min-width:34px;min-height:28px;border-radius:6px;line-height:1;font-size:13px}
@@ -7899,7 +7901,7 @@ async function viewRoster() {
     return `<div class="sq2" data-drop-squad="${x.id}" style="--sq:${color}"><div class="sq2-top">
       <span class="sq2-ico">${svg(16, SQ_ICONS[i % SQ_ICONS.length])}</span>
       <span class="sq2-name">${esc(x.name)}</span>
-      <span class="sq2-chip" title="Соотношение убийств к смертям всего отряда">K/D ${kdOf(s)}</span><span class="sq2-chip" title="Всего убийств отряда">K ${s.k}</span></div>
+      <span class="sq2-chip" title="Соотношение убийств к смертям всего отряда">K/D ${kdOf(s)}</span><span class="sq2-chip" title="Всего убийств отряда">K ${s.k}</span>${can('roster') ? `<button class="ico sq2-off-btn" type="button" data-sqoff="${x.id}" title="Назначить лидера и зама отряда" aria-label="Лидер / Зам отряда ${esc(x.name)}">★☆ Лидер / Зам</button>` : ''}</div>
       
       <div class="sq2-tb"><div class="sq2-row th"><span>ИГРОК</span><span title="Убийства">K</span><span title="Смерти">D</span><span title="Помощь">П</span><span title="K/D">K/D</span><span title="Счёт">Очки</span><span></span></div>
       ${mem.length ? mem.map(p => { const off = p.id === x.leader_id ? `<button class="sq2-off-ico lead" type="button" title="Лидер отряда — нажми, чтобы открыть профиль" aria-label="Лидер отряда: открыть профиль ${esc(p.nick)}" data-pl="${p.id}">★</button>` : p.id === x.deputy_id ? `<button class="sq2-off-ico dep" type="button" title="Заместитель лидера отряда — нажми, чтобы открыть профиль" aria-label="Заместитель лидера отряда: открыть профиль ${esc(p.nick)}" data-pl="${p.id}">☆</button>` : ''; return `<div class="sq2-row" ${can('roster') ? `draggable="true" data-drag-pid="${p.id}" title="Перетащи в другой отряд или в лавку"` : ''}><span class="sq2-player">${off}${plLink(p.id, p.nick)}</span>${statCells(p)}${can('roster') ? (p.id !== x.leader_id && p.id !== x.deputy_id ? `<button class="ico x" data-unsq="${p.id}" title="Убрать из отряда" aria-label="Убрать ${esc(p.nick)} из отряда">${ICONS.x}</button>` : `<button class="ico x" type="button" disabled title="Сначала снимите роль лидера/зама" aria-label="Нельзя убрать ${esc(p.nick)}: сначала снимите роль лидера или зама" style="opacity:.45;cursor:not-allowed">${ICONS.x}</button>`) : '<span></span>'}</div>`; }).join('') : '<div class="sq2-empty">Нет игроков</div>'}</div></div>`;
