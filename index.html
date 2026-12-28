@@ -961,6 +961,11 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .role-badge.private{color:#94a3b8;border-color:rgba(148,163,184,.5);background:rgba(148,163,184,.14)}
 .role-badge svg{width:11px;height:11px;flex:none}
 /* Drag & Drop spring & dropzone highlight */
+.sq2-officers{display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px 0}
+.sq2-off{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;border:1px solid}
+.sq2-off-lead{color:#f59e0b;border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.12)}
+.sq2-off-dep{color:#38bdf8;border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.12)}
+
 .drag-over{border-color:var(--ac)!important;background:rgba(var(--ac-rgb),.12)!important;transform:scale(1.01);box-shadow:0 0 20px rgba(var(--ac-rgb),.3);transition:all .2s cubic-bezier(0.175,0.885,0.32,1.275)}
 
 /* ===== Дашборд клана (плитки) ===== */
@@ -1616,17 +1621,17 @@ body.map-lock{overflow:hidden}
 .db-tile-bar button{width:26px;height:26px;min-height:0;padding:0;display:grid;place-items:center;border:1px solid var(--bd);border-radius:6px;background:var(--in);color:var(--mut)}
 .db-tile-bar button:hover{color:var(--tx);border-color:var(--ac);background:rgba(var(--ac-rgb),.12)}
 .db-grip{cursor:grab}.db-grip:active{cursor:grabbing}
-.db-resize{position:absolute;top:42px;right:0;bottom:0;z-index:5;width:18px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;color:var(--mut);opacity:.3;cursor:ew-resize;touch-action:none;transition:opacity .18s,color .18s}
+.db-resize{touch-action:none;position:absolute;top:42px;right:0;bottom:0;z-index:5;width:18px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;color:var(--mut);opacity:.3;cursor:ew-resize;touch-action:none;transition:opacity .18s,color .18s}
 .db-resize::before{content:"";position:absolute;top:18%;bottom:18%;right:2px;width:4px;border-radius:4px;background:currentColor;opacity:0;transition:opacity .18s}
 .db-resize::after{content:"";position:absolute;right:0;bottom:0;width:28px;height:26px;cursor:nwse-resize;border-bottom-right-radius:var(--r-md)}
-.db-tile:hover .db-resize{opacity:1}
+.db-tile:hover .db-resize{touch-action:none;opacity:1}
 .db-tile:hover .db-resize::before,.db-resize:hover::before,.db-tile.resizing .db-resize::before{opacity:.6}
 .db-resize:hover{color:var(--ac);background:rgba(var(--ac-rgb),.06)}
 .db-tile.resizing{transition:none!important;user-select:none}
-.db-tile.resizing .db-resize{opacity:1;color:var(--ac)}
+.db-tile.resizing .db-resize{touch-action:none;opacity:1;color:var(--ac)}
 .db-tile .db-card-head{padding-right:62px}
 .db-layout-side .db-tiles{grid-template-columns:1fr}
-@media(max-width:760px){.db-tiles .db-tile{grid-column:span 12!important}.db-tile-bar,.db-resize{opacity:1}}
+@media(max-width:760px){.db-tiles .db-tile{grid-column:span 12!important}.db-tile-bar,.db-resize{touch-action:none;opacity:1}}
 /* Декор внутри кабинета */
 .main{position:relative;isolation:isolate}
 .main:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
@@ -6078,6 +6083,57 @@ function initTiles(wrap, key){
   if(!wrap) return;
   applyTileLayout(wrap, key);
   let dragging=null;
+  // Touch / pointer drag for mobile (native HTML5 DnD does not fire on mobile browsers)
+  wrap.querySelectorAll('.db-tile').forEach(tile=>{
+    const grip = tile.querySelector('.db-grip');
+    if(!grip) return;
+    grip.addEventListener('pointerdown', e=>{
+      if(e.pointerType === 'mouse') return; // desktop uses native dragstart
+      e.preventDefault(); e.stopPropagation();
+      const startX=e.clientX, startY=e.clientY;
+      const orig=tile.getBoundingClientRect();
+      let active=false, ghost=null, over=null, grabDX=0, grabDY=0;
+      const move=ev=>{
+        if(!active && Math.hypot(ev.clientX-startX, ev.clientY-startY) > 8){
+          active=true;
+          tile.classList.add('dragging');
+          ghost=tile.cloneNode(true);
+          grabDX=ev.clientX-orig.left; grabDY=ev.clientY-orig.top;
+          ghost.style.cssText='position:fixed;z-index:9999;pointer-events:none;opacity:.9;transform:scale(1.02);box-shadow:0 18px 40px rgba(0,0,0,.5);width:'+orig.width+'px;left:'+orig.left+'px;top:'+orig.top+'px';
+          document.body.appendChild(ghost);
+        }
+        if(!active) return;
+        ghost.style.left=(ev.clientX-grabDX)+'px';
+        ghost.style.top=(ev.clientY-grabDY)+'px';
+        const el=document.elementFromPoint(ev.clientX, ev.clientY);
+        const target=el && el.closest ? el.closest('.db-tile') : null;
+        wrap.querySelectorAll('.db-tile').forEach(x=>x.classList.remove('drop-target'));
+        if(target && target!==tile){ target.classList.add('drop-target'); over=target; }
+        else over=null;
+      };
+      const up=()=>{
+        document.removeEventListener('pointermove',move);
+        document.removeEventListener('pointerup',up);
+        document.removeEventListener('pointercancel',up);
+        if(active && over){
+          const kids=[...wrap.children];
+          const from=kids.indexOf(tile), to=kids.indexOf(over);
+          const r=over.getBoundingClientRect();
+          const threshold = from < to ? 0.25 : 0.75;
+          const after=(startX-r.left)>r.width*threshold;
+          wrap.insertBefore(tile, after?over.nextSibling:over);
+          saveTileLayout(wrap, key);
+          toast('Расположение плиток сохранено');
+        }
+        tile.classList.remove('dragging');
+        wrap.querySelectorAll('.db-tile').forEach(x=>x.classList.remove('drop-target'));
+        if(ghost) ghost.remove();
+      };
+      document.addEventListener('pointermove',move,{passive:false});
+      document.addEventListener('pointerup',up);
+      document.addEventListener('pointercancel',up);
+    });
+  });
   wrap.querySelectorAll('.db-tile').forEach(tile=>{
     tile.addEventListener('dragstart', e=>{
       if(e.target.closest('button,a,input,select,textarea,label,[contenteditable="true"],[data-drag-pid]') && !e.target.closest('.db-grip')){ e.preventDefault(); return; }
@@ -6097,8 +6153,7 @@ function initTiles(wrap, key){
       const r=tile.getBoundingClientRect();
       const kids=[...wrap.children];
       const from=kids.indexOf(dragging), to=kids.indexOf(tile);
-      const threshold = from < to ? 0.25 : from > to ? 0.75 : 0.5;
-      const after=(e.clientX-r.left)>r.width*threshold;
+      const after=(e.clientX-r.left)>r.width*0.5;
       wrap.insertBefore(dragging, after?tile.nextSibling:tile);
     });
     tile.addEventListener('drop', e=>{ e.preventDefault(); tile.classList.remove('drop-target'); });
@@ -6497,6 +6552,7 @@ async function viewRoster() {
       <span class="sq2-ico">${svg(16, SQ_ICONS[i % SQ_ICONS.length])}</span>
       <span class="sq2-name">${esc(x.name)}</span>
       <span class="sq2-chip" title="Соотношение убийств к смертям всего отряда">K/D ${kdOf(s)}</span><span class="sq2-chip" title="Всего убийств отряда">K ${s.k}</span></div>
+      ${(x.leader_id || x.deputy_id) ? `<div class="sq2-officers">${x.leader_id ? `<span class="sq2-off sq2-off-lead" title="Лидер отряда">★ Лидер: ${esc((active.find(p => p.id === x.leader_id) || {}).nick || '—')}</span>` : ''}${x.deputy_id ? `<span class="sq2-off sq2-off-dep" title="Заместитель лидера отряда">☆ Зам: ${esc((active.find(p => p.id === x.deputy_id) || {}).nick || '—')}</span>` : ''}</div>` : ''}
       <div class="sq2-tb"><div class="sq2-row th"><span>ИГРОК</span><span title="Убийства">K</span><span title="Смерти">D</span><span title="Помощь">П</span><span title="K/D">K/D</span><span title="Счёт">Очки</span><span></span></div>
       ${mem.length ? mem.map(p => `<div class="sq2-row" ${can('roster') ? `draggable="true" data-drag-pid="${p.id}" title="Перетащи в другой отряд или в лавку"` : ''}>${plLink(p.id, p.nick)}${statCells(p)}${can('roster') ? `<button class="ico x" data-unsq="${p.id}" title="Убрать из отряда" aria-label="Убрать ${esc(p.nick)} из отряда">${ICONS.x}</button>` : '<span></span>'}</div>`).join('') : '<div class="sq2-empty">Нет игроков</div>'}</div></div>`;
   }).join('');
@@ -6506,7 +6562,7 @@ async function viewRoster() {
     return `<div class="sq2" data-drop-squad="${x.id}" style="--sq:${color}"><div class="sq2-top">
       <span class="sq2-drag" title="Порядок">⠿</span><span class="sq2-ico">${svg(16, SQ_ICONS[i % SQ_ICONS.length])}</span>
       <span class="sq2-name">${esc(x.name)}</span><span class="sq2-chip">${mem.length}/${SQ_CAP}</span></div>
-      <div class="sq2-acts"><button class="ico" data-sqedit="${x.id}" title="Переименовать отряд">${ICONS.gear} Настроить</button><button class="ico" data-sqcopy="${x.id}" title="Копировать состав">${ICONS.file} Копировать</button>
+      <div class="sq2-acts"><button class="ico" data-sqoff="${x.id}" title="Назначить лидера отряда и зама">${ICONS.shield} Лидер / Зам</button><button class="ico" data-sqedit="${x.id}" title="Переименовать отряд">${ICONS.gear} Настроить</button><button class="ico" data-sqcopy="${x.id}" title="Копировать состав">${ICONS.file} Копировать</button>
         <span style="flex:1"></span><button class="ico" data-unsqall="${x.id}" title="Очистить отряд">${ICONS.x} Очистить</button><button class="ico bad" data-dsq="${x.id}" title="Удалить отряд">${ICONS.x} Удалить</button></div>
       <div class="sq2-slots">${Array.from({ length: SQ_CAP }, (_, s) => {
         const p = mem[s];
@@ -6828,6 +6884,26 @@ async function viewRoster() {
         const name = (ov.querySelector('#sq_edit_n').value || '').trim();
         if (!name) return;
         const { error } = await sb.from('squads').update({ name }).eq('id', s.id);
+        if (error) return alert(error.message);
+        closeModal(); again();
+      };
+    });
+    body.querySelectorAll('[data-sqoff]').forEach(b => b.onclick = () => {
+      const sq = squads.find(x => x.id === b.dataset.sqoff);
+      if (!sq) return;
+      const mem = active.filter(p => p.squad_id === sq.id).slice().sort((a, b2) => (a.squad_slot ?? 99) - (b2.squad_slot ?? 99) || (a.nick || '').localeCompare(b2.nick || '', 'ru'));
+      const opt = (sel, ph) => `<option value="">${ph}</option>` + mem.map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.nick)}</option>`).join('');
+      const ov = modal(`<div class="tac-dlg-box" style="text-align:left;max-width:440px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px"><h3 style="margin:0">Лидер и зам · ${esc(sq.name)}</h3><button class="ghost" data-close style="padding:4px 9px">×</button></div>
+        <p class="mut" style="margin:0 0 12px">Назначаются только игроки этого отряда. Зам подменяет лидера, когда его нет.</p>
+        <label class="feedback-field" style="display:block;margin-bottom:10px"><span>Лидер отряда</span><select id="sq_lead" style="width:100%">${opt(sq.leader_id, 'Не назначен')}</select></label>
+        <label class="feedback-field" style="display:block;margin-bottom:14px"><span>Заместитель</span><select id="sq_dep" style="width:100%">${opt(sq.deputy_id, 'Не назначен')}</select></label>
+        <div class="tac-dlg-act" style="justify-content:flex-start"><button class="ghost" data-close>Отмена</button><button data-save>Сохранить</button></div></div>`);
+      ov.querySelectorAll('[data-close]').forEach(x => x.onclick = closeModal);
+      ov.querySelector('[data-save]').onclick = async () => {
+        const leader_id = ov.querySelector('#sq_lead').value || null;
+        const deputy_id = ov.querySelector('#sq_dep').value || null;
+        if (leader_id && leader_id === deputy_id) return alert('Лидер и зам не могут быть одним игроком');
+        const { error } = await sb.from('squads').update({ leader_id, deputy_id }).eq('id', sq.id);
         if (error) return alert(error.message);
         closeModal(); again();
       };
