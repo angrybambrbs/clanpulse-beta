@@ -8,6 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" href="clanpulse-logo.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <title>ClanPulse — пульс твоего клана</title>
 <meta name="description" content="ClanPulse — платформа для игровых кланов: статистика боёв, отряды, тактика, календарь событий, Пульс активности и Discord-бот. Без таблиц в Excel.">
 <link rel="canonical" href="https://angrybambrbs.github.io/clanpulse/">
@@ -906,6 +907,14 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .land-foot a{color:var(--mut);text-decoration:none;border-bottom:1px dotted var(--bd2);margin:0 3px}
 .land-foot a:hover{color:var(--ac2);border-color:var(--ac2)}
 /* Окно предпросмотра темы */
+.cmdk{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:10vh 16px 16px;background:rgba(4,8,16,.6);backdrop-filter:blur(8px)}
+.cmdk-box{width:min(620px,100%);background:var(--card);border:1px solid var(--bd2);border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.55);overflow:hidden;display:flex;flex-direction:column}
+.cmdk-box input{width:100%;border:0;border-bottom:1px solid var(--bd);background:transparent;padding:14px 16px;font-size:16px;color:var(--tx);outline:none}
+.cmdk-list{max-height:50vh;overflow:auto;padding:6px}
+.cmdk-item{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:transparent;color:var(--tx);padding:9px 10px;border-radius:8px;cursor:pointer;font-size:14px;text-align:left}
+.cmdk-item:hover,.cmdk-item.on{background:rgba(var(--ac-rgb),.14)}
+.cmdk-item small{color:var(--mut)}
+.cmdk-foot{padding:8px 12px;border-top:1px solid var(--bd);font-size:11px;color:var(--mut)}
 .theme-intro{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,18,.72);backdrop-filter:blur(10px)}
 .theme-intro[hidden]{display:none}
 .theme-intro-box{width:min(1080px,100%);max-height:min(86dvh,740px);overflow:auto;border:1px solid var(--bd2);border-radius:20px;background:linear-gradient(180deg,rgba(var(--ac-rgb),.10),transparent 28%),var(--card);box-shadow:0 24px 80px rgba(0,0,0,.55);padding:18px clamp(16px,2.4vw,28px);display:flex;flex-direction:column}
@@ -1896,10 +1905,10 @@ body.map-lock{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.main:before,.main:after,.content:before{animation:none!important}}
 </style>
 <script>try{const t=localStorage.getItem('cp_theme')||'dark';document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else{const ok=['ocean','emerald','amber'];if(a==='violet'){delete document.documentElement.dataset.accent;}else{document.documentElement.dataset.accent=(a&&ok.includes(a))?a:'emerald';}}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#eaf2fc':'#071a16'}catch(e){document.documentElement.dataset.accent='emerald'}</script>
-<script src="newyear.js?v=22.120"></script>
-<link rel="stylesheet" href="ttk-tab.css?v=22.120">
-<link rel="stylesheet" href="tierlist-tab.css?v=22.120">
-<link rel="stylesheet" href="feedback.css?v=22.120">
+<script src="newyear.js?v=22.121"></script>
+<link rel="stylesheet" href="ttk-tab.css?v=22.121">
+<link rel="stylesheet" href="tierlist-tab.css?v=22.121">
+<link rel="stylesheet" href="feedback.css?v=22.121">
 </head>
 <body>
 <div id="tacTip" hidden></div>
@@ -1911,8 +1920,8 @@ body.map-lock{overflow:hidden}
   <div class="boot-dots"><i></i><i></i><i></i></div>
 </div></main>
 
-<script src="calc_engine.js?v=22.120"></script>
-<script src="ttk-engine.js?v=22.120"></script>
+<script src="calc_engine.js?v=22.121"></script>
+<script src="ttk-engine.js?v=22.121"></script>
 <script>/* CP_BOOT_LOADER */
 (function () {
   var CDNS = [
@@ -1935,7 +1944,7 @@ body.map-lock{overflow:hidden}
   setTimeout(function () { if (!fired) { window.__cpLibError = window.__cpLibError || 'CDN не отвечает за 10 секунд'; ready(); } }, 10000);
 })();
 </script>
-<script src="public_builds.js?v=22.120"></script>
+<script src="public_builds.js?v=22.121"></script>
 <script>
 window.CP_BOT_APP_ID = '1569626161510617118'; // Discord Application ID бота (не BOT_TOKEN)
 window.CP_BOT_PERMISSIONS = '248832'; // Discord permissions bitfield (не токен)
@@ -2023,6 +2032,31 @@ const app = document.getElementById('app');
 const SFX_KEY = 'cp_sfx';
 function cpStorageGet(key, fallback = '') { try { return localStorage.getItem(key) ?? fallback; } catch (e) { return fallback; } }
 function cpStorageSet(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+const CP_UI_KEYS = ['cp_theme','cp_accent','cp_custom','cp_snow','cp_max','cp_perf_light','cp_sfx','cp_layout','cp_quick_tabs','cp_dash_mode','cp_dash_range','cp_dash_layout','cp_tool_skin','cp_wide'];
+let cpUiLastSaved = '';
+function cpCollectUiPrefs() { const o = {}; CP_UI_KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v != null) o[k] = v; } catch (e) {} }); return o; }
+async function cpSaveUiPrefs() {
+  try {
+    if (!user || typeof sb === 'undefined' || !sb) return;
+    const prefs = cpCollectUiPrefs();
+    const js = JSON.stringify(prefs);
+    if (js === cpUiLastSaved) return;
+    cpUiLastSaved = js;
+    await sb.from('profiles').update({ ui_prefs: prefs }).eq('user_id', user.id);
+  } catch (e) {}
+}
+async function cpLoadUiPrefs() {
+  try {
+    if (!user) return false;
+    const r = await sb.from('profiles').select('ui_prefs').eq('user_id', user.id).maybeSingle();
+    const p = r && r.data && r.data.ui_prefs;
+    if (!p || typeof p !== 'object' || Array.isArray(p)) return false;
+    let changed = false;
+    Object.keys(p).forEach(k => { if (!/^cp_/.test(k)) return; try { if (localStorage.getItem(k) !== String(p[k])) { localStorage.setItem(k, String(p[k])); changed = true; } } catch (e) {} });
+    if (changed && sessionStorage.getItem('cp_ui_reloaded') !== '1') { try { sessionStorage.setItem('cp_ui_reloaded', '1'); } catch (e) {} location.reload(); return true; }
+    return changed;
+  } catch (e) { return false; }
+}
 let sfxOn = cpStorageGet(SFX_KEY) !== '0';
 let audioCtx = null, lastHoverSfx = 0;
 const sfx = (kind = 'click') => {
@@ -2709,7 +2743,9 @@ async function openCabinet() {
   clanPerms = Object.fromEntries(legacyPerms.map(r => [r.perm, !!r.allowed]));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMyPerms().then(render); });
   await safe(() => sb.rpc('touch_member', { cid: clan.id }), null);
+  await safe(() => cpLoadUiPrefs(), null);
   render();
+  try { const rc = new URLSearchParams(location.search).get('clan'); if (rc && clan && rc !== clan.id) viewClanCard(rc, () => { tab = 'dash'; render(); }); } catch (e) {}
   if (note) alert(note);
 }
 
@@ -3031,6 +3067,13 @@ function showLanding(errText, invited, keepResume) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.121', date: '28 декабря', t: 'PWA, рейтинг силы, LFG и тактика 2.0', d: 'Установка на телефон, Elo-рейтинг, поиск тиммейтов, версии тактик и импорт боёв.', list: [
+      'PWA: установка на телефон и офлайн-кэш.',
+      'Elo-рейтинг игроков и сезонный сброс в профиле.',
+      'Импорт результатов боя вставкой текста и поиск тиммейтов (LFG).',
+      'Версии и комментарии тактик, PNG с легендой.',
+      'Стрик активности клана, онбординг офицера, поиск по сайту (Ctrl+K).'
+    ] },
     { v: 'v22.118', date: '24 декабря', t: 'Плитки, карты и оформление', d: 'Аккуратное перетаскивание плиток, понятные фильтры карт и спокойная тема по умолчанию.', list: [
       'Плитки перетаскиваются только за ручку ⋮: без мерцания, с плавным переездом соседей; ресайз — за 4 угла, курсор «рука» больше не появляется на всём сайте.',
       'Фильтры карт: все категории видны сразу в свёрнутом виде, пресеты сами раскрывают нужные группы.',
@@ -3257,7 +3300,7 @@ function showLanding(errText, invited, keepResume) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M4.5 12h3l1.8-3.6 3.4 7.2 1.8-3.6h5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" opacity=".55"/></svg></i><span>ClanPulse</span><b class="cp-build">v22.120</b></div>
+    <nav class="land-nav"><div class="logo"><i class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M4.5 12h3l1.8-3.6 3.4 7.2 1.8-3.6h5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" opacity=".55"/></svg></i><span>ClanPulse</span><b class="cp-build">v22.121</b></div>
       <div class="land-links nav-links"><a href="#land-features">Что внутри</a><a href="#land-systems">Системы и показатели</a><a href="#land-flow">Как это работает</a><a href="#land-hooks">Хуки и психология</a><a href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Нашли баг?" aria-label="Нашли баг?">🐞<span class="lbl"> Нашли баг?</span></button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок" title="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Крупный текст" title="Крупный текст">[М]</button><button class="ghost" data-perf-toggle aria-label="Лёгкий режим" title="Лёгкий режим (меньше анимаций и эффектов)">⚡</button>
         <button class="ghost" data-snow-toggle aria-pressed="${(typeof cpSnowOn === 'function' ? cpSnowOn() : true) ? 'true' : 'false'}" title="Отключить снег" aria-label="Отключить снег">❄</button>
@@ -3328,7 +3371,7 @@ function showLanding(errText, invited, keepResume) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="changelog.html">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.120</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.121</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -3772,7 +3815,7 @@ const pgHead = (title, subtitle, actions = '') => `<div class="pg-head card"><di
 const NAV_ICON = {
   dash: svg(16, '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>'),
   clan: ICONS.shield, rating: ICONS.star, match: ICONS.sword, history: ICONS.clock, stats: ICONS.chart,
-  quests: ICONS.star, tours: ICONS.cal, seasons: ICONS.chart, badges: ICONS.shield,
+  quests: ICONS.star, tours: ICONS.cal, seasons: ICONS.chart, badges: ICONS.shield, lfg: ICONS.users,
   tactics: svg(16, '<path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3z"/><path d="M9 3v15M15 6v15"/>'),
   roster: ICONS.users, team: ICONS.users, apps: ICONS.inbox, audit: ICONS.book,
   treasury: svg(16, '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h4.5a1.5 1.5 0 0 1 0 3H10a1.5 1.5 0 0 0 0 3h5"/>'),
@@ -3788,7 +3831,7 @@ const NAV_ICON = {
   global: svg(16, '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>')
 };
 const NAV_GROUP = {
-  dash: 'Разделы', quests: 'Разделы', clan: 'Разделы', rating: 'Разделы', match: 'Разделы', history: 'Разделы', stats: 'Разделы', pulse: 'Разделы', seasons: 'Разделы', events: 'Разделы', tours: 'Разделы', tactics: 'Разделы', chat: 'Разделы', team: 'Разделы',
+  dash: 'Разделы', quests: 'Разделы', clan: 'Разделы', rating: 'Разделы', match: 'Разделы', history: 'Разделы', stats: 'Разделы', pulse: 'Разделы', seasons: 'Разделы', events: 'Разделы', tours: 'Разделы', tactics: 'Разделы', lfg: 'Разделы', chat: 'Разделы', team: 'Разделы',
   maps: 'Инструменты', calc: 'Инструменты', ttk: 'Инструменты', builds: 'Инструменты', tierlists: 'Инструменты', catalog: 'Инструменты', polls: 'Разделы',
   roster: 'Управление', apps: 'Управление', audit: 'Управление', treasury: 'Управление', settings: 'Управление', admin: 'Управление',
   search: 'Клан', myapps: 'Клан', start: 'Клан',
@@ -4086,6 +4129,41 @@ const viewSeasons = () => jumpTo(viewStats, 'Зал славы');
 const viewTours = () => jumpTo(viewEvents, 'Турнирный хаб');
 const viewBadges = () => jumpTo(viewProfile, 'Косметика и достижения');
 
+async function viewLfg() {
+  const body = document.getElementById('body');
+  body.innerHTML = '<div class="skels"><div class="skel skel-hero"></div><div class="skel skel-row"></div></div>';
+  const { data, error } = await sb.from('clan_lfg_posts').select('id,user_id,nick,role,when_text,note,created_at,expires_at').eq('clan_id', clan.id).gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(50);
+  const ROLES = ['Любая', 'Штурм', 'Снайпер', 'Поддержка', 'Разведка', 'Командир'];
+  const form = `<div class="card"><h2>Создать сбор</h2>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <select id="lfg_role" aria-label="Роль">${ROLES.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('')}</select>
+        <input id="lfg_when" placeholder="Когда: сегодня 20:00" maxlength="60" style="min-width:180px">
+        <input id="lfg_note" placeholder="Комментарий (необязательно)" maxlength="200" style="flex:1;min-width:180px">
+        <button id="lfg_add">Опубликовать</button>
+      </div>
+      <p class="mut" style="font-size:12px;margin:8px 0 0">Сбор виден участникам клана 6 часов, потом исчезает сам.</p></div>`;
+  if (error) { body.innerHTML = pgHead('Сбор на игру', 'Ищу отряд на вечер: кто, когда и на какой роли', '') + form + '<div class="card"><p class="mut">Список сборов пока недоступен: примени <b>supabase/features_v22_121.sql</b> в Supabase.</p></div>'; return; }
+  const posts = data || [];
+  const cards = posts.length ? posts.map(p => `<div class="card" style="margin-bottom:10px"><div class="top" style="margin-bottom:4px"><b>${esc(p.nick || 'Игрок')}</b><span class="mut" style="font-size:12px">${esc(new Date(p.created_at).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</span></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:4px"><span class="chip ok">${esc(p.role || 'Любая')}</span>${p.when_text ? `<span class="chip">${esc(p.when_text)}</span>` : ''}</div>
+    ${p.note ? `<p style="margin:4px 0 0">${esc(p.note)}</p>` : ''}
+    ${(p.user_id === user.id || can('members') || myRole === 'owner') ? `<button class="ghost" data-lfgdel="${esc(p.id)}" style="margin-top:8px;padding:4px 10px;font-size:12px">Удалить</button>` : ''}</div>`).join('') : '<div class="card empty"><div class="eico">' + ICONS.users + '</div><h3>Пока никто не собирается</h3><p>Создай первый сбор — его увидят все участники клана.</p></div>';
+  body.innerHTML = pgHead('Сбор на игру', 'Ищу отряд на вечер: кто, когда и на какой роли', '') + form + `<div style="margin-top:12px">${cards}</div>`;
+  const add = document.getElementById('lfg_add');
+  if (add) add.onclick = async () => {
+    const md = (user && user.user_metadata) || {};
+    const nick = md.name || md.full_name || (user && user.email ? String(user.email).split('@')[0] : 'Игрок');
+    const { error: e2 } = await sb.from('clan_lfg_posts').insert({ clan_id: clan.id, user_id: user.id, nick, role: document.getElementById('lfg_role').value, when_text: (document.getElementById('lfg_when').value || '').trim() || null, note: (document.getElementById('lfg_note').value || '').trim() || null });
+    if (e2) return toast('Не удалось: ' + e2.message, 'err');
+    toast('Сбор опубликован'); viewLfg();
+  };
+  body.querySelectorAll('[data-lfgdel]').forEach(b => b.onclick = async () => {
+    const { error: e2 } = await sb.from('clan_lfg_posts').delete().eq('id', b.dataset.lfgdel);
+    if (e2) return toast('Не удалось удалить', 'err');
+    viewLfg();
+  });
+}
+
 async function viewPolls() {
   const body = document.getElementById('body');
   const [pr, vr] = await Promise.all([
@@ -4359,7 +4437,7 @@ function render() {
   if (!clan) return renderHub();
   const tabs = [['dash', 'Дашборд'], ['quests', 'Квесты недели'], ['clan', 'Клан'], ['rating', 'Рейтинг']];
   if (can('match')) tabs.push(['match', 'Новый бой']);
-  tabs.push(['history', 'История'], ['stats', 'Аналитика'], ['pulse', 'Пульс'], ['maps', 'Карты'], ['calc', 'Калькулятор сборки'], ['ttk', 'Калькулятор ТТК'], ['builds', 'Сборки сообщества'], ['tierlists', 'Конструктор тир-листов'], ['seasons', 'Сезоны'], ['polls', 'Опросы'], ['tactics', 'Тактика'], ['events', 'События'], ['tours', 'Турниры'], ['chat', 'Чат клана'], ['team', 'Команда']);
+  tabs.push(['history', 'История'], ['stats', 'Аналитика'], ['pulse', 'Пульс'], ['maps', 'Карты'], ['calc', 'Калькулятор сборки'], ['ttk', 'Калькулятор ТТК'], ['builds', 'Сборки сообщества'], ['tierlists', 'Конструктор тир-листов'], ['seasons', 'Сезоны'], ['polls', 'Опросы'], ['tactics', 'Тактика'], ['events', 'События'], ['tours', 'Турниры'], ['lfg', 'Сбор'], ['chat', 'Чат клана'], ['team', 'Команда']);
   if (can('roster')) tabs.push(['roster', 'Состав']);
   if (can('apps')) tabs.push(['apps', 'Заявки']);
   if (can('audit')) tabs.push(['audit', 'Журнал']);
@@ -4370,7 +4448,7 @@ function render() {
   if (tab !== 'player' && !tabs.some(t => t[0] === tab)) tab = 'dash';
   saveTab();
   shell(clan.name, tabs, { dash: viewDashboard, quests: viewQuests, clan: () => viewClanCard(clan.id, () => { tab = 'dash'; render(); }), rating: viewRating, match: viewMatch, history: viewHistory, stats: viewStats, seasons: viewSeasons, tactics: viewTactics, roster: viewRoster, team: viewTeam, apps: viewApps, audit: viewAudit,
-    settings: viewSettings, roleperms: viewRolePerms, profile: viewProfile, badges: viewBadges, admin: viewAdmin, chat: viewChat, dm: viewDm, notifs: viewNotifs, events: viewEvents, tours: viewTours, polls: viewPolls, player: viewPlayer, search: viewSearch, catalog: viewCatalog, global: viewGlobalChat, treasury: viewTreasury, pulse: viewPulse, maps: viewMaps, calc: viewCalc, ttk: (...args) => window.viewTTK(...args), builds: viewBuilds, tierlists: (...args) => window.viewTierLists(...args), siteprefs: viewSiteSettings }, render, clan.avatar_url, ['dash', 'rating', 'pulse', 'maps', 'calc', 'ttk', 'builds', 'tierlists', 'match', 'tactics', 'events', 'polls', 'chat', ...(isAdmin ? ['admin'] : [])]);
+    settings: viewSettings, roleperms: viewRolePerms, profile: viewProfile, badges: viewBadges, admin: viewAdmin, chat: viewChat, dm: viewDm, notifs: viewNotifs, events: viewEvents, tours: viewTours, lfg: viewLfg, polls: viewPolls, player: viewPlayer, search: viewSearch, catalog: viewCatalog, global: viewGlobalChat, treasury: viewTreasury, pulse: viewPulse, maps: viewMaps, calc: viewCalc, ttk: (...args) => window.viewTTK(...args), builds: viewBuilds, tierlists: (...args) => window.viewTierLists(...args), siteprefs: viewSiteSettings }, render, clan.avatar_url, ['dash', 'rating', 'pulse', 'maps', 'calc', 'ttk', 'builds', 'tierlists', 'match', 'tactics', 'events', 'polls', 'chat', ...(isAdmin ? ['admin'] : [])]);
 }
 
 function renderHub() {
@@ -6205,7 +6283,7 @@ async function viewSettings() {
     return v ? 'checked' : '';
   };
   const permCard = myRole === 'owner' ? `<section class="db-tile card" data-tile="perms" style="grid-column:span 12">${tileBar()}<div class="top"><h2>Права ролей</h2><span class="mut">Отдельная панель настроек</span></div><p class="mut">Разреши создание приглашений, управление участниками, настройки клана и другие действия для каждой роли.</p><button data-t="roleperms">Открыть панель прав →</button>${tileResize()}</section>` : '';
-  body.innerHTML = `<div class="pg-head"><div><h1>Клан в поиске</h1><p>Профиль клана, требования, роли и верификация.</p></div><div class="pg-head-actions"><button class="ghost" id="settings_layout_reset" title="Сбросить раскладку плиток">↺ Плитки</button></div></div>
+  body.innerHTML = `<div class="pg-head"><div><h1>Клан в поиске</h1><p>Профиль клана, требования, роли и верификация.</p></div><div class="pg-head-actions"><a class="ghost" href="clan.html?id=${esc(clan.id)}" target="_blank" rel="noopener" style="text-decoration:none">Публичная страница ↗</a><button class="ghost" id="settings_layout_reset" title="Сбросить раскладку плиток">↺ Плитки</button></div></div>
     <div class="db-tiles" id="settings_tiles">
     <section class="db-tile card" data-tile="main" style="grid-column:span 6">${tileBar()}<h2>Основное</h2>
       <div class="row" style="align-items:center;margin-top:8px">${c.avatar_url ? `<img class="av" src="${esc(c.avatar_url)}" alt="">` : '<div class="av" style="background:var(--bd)"></div>'}
@@ -6415,6 +6493,8 @@ async function viewStats() {
   st.data.forEach(s => { const a = agg[s.player_id]; if (!a || idleStat(s)) return; a.n++; a.k += s.kills || 0; a.d += s.deaths || 0; a.ast += s.assists || 0; a.sc += s.score || 0; });
   ms.data.forEach(m => pl.data.forEach(p => { if (!p.joined_at || new Date(m.played_at) >= new Date(p.joined_at)) agg[p.id].tot++; }));
   Object.values(agg).forEach(a => { a.tot = Math.max(a.tot, a.n); });
+  const eloMap = cpEloFor(ms.data, st.data, null);
+  Object.values(agg).forEach(a => { a.elo = eloMap[a.id] || 1200; });
   const vals = Object.values(agg);
   const kd = a => a.d ? a.k / a.d : (a.k || 0);
   const rows = (title, arr) => `<div class="card"><h3 style="font-size:14px;margin:0 0 8px">${title}</h3>${arr.length ? arr.map((x, i) => `<div class="prow"><b>${i + 1}.</b><span style="flex:1;min-width:0">${esc(x.name)}</span><span class="mut">${esc(x.value)}</span></div>`).join('') : '<p class="mut">Нет данных.</p>'}</div>`;
@@ -6760,8 +6840,8 @@ async function viewRating() {
   const body = document.getElementById('body');
   const since = period ? new Date(Date.now() - period * 864e5).toISOString() : '1970-01-01T00:00:00Z';
   const [ms, st, pl, sq] = await Promise.all([
-    sb.from('matches').select('id,played_at').eq('clan_id', clan.id).gte('played_at', since),
-    sb.from('match_stats').select('player_id,kills,deaths,assists,score,matches!inner(played_at)')
+    sb.from('matches').select('id,played_at,result,place').eq('clan_id', clan.id).gte('played_at', since),
+    sb.from('match_stats').select('player_id,kills,deaths,assists,score,matches!inner(played_at,result,place)')
       .eq('clan_id', clan.id).eq('confirmed', true).gte('matches.played_at', since),
     sb.from('players').select('id,nick,squad_id,joined_at').eq('clan_id', clan.id).eq('active', true),
     sb.from('squads').select('id,name').eq('clan_id', clan.id).order('name')
@@ -6822,7 +6902,7 @@ async function viewRating() {
   };
   const rows = list.map((a, i) => { const at = attendance(a); return `<tr class="${at.cls || (a.n ? '' : 'dim')}"><td><span class="place ${i < 3 ? 'p' + (i + 1) : ''}">${i + 1}</span></td><td>${plLink(a.id, a.nick)}</td><td>${esc(a.sq)}</td>
     <td>${a.n}</td><td>${a.tot ? Math.round(a.n / a.tot * 100) + '%' : '—'}${at.note ? '<br>' + at.note : ''}</td>
-    <td>${a.k}</td><td>${a.d}</td><td>${a.d ? (a.k / a.d).toFixed(2) : '—'}</td><td>${a.ast}</td><td>${a.sc}</td>
+    <td>${a.k}</td><td>${a.d}</td><td>${a.d ? (a.k / a.d).toFixed(2) : '—'}</td><td><b title="Elo-рейтинг за период">${a.elo || 1200}</b></td><td>${a.ast}</td><td>${a.sc}</td>
     <td>${a.last ? new Date(a.last).toLocaleDateString('ru-RU') : 'не был'}</td></tr>`; }).join('');
   body.innerHTML = `<div class="db-tiles" id="rating_tiles">
     <section class="db-tile" data-tile="summary" style="grid-column:span 12">
@@ -6847,7 +6927,7 @@ async function viewRating() {
     ${highlights ? `<section class="db-tile" data-tile="highlights" style="grid-column:span 12">${tileBar()}<div class="card" style="margin:0"><div class="top" style="margin-bottom:10px"><h3 style="margin:0">Лидеры периода</h3><span class="mut">${esc(periodNote)}</span></div>${highlights}</div>${tileResize()}</section>` : ''}
     <section class="db-tile card wrap" data-tile="table" style="grid-column:span 12">${tileBar()}<h2>Рейтинг активности</h2>
     <p class="mut">Явка считается с учётом даты вступления игрока. Пропуски подсвечены: жёлтый — есть пропуски, красный — пропущено 40% и больше.</p>
-    <table><tr><th>#</th><th>Игрок</th><th>Отряд</th><th>Боёв</th><th>Явка</th><th>K</th><th>D</th><th>K/D</th><th>П</th><th>Счёт</th><th>Последний бой</th></tr>${rows}</table>${tileResize()}</section>
+    <table><tr><th>#</th><th>Игрок</th><th>Отряд</th><th>Боёв</th><th>Явка</th><th>K</th><th>D</th><th>K/D</th><th title="Elo-рейтинг силы: старт 1200, +/− за результат боя">Elo</th><th>П</th><th>Счёт</th><th>Последний бой</th></tr>${rows}</table>${tileResize()}</section>
   </div>`;
   const jump = body.querySelector('[data-jump]');
   if (jump) jump.onclick = () => { tab = 'roster'; render(); };
@@ -7098,6 +7178,7 @@ async function viewPlayer() {
   const played = rows.filter(r => r.s);
   const sum = f => played.reduce((a, r) => a + (r.s[f] || 0), 0);
   const k = sum('kills'), d = sum('deaths'), ast = sum('assists'), sc = sum('score');
+  const eloVal = cpEloFor(ms.data, st.data, playerId)[playerId] || 1200;
   const best = played.reduce((a, r) => Math.max(a, r.s.score || 0), 0);
   const sqn = (sq.data.find(x => x.id === p.squad_id) || {}).name;
   const stat = (v, l) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`;
@@ -7133,7 +7214,7 @@ async function viewPlayer() {
     <div class="card"><h2>Статистика за период</h2><p class="mut">Боёв клана: ${rows.length}</p>
       <div class="stats">${stat(played.length, 'боёв сыграно')}${stat(rows.length ? Math.round(played.length / rows.length * 100) + '%' : '—', 'явка')}
       ${stat(d ? (k / d).toFixed(2) : '—', 'K/D')}${stat(played.length ? Math.round(sc / played.length) : '—', 'средний счёт')}
-      ${stat(best || '—', 'лучший счёт')}${stat(ast, 'помощь')}${stat(k + ' / ' + d, 'убийства / смерти')}${stat(sc, 'счёт всего')}</div>${chart}</div>
+      ${stat(best || '—', 'лучший счёт')}${stat(eloVal, 'Elo')}${stat(ast, 'помощь')}${stat(k + ' / ' + d, 'убийства / смерти')}${stat(sc, 'счёт всего')}</div>${chart}</div>
     ${gear}
     ${modeCard}
     ${hist ? `<div class="card wrap"><h2>Последние бои</h2><table><tr><th>Дата</th><th>K</th><th>D</th><th>П</th><th>Счёт</th></tr>${hist}</table></div>` : '<div class="card mut">За выбранный период боёв нет.</div>'}`;
@@ -7229,6 +7310,29 @@ async function ensureWeeklyQuests(clanId){
     return rows;
   }catch(e){ console.warn('ensureWeeklyQuests',e); return []; }
 }
+
+// Elo-рейтинг игрока: старт 1200, за каждый бой с результатом K = 32 против базового 1200.
+function cpEloFor(matches, stats, playerId) {
+  const byId = new Map((matches || []).map(m => [m.id, m]));
+  const rows = (stats || []).map(st => {
+    const m = byId.get(st.match_id) || (st.matches ? st.matches : null);
+    const pid = st.player_id || playerId;
+    return (m && pid) ? { pid, t: m.played_at ? new Date(m.played_at).getTime() : 0, result: m.result || '', place: m.place } : null;
+  }).filter(Boolean).sort((a, b) => a.t - b.t);
+  const elo = {}, K = 32;
+  rows.forEach(e => {
+    let S;
+    if (/побед/i.test(e.result) || e.place === 1) S = 1;
+    else if (/ничь/i.test(e.result)) S = 0.5;
+    else if (/не состоял/i.test(e.result)) return;
+    else S = 0;
+    const cur = (elo[e.pid] ?? 1200);
+    const E = 1 / (1 + Math.pow(10, (1200 - cur) / 400));
+    elo[e.pid] = Math.round(cur + K * (S - E));
+  });
+  return elo;
+}
+
 function seasonRange(d=new Date()){ const y=d.getUTCFullYear(); const q=Math.floor(d.getUTCMonth()/3)+1; const sm=(q-1)*3; const start=new Date(Date.UTC(y,sm,1)); const end=new Date(Date.UTC(y,sm+3,0)); return {name:`S${y}-Q${q}`, start:start.toISOString().slice(0,10), end:end.toISOString().slice(0,10)}; }
 
 const DASH_LAYOUT_KEY = 'cp_dash_layout';
@@ -7510,13 +7614,14 @@ function applyDashLayout(wrap){ return applyTileLayout(wrap, 'dash'); }
 async function viewDashboard() {
   const body = document.getElementById('body');
   const since = dashRange ? new Date(Date.now() - dashRange * 864e5).toISOString() : '1970-01-01T00:00:00Z';
-  const [mr, pl, sq, qr, subR] = await Promise.all([
+  const [mr, pl, sq, qr, subR, stR] = await Promise.all([
     sb.from('matches').select('id,played_at,mode,result,place,team_score,extra,match_stats(player_id,nick_raw,kills,deaths,assists,score)')
       .eq('clan_id', clan.id).gte('played_at', since).order('played_at', { ascending: false }).limit(200),
     sb.from('players').select('id,nick,user_id,squad_id,active,joined_at').eq('clan_id', clan.id),
     sb.from('squads').select('id,name').eq('clan_id', clan.id),
     ensureWeeklyQuests(clan.id).catch(()=>[]),
-    (async () => { try { const r = await sb.from('clan_subscriptions').select('plan_code,status,trial_ends_at,plans(title)').eq('clan_id', clan.id).maybeSingle(); return r; } catch (e) { return { data: null }; } })()
+    (async () => { try { const r = await sb.from('clan_subscriptions').select('plan_code,status,trial_ends_at,plans(title)').eq('clan_id', clan.id).maybeSingle(); return r; } catch (e) { return { data: null }; } })(),
+    (async () => { try { return await sb.from('matches').select('played_at,result').eq('clan_id', clan.id).gte('played_at', new Date(Date.now() - 120 * 864e5).toISOString()).order('played_at', { ascending: false }).limit(500); } catch (e) { return { data: [] }; } })()
   ]);
   const err = mr.error || pl.error || sq.error;
   if (err) return body.innerHTML = failBox(err);
@@ -7577,6 +7682,22 @@ async function viewDashboard() {
     + ach('<path d="M12 2c2 4-2 5 0 9 2-2 4-3 4-5 3 3 5 6 5 9a9 9 0 0 1-18 0c0-4 3-7 6-9-1 3 1 4 3 5-2-4 2-5 0-9z"/>', 'самая длинная серия побед', sn, best, 'побед')
     + ach('<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>', 'максимум очков в матче', bs.n, bs.v, 'очков')
     + ach('<path d="M12 2l2.5 5 5.5.8-4 3.9.9 5.6-4.9-2.6-4.9 2.6.9-5.6-4-3.9 5.5-.8z"/>', 'MVP периода', mvpLeader?mvpLeader[0]:'—', mvpLeader?mvpLeader[1]:0, 'раз');
+  // Стрик активности клана и явка за 7 дней
+  const stDays = new Set(((stR && stR.data) || []).map(m => { try { return new Date(m.played_at).toISOString().slice(0, 10); } catch (e) { return null; } }).filter(Boolean));
+  let streakDays = 0;
+  { const d0 = new Date(); for (let i = 0; i < 120; i++) { const d = new Date(d0.getTime() - i * 864e5).toISOString().slice(0, 10); if (stDays.has(d)) streakDays++; else if (i > 0) break; } }
+  const last7 = []; for (let i = 6; i >= 0; i--) { const day = new Date(Date.now() - i * 864e5); const key = day.toISOString().slice(0, 10); last7.push({ key, on: stDays.has(key), label: day.toLocaleDateString('ru-RU', { weekday: 'short' }) }); }
+  const activeCount = players.filter(p => p.active !== false).length || 1;
+  const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString();
+  const attPlayers = new Set(); (matches || []).forEach(m => { if (m.played_at && m.played_at >= weekAgo) (m.match_stats || []).forEach(s => { if (s.player_id && !idleStat(s)) attPlayers.add(s.player_id); }); });
+  const attPct = Math.min(100, Math.round(attPlayers.size / activeCount * 100));
+  const streakTile = `<section class="db-card db-tile" data-tile="streak" style="grid-column:span 12">${tileBar()}
+        <div class="db-card-head"><div><h3>${svg(15, '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>')} АКТИВНОСТЬ КЛАНА</h3></div></div>
+        <div class="row" style="gap:18px;flex-wrap:wrap;align-items:center;margin-top:6px">
+          <div><div class="mut" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase">Серия боёв</div><b style="font:700 26px 'Russo One',sans-serif;color:var(--ac2)">${streakDays} ${streakDays % 10 === 1 && streakDays % 100 !== 11 ? 'день' : (streakDays % 10 >= 2 && streakDays % 10 <= 4 && (streakDays % 100 < 12 || streakDays % 100 > 14) ? 'дня' : 'дней')} подряд</b></div>
+          <div><div class="mut" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase">Явка за 7 дней</div><b style="font:700 26px 'Russo One',sans-serif;color:${attPct >= 70 ? 'var(--ok)' : attPct >= 40 ? 'var(--warn)' : 'var(--bad)'}">${attPct}%</b></div>
+          <div class="row" style="gap:6px;margin-left:auto">${last7.map(d => `<div title="${d.key}" style="text-align:center;font-size:10px;color:var(--mut)"><div style="width:22px;height:22px;border-radius:7px;margin:0 auto 3px;background:${d.on ? 'var(--ac)' : 'var(--in)'};box-shadow:${d.on ? '0 0 10px rgba(var(--ac-rgb),.35)' : 'none'}"></div>${esc(d.label)}</div>`).join('')}</div>
+        </div>${tileResize()}</section>`;
   const mine = players.filter(p => p.user_id === user.id || p.id === playerId).map(p => p.id);
   const pages = Math.max(1, Math.ceil(matches.length / 6));
   if (dashPage >= pages) dashPage = pages - 1;
@@ -7610,6 +7731,7 @@ async function viewDashboard() {
       <div class="db-kpi r"><span>Поражений</span><b>${losses}</b></div>
       <div class="db-kpi y"><span>Win-rate</span><b>${wr}%</b></div></div>
     <div class="db-tiles" id="db_tiles">
+      ${streakTile}
       <section class="db-card db-tile" data-tile="top" style="grid-column:span 6">
         ${tileBar()}
         <div class="db-card-head"><div><h3>${svg(15, '<circle cx="12" cy="8" r="5"/><path d="M4 21a8 8 0 0 1 16 0"/>')} ТОП-5 ИГРОКОВ</div><button class="db-link" data-go="rating">Все игроки →</button></div>
@@ -7645,6 +7767,31 @@ async function viewDashboard() {
   body.querySelectorAll('[data-metric]').forEach(b => b.onclick = () => { dashMetric = b.dataset.metric; viewDashboard(); });
   body.querySelectorAll('[data-page]').forEach(b => b.onclick = () => { dashPage = Math.max(0, dashPage + Number(b.dataset.page)); viewDashboard(); document.getElementById('body').scrollIntoView({ behavior: 'smooth' }); });
   body.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { dashMode = b.dataset.mode; try { localStorage.setItem('cp_dash_mode', dashMode); } catch (e) {} viewDashboard(); });
+  try { setTimeout(() => { try { maybeOfficerOnboarding(); } catch (e) {} }, 350); } catch (e) {}
+}
+
+function maybeOfficerOnboarding() {
+  try {
+    if (!user || !clan) return;
+    if (localStorage.getItem('cp_officer_onboarded') === '1') return;
+    const canAny = can('match') || can('roster') || can('members') || can('settings') || can('invites') || can('treasury');
+    if (!canAny) return;
+    localStorage.setItem('cp_officer_onboarded', '1');
+    const items = [
+      can('match') ? ['match', 'Новый бой', 'Внести результат боя и статистику игроков; в окне боя есть импорт из текста.'] : null,
+      can('roster') ? ['roster', 'Состав и отряды', 'Игроки, отряды, лидер и зам отряда, PNG-экспорт состава.'] : null,
+      can('members') || can('invites') ? ['team', 'Команда', 'Приглашения с выбором роли, смена ролей и званий.'] : null,
+      can('settings') || myRole === 'owner' ? ['roleperms', 'Права ролей', 'Матрица: что может каждая из 6 ролей клана.'] : null,
+      can('treasury') ? ['treasury', 'Казна', 'Доходы, расходы и штрафы клана.'] : null
+    ].filter(Boolean);
+    if (!items.length) return;
+    const ov = modal(`<div class="tac-dlg-box" style="text-align:left;max-width:520px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px"><h3 style="margin:0">Инструменты офицера</h3><button class="ghost" data-close style="padding:4px 9px">×</button></div>
+      <p class="mut" style="margin:0 0 12px">Короткая подсказка, что доступно вашей роли. Открыть можно из меню слева или отсюда.</p>
+      ${items.map(([t, title, desc]) => `<button class="ghost" data-ogo="${t}" style="display:block;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px"><b>${esc(title)}</b><br><span class="mut" style="font-size:12px">${esc(desc)}</span></button>`).join('')}
+      <div class="tac-dlg-act" style="justify-content:flex-start"><button class="ghost" data-close>Понятно</button></div></div>`);
+    ov.querySelectorAll('[data-close]').forEach(x => x.onclick = closeModal);
+    ov.querySelectorAll('[data-ogo]').forEach(b => b.onclick = () => { closeModal(); tab = b.dataset.ogo; render(); });
+  } catch (e) {}
 }
 
 async function viewHistory() {
@@ -9072,6 +9219,43 @@ async function sendTacticCard(g, to) {
   toast('Тактика отправлена в чат');
 }
 
+
+async function tacLoadVersions() {
+  const host = document.getElementById('tac_versions'); if (!host || !clan || !user) return;
+  const { data, error } = await sb.from('tactic_plan_versions').select('id,map_key,comment,author_nick,created_by,created_at,marks').eq('clan_id', clan.id).eq('map_key', TAC.map).order('created_at', { ascending: false }).limit(20);
+  if (error) { host.innerHTML = '<p class="mut">Версии недоступны — примени supabase/features_v22_121.sql.</p>'; return; }
+  if (!data || !data.length) { host.innerHTML = '<p class="mut">Пока нет сохранённых версий плана.</p>'; return; }
+  const ed = can('tactics');
+  host.innerHTML = data.map(v => {
+    const n = Array.isArray(v.marks) ? v.marks.length : 0;
+    return `<div class="rowline" style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed var(--bd)">
+      <span><b>${esc(new Date(v.created_at).toLocaleString('ru-RU'))}</b> · ${esc(v.author_nick || 'Игрок')} <span class="mut">· ${n} объектов${v.comment ? ' · ' + esc(v.comment) : ''}</span></span>
+      <span class="row" style="gap:6px">${ed ? `<button class="ghost" data-tvr="${esc(v.id)}" style="padding:4px 10px;font-size:12px">Откатить</button>` : ''}${(v.created_by === user.id || isAdmin) ? `<button class="ghost" data-tvd="${esc(v.id)}" style="padding:4px 10px;font-size:12px">Удалить</button>` : ''}</span></div>`;
+  }).join('');
+  host.querySelectorAll('[data-tvr]').forEach(b => b.onclick = () => {
+    const v = data.find(x => x.id === b.dataset.tvr); if (!v) return;
+    if (!confirm('Откатить разметку карты к этой версии?')) return;
+    try { TAC_PLAN.maps[TAC.map] = Array.isArray(v.marks) ? v.marks : []; saveLocalPlan(); } catch (e) {}
+    try { tacSave(); } catch (e) {}
+    toast('Версия применена'); viewTactics();
+  });
+  host.querySelectorAll('[data-tvd]').forEach(b => b.onclick = async () => {
+    const { error } = await sb.from('tactic_plan_versions').delete().eq('id', b.dataset.tvd);
+    if (error) return toast('Не удалось удалить'); tacLoadVersions();
+  });
+}
+
+async function tacLoadComments() {
+  const host = document.getElementById('tac_comments'); if (!host || !clan || !user) return;
+  const { data, error } = await sb.from('tactic_plan_comments').select('id,user_id,author_nick,body,created_at').eq('clan_id', clan.id).eq('map_key', TAC.map).order('created_at', { ascending: true }).limit(50);
+  if (error) { host.innerHTML = '<p class="mut">Комментарии недоступны — примени supabase/features_v22_121.sql.</p>'; return; }
+  if (!data || !data.length) { host.innerHTML = '<p class="mut">Комментариев пока нет — напиши первый.</p>'; return; }
+  host.innerHTML = data.map(c => `<div class="rowline" style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--bd)"><span><b>${esc(c.author_nick || 'Игрок')}</b> <span class="mut" style="font-size:11px">${esc(new Date(c.created_at).toLocaleString('ru-RU'))}</span><br>${esc(c.body)}</span>${(c.user_id === user.id || isAdmin || myRole === 'owner') ? `<button class="ghost" data-tcd="${esc(c.id)}" style="padding:2px 8px;font-size:12px">×</button>` : ''}</div>`).join('');
+  host.querySelectorAll('[data-tcd]').forEach(b => b.onclick = async () => {
+    await sb.from('tactic_plan_comments').delete().eq('id', b.dataset.tcd); tacLoadComments();
+  });
+}
+
 let galleryRenderSeq = 0;
 async function renderGallery(hostOverride) {
   const host = hostOverride || document.getElementById('tac_gallery');
@@ -9109,6 +9293,7 @@ async function renderGallery(hostOverride) {
         ${can('tactics') ? `<button class="tac-tool ${g.pinned ? 'on' : ''}" data-gpin="${esc(g.id)}">${TAC_PIN}<span>${g.pinned ? 'Открепить' : 'Закрепить'}</span></button>` : ''}
         <button class="tac-tool" data-gload="${esc(g.id)}">Взять в план</button>
         <button class="tac-tool" data-gchat="${esc(g.id)}">В чат</button>
+        <button class="tac-tool" data-glink="${esc(g.id)}">Ссылка</button>
         ${g.author_id === user.id || can('tactics') ? `<button class="tac-tool" data-gedit="${esc(g.id)}">Изменить</button>` : ''}
         ${g.author_id === user.id || can('tactics') ? `<button class="tac-tool" data-gdel="${esc(g.id)}">Удалить</button>` : ''}
       </div>
@@ -9173,6 +9358,14 @@ async function renderGallery(hostOverride) {
     toast('Тактика обновлена');
     renderGallery(hostOverride);
   });
+  host.querySelectorAll('[data-glink]').forEach(b => b.onclick = async () => {
+    const url = location.origin + location.pathname + '?tactic=' + encodeURIComponent(b.dataset.glink);
+    try { await navigator.clipboard.writeText(url); toast('Ссылка на тактику скопирована'); } catch (e) { prompt('Ссылка:', url); }
+  });
+  try {
+    const pend = new URLSearchParams(location.search).get('tactic') || window.__tacPendingPreview;
+    if (pend && !window.__tacPreviewOpened) { const g = data.find(x => x.id === pend); if (g) { window.__tacPreviewOpened = true; window.__tacPendingPreview = null; tacGalleryPreview(g); } }
+  } catch (e) {}
   host.querySelectorAll('[data-gload]').forEach(b => b.onclick = async () => {
     const g = data.find(x => x.id === b.dataset.gload);
     if (!g) return;
@@ -9283,8 +9476,26 @@ function viewTactics() {
     </div></div>
     <p class="tac-hint" id="tac_hint">Метка ставится кликом по карте, повторный клик по метке убирает её. Свой — синий, враг — красный. Масштаб — колесо мыши, щипок или кнопки на карте. Отменить — Ctrl+Z, повторить — Ctrl+Shift+Z. Клавиши 1–6 — инструменты, Space — рука.</p>
     </div>
-  </div>`;
+  </div>
+  <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><h2 style="margin:0">Версии плана</h2><p class="mut" style="font-size:13px;margin:4px 0 0">Снимки разметки: сохрани версию и откатись к ней в любой момент.</p></div>${editable ? '<button class="ghost" id="tac_ver_save">Сохранить версию</button>' : ''}</div><div id="tac_versions" style="margin-top:10px"><p class="mut">Загрузка…</p></div></div>
+  <div class="card" style="margin-top:14px"><h2 style="margin:0 0 4px">Обсуждение плана</h2><p class="mut" style="font-size:13px;margin:0 0 10px">Комментарии к разметке карты «${esc(m.name)}».</p><div id="tac_comments"><p class="mut">Загрузка…</p></div><div class="row" style="margin-top:10px;gap:8px"><input id="tac_comment_input" placeholder="Написать комментарий…" style="flex:1;min-width:160px" maxlength="1000"><button id="tac_comment_send">Отправить</button></div></div>`;
   fillTools();
+  tacLoadVersions(); tacLoadComments();
+  const tvsBtn = document.getElementById('tac_ver_save');
+  if (tvsBtn) tvsBtn.onclick = async () => {
+    const comment = (prompt('Комментарий к версии (необязательно):') || '').slice(0, 200);
+    const { error } = await sb.from('tactic_plan_versions').insert({ clan_id: clan.id, map_key: TAC.map, marks: TAC_PLAN.maps[TAC.map] || [], comment: comment || null, author_nick: tacNick() });
+    if (error) return toast('Не удалось сохранить версию: ' + error.message, 'err');
+    toast('Версия сохранена'); tacLoadVersions();
+  };
+  const tcsBtn = document.getElementById('tac_comment_send');
+  if (tcsBtn) tcsBtn.onclick = async () => {
+    const inp = document.getElementById('tac_comment_input'); const body = inp ? String(inp.value || '').trim() : '';
+    if (!body) return;
+    const { error } = await sb.from('tactic_plan_comments').insert({ clan_id: clan.id, map_key: TAC.map, body: body.slice(0, 1000), author_nick: tacNick() });
+    if (error) return toast('Не удалось отправить: ' + error.message, 'err');
+    inp.value = ''; tacLoadComments();
+  };
   const rb = document.getElementById('tac_roles');
   if (rb) rb.onclick = () => { tab = 'team'; render(); };
   const gb = document.getElementById('tac_gallery_btn');
@@ -9694,6 +9905,24 @@ function viewTactics() {
       o.fillRect(pad, m.h - boxH - pad, boxW, boxH);
       o.fillStyle = '#fff'; o.textBaseline = 'middle';
       o.fillText(label, pad * 2, m.h - boxH / 2 - pad);
+      // Легенда: стороны и число объектов
+      try {
+        const lgFs = Math.max(12, Math.round(fs * 0.72)), lgPad = Math.round(lgFs * 0.9);
+        const lgItems = [['Свой', '#2f9bff'], ['Враг', '#ff3b61'], ['Нейтр', '#9aa3c7']];
+        const lgCount = list.length;
+        o.font = '600 ' + lgFs + "px 'Exo 2',sans-serif";
+        const partW = lgItems.reduce((a, it) => a + lgPad + lgFs * 1.5 + o.measureText(it[0]).width, 0);
+        const lgW = partW + o.measureText('Объектов: ' + lgCount).width + lgPad * 3;
+        const lgH = lgFs * 2.2, lgX = Math.max(pad, m.w - lgW - pad), lgY = m.h - lgH - pad;
+        o.fillStyle = 'rgba(6,8,16,.72)'; o.fillRect(lgX, lgY, lgW, lgH);
+        let cx = lgX + lgPad;
+        lgItems.forEach(([name, col]) => {
+          o.beginPath(); o.arc(cx + lgFs * 0.45, lgY + lgH / 2, lgFs * 0.45, 0, Math.PI * 2); o.fillStyle = col; o.fill();
+          o.fillStyle = '#fff'; o.fillText(name, cx + lgFs * 1.1, lgY + lgH / 2 + 1);
+          cx += lgPad + lgFs * 1.1 + o.measureText(name).width;
+        });
+        o.fillStyle = '#cbd5e1'; o.fillText('Объектов: ' + lgCount, cx + 2, lgY + lgH / 2 + 1);
+      } catch (eLg) {}
       out.toBlob(blob => {
         if (!blob) return toast('Не удалось собрать PNG');
         const a = document.createElement('a');
@@ -10313,11 +10542,28 @@ function importCardHtml() {
   return `<div class="card"><h2>Загрузить скриншот боя</h2>
     <p class="mut">Экран «Сводка с поля боя» с таблицей игроков клана. Данные распознаются автоматически, перед сохранением ты их проверяешь.</p>
     ${fileField('shot', 'image/*')}
-    <div class="row" style="margin-top:8px"><button id="shotgo">Распознать</button><button class="ghost" id="jsonopen">Вставить JSON</button></div>
+    <div class="row" style="margin-top:8px"><button id="shotgo">Распознать</button><button class="ghost" id="jsonopen">Вставить JSON</button><button class="ghost" id="txtopen">Вставить текст лога</button></div>
     <div id="jsonbox" style="display:none;margin-top:8px"><textarea id="jsontxt" placeholder='{"players":[{"nick":"Ник","kills":0,"deaths":0,"assists":0,"score":0}]}'></textarea>
     <button id="jsongo" style="margin-top:8px">Загрузить JSON</button></div>
+    <div id="txtbox" style="display:none;margin-top:8px"><p class="mut" style="font-size:12px;margin:0 0 6px">Строки вида «Ник 12 5 3 1500» или «Ник — 12 / 5 / 3», можно с запятыми и табами. Ник — до первого числа.</p><textarea id="txtlog" rows="5" placeholder="Ник 12 5 3&#10;ДругойНик 8 4 1 900"></textarea>
+    <button id="txtgo" style="margin-top:8px">Разобрать текст</button></div>
     <p class="err" id="shoterr"></p></div>`;
-}
+  }
+
+  function parseBattleText(text) {
+    const out = [];
+    String(text || '').split(/\r?\n/).forEach(line => {
+      line = line.trim(); if (!line) return;
+      const m = line.match(/^(.*?)[\s:;,\-—|=]*(\d+)(?:\D+(\d+))?(?:\D+(\d+))?(?:\D+(\d+))?$/);
+      if (!m) return;
+      let nick = String(m[1] || '').replace(/[|;,]+$/g, '').trim();
+      if (!nick || /^(итог|всего|total|итого)/i.test(nick)) return;
+      const nums = [m[2], m[3], m[4], m[5]].filter(x => x != null).map(Number);
+      if (nums.length < 2) return;
+      out.push({ nick: nick.slice(0, 40), kills: nums[0] || 0, deaths: nums[1] || 0, assists: nums[2] || 0, score: nums[3] || 0 });
+    });
+    return { players: out };
+  }
 
 function wireImport(body) {
   const err = t => { document.getElementById('shoterr').textContent = t || ''; };
@@ -10327,6 +10573,12 @@ function wireImport(body) {
     showImport(body, parsed, data);
   };
   document.getElementById('jsonopen').onclick = () => { const b = document.getElementById('jsonbox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; };
+  const txo = document.getElementById('txtopen'); if (txo) txo.onclick = () => { const b = document.getElementById('txtbox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; };
+  const txg = document.getElementById('txtgo'); if (txg) txg.onclick = () => {
+    const parsed = parseBattleText(val('txtlog'));
+    if (!parsed.players.length) return err('Не удалось разобрать строки. Формат: «Ник 12 5 3» или «Ник — 12 / 5 / 3».');
+    err(''); open(parsed);
+  };
   document.getElementById('jsongo').onclick = () => {
     let j; try { j = JSON.parse(val('jsontxt')); } catch (e) { return err('Не получилось прочитать JSON: ' + e.message); }
     open(j);
@@ -11977,7 +12229,7 @@ function renderCalc() {
 }
 async function ensureCalcData() {
   if (CALC_DATA) return;
-  const r = await fetch('calc-data.json?v=22.120');
+  const r = await fetch('calc-data.json?v=22.121');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   CALC_DATA = await r.json();
   calcLoadSave();
@@ -12048,7 +12300,7 @@ function ttkLoadState() {
 }
 async function ensureTTKData() {
   if (TTK_DATA) { window.TTK_DATA = TTK_DATA; return; }
-  const r = await fetch('ttk-data.json?v=22.120');
+  const r = await fetch('ttk-data.json?v=22.121');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   TTK_DATA = await r.json();
   window.TTK_DATA = TTK_DATA;
@@ -12675,6 +12927,65 @@ const registerAuth = () => {
     sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') showLanding(); });
   }
 };
+let CP_CMD_ITEMS_LOADED = false;
+async function openCommandPalette() {
+  if (!clan || !user) return;
+  document.querySelectorAll('.cmdk').forEach(x => x.remove());
+  const pages = [['dash','Дашборд'],['quests','Квесты недели'],['clan','Клан'],['rating','Рейтинг'],['match','Новый бой'],['history','История'],['stats','Аналитика'],['pulse','Пульс'],['maps','Карты'],['calc','Калькулятор сборки'],['ttk','Калькулятор ТТК'],['builds','Сборки сообщества'],['tierlists','Конструктор тир-листов'],['seasons','Сезоны'],['polls','Опросы'],['tactics','Тактика'],['events','События'],['tours','Турниры'],['lfg','Сбор на игру'],['chat','Чат клана'],['team','Команда'],['roster','Состав'],['apps','Заявки'],['audit','Журнал'],['treasury','Казна'],['settings','Клан в поиске'],['roleperms','Права ролей'],['profile','Профиль'],['badges','Достижения'],['notifs','Уведомления'],['dm','Сообщения'],['global','Глобальный чат'],['catalog','Каталог снаряжения']];
+  const items = pages.map(([t, name]) => ({ kind: 'page', id: t, label: name, hint: 'Страница' }));
+  const wrap = document.createElement('div');
+  wrap.className = 'cmdk';
+  wrap.innerHTML = `<div class="cmdk-box" role="dialog" aria-modal="true" aria-label="Поиск по сайту"><input id="cmdk_input" placeholder="Поиск: страницы, игроки, тактики…" autocomplete="off"><div id="cmdk_list" class="cmdk-list"></div><div class="cmdk-foot">↑↓ — выбрать · Enter — открыть · Esc — закрыть</div></div>`;
+  document.body.appendChild(wrap);
+  const inp = wrap.querySelector('#cmdk_input');
+  const listEl = wrap.querySelector('#cmdk_list');
+  let shown = items.slice(0, 12), idx = 0;
+  const go = it => {
+    if (!it) return;
+    wrap.remove();
+    if (it.kind === 'page') { tab = it.id; render(); }
+    else if (it.kind === 'player') { playerId = it.id; playerBack = tab; tab = 'player'; render(); }
+    else if (it.kind === 'tactic') { window.__tacPreviewOpened = false; window.__tacPendingPreview = it.id; tab = 'tactics'; render(); }
+  };
+  const renderList = () => {
+    listEl.innerHTML = shown.length ? shown.map((it, i) => `<button class="cmdk-item ${i === idx ? 'on' : ''}" data-i="${i}" type="button"><span>${esc(it.label)}</span><small>${esc(it.hint || '')}</small></button>`).join('') : '<div class="mut" style="padding:12px">Ничего не найдено</div>';
+    listEl.querySelectorAll('.cmdk-item').forEach(b => b.onclick = () => go(shown[Number(b.dataset.i)]));
+  };
+  const filter = () => {
+    const q = String(inp.value || '').trim().toLowerCase();
+    if (!q) { shown = items.slice(0, 12); idx = 0; return renderList(); }
+    shown = items.filter(it => String(it.label || '').toLowerCase().includes(q) || String(it.hint || '').toLowerCase().includes(q)).slice(0, 20);
+    idx = 0; renderList();
+  };
+  renderList();
+  inp.oninput = filter;
+  inp.onkeydown = e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); idx = Math.min(Math.max(0, shown.length - 1), idx + 1); renderList(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); idx = Math.max(0, idx - 1); renderList(); }
+    else if (e.key === 'Enter') { e.preventDefault(); go(shown[idx]); }
+    else if (e.key === 'Escape') { wrap.remove(); }
+  };
+  wrap.onclick = e => { if (e.target === wrap) wrap.remove(); };
+  inp.focus();
+  try {
+    const [pr, tr] = await Promise.all([
+      sb.from('players').select('id,nick').eq('clan_id', clan.id).eq('active', true).limit(500),
+      sb.from('tactics_gallery').select('id,title,map_key').eq('clan_id', clan.id).order('created_at', { ascending: false }).limit(100)
+    ]);
+    (pr.data || []).forEach(p => items.push({ kind: 'player', id: p.id, label: p.nick, hint: 'Игрок' }));
+    (tr.data || []).forEach(g => items.push({ kind: 'tactic', id: g.id, label: g.title || 'Тактика', hint: 'Тактика · ' + (TAC_MAPS[g.map_key] ? TAC_MAPS[g.map_key].name : g.map_key) }));
+    filter();
+  } catch (e) {}
+}
+try {
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'k') { e.preventDefault(); openCommandPalette(); }
+  });
+  setInterval(() => { cpSaveUiPrefs(); }, 20000);
+  window.addEventListener('beforeunload', () => { cpSaveUiPrefs(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cpSaveUiPrefs(); });
+} catch (e) {}
+
 const bootApp = () => {
   if (!sb && !sbInit()) return false;
   registerAuth();
@@ -12692,8 +13003,13 @@ const bootApp = () => {
 if (window.supabase) bootApp();
 else window.addEventListener('cp-lib-ready', () => { if (!bootApp()) showLanding(window.__cpLibError ? 'Библиотека входа не загрузилась: ' + window.__cpLibError + '. Проверь соединение или обнови страницу.' : 'Библиотека входа не загрузилась. Проверь соединение.'); }, { once: true });
 </script>
-<script src="ttk-tab.js?v=22.120"></script>
-<script src="tierlist-tab.js?v=22.120"></script>
-<script src="feedback.js?v=22.120"></script>
+<script src="ttk-tab.js?v=22.121"></script>
+<script src="tierlist-tab.js?v=22.121"></script>
+<script src="feedback.js?v=22.121"></script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+</script>
 </body>
 </html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#061426">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" href="clanpulse-logo.png">
+<title>Клан — ClanPulse</title>
+<meta name="description" content="Публичная страница клана на ClanPulse: состав, требования, контакты и статистика.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ClanPulse">
+<meta property="og:title" content="Клан на ClanPulse">
+<meta property="og:description" content="Публичная страница клана: требования, контакты и статистика.">
+<meta property="og:image" content="https://angrybambrbs.github.io/clanpulse-beta/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#061426;--card:#0c1c33;--bd:rgba(255,255,255,.09);--tx:#eaf2ff;--mut:#8ea3bf;--ac:#2ea8ff;--ac2:#5ad1ff;--ok:#34d399;--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:radial-gradient(circle at 20% 0%,rgba(46,168,255,.16),transparent 45%),var(--bg);color:var(--tx);min-height:100vh}
+a{color:var(--ac2)}
+.wrap{max-width:960px;margin:0 auto;padding:28px 18px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;text-decoration:none;color:var(--tx);font-size:18px}
+.brand i{font-style:normal;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),#1d6fd6)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:10px;border:1px solid var(--bd);background:rgba(46,168,255,.12);color:var(--tx);text-decoration:none;font-weight:600;font-size:14px;cursor:pointer}
+.btn:hover{border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:22px;margin-bottom:16px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.hero{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.ava{width:72px;height:72px;border-radius:18px;background:linear-gradient(135deg,var(--ac),#1d6fd6);display:grid;place-items:center;font:800 26px system-ui;flex:none;overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:cover}
+h1{margin:0 0 6px;font-size:30px;line-height:1.1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--bd);color:var(--mut)}
+.chip.ok{color:var(--ok);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1)}
+.chip.tier{color:var(--warn);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{padding:14px 16px;border:1px solid var(--bd);border-radius:14px;background:rgba(255,255,255,.02)}
+.stat b{display:block;font-size:26px;line-height:1.1}.stat span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+h2{margin:0 0 10px;font-size:18px}
+p.mut{color:var(--mut);line-height:1.55;margin:0}
+ul{margin:0;padding-left:18px;color:var(--mut);line-height:1.6}
+.err{padding:18px;border-radius:14px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fecaca}
+.loading{display:grid;gap:10px}.sk{height:22px;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.12),rgba(255,255,255,.05));background-size:200% 100%;animation:sh 1.4s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+footer{margin-top:28px;text-align:center;color:var(--mut);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="brand" href="index.html"><i>⚡</i><span>ClanPulse</span></a><a class="btn" href="index.html" id="openApp">Открыть ClanPulse →</a></div>
+  <main id="app"><div class="loading"><div class="sk" style="height:70px"></div><div class="sk"></div><div class="sk" style="width:60%"></div></div></main>
+  <footer>ClanPulse · публичная страница клана</footer>
+</div>
+<script>
+(function () {
+  var API = 'https://jzfaggufycangmgwuuks.supabase.co';
+  var KEY = 'sb_publishable_0kJv9lAMAvBYwPQW23Qwyg_R_MkNBAe';
+  var app = document.getElementById('app');
+  var params = new URLSearchParams(location.search);
+  var key = params.get('id') || params.get('name') || '';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function fail(msg) { app.innerHTML = '<div class="err">' + esc(msg) + '</div>'; }
+  if (!key) { fail('Не указан клан. Открой ссылку вида clan.html?id=<id> или clan.html?name=<название>.'); return; }
+  fetch(API + '/rest/v1/rpc/clan_public_card', {
+    method: 'POST',
+    headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_key: key })
+  }).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
+    if (!c || !c.id) { fail('Клан не найден или удалён.'); return; }
+    document.title = c.name + ' — ClanPulse';
+    try {
+      var md = document.querySelector('meta[name="description"]'); if (md) md.content = (c.about || c.name).slice(0, 150);
+      var og = document.querySelector('meta[property="og:title"]'); if (og) og.content = c.name + ' — ClanPulse';
+    } catch (e) {}
+    var FACTIONS = { stalkers: 'Сталкеры', freedom: 'Воля', duty: 'Долг', mercenaries: 'Наёмники', scientists: 'Учёные', loners: 'Одиночки', military: 'Военные', monolith: 'Монолит', bandits: 'Бандиты', mutants: 'Мутанты' };
+    var GOALS = { tournaments: 'Турниры', brawls: 'Потасовки', chrono: 'Хроноразлом', open: 'Открытый мир', casual: 'Ламповые игры' };
+    var links = Array.isArray(c.links) ? c.links.filter(function (l) { return l && (l.url || l.name); }) : [];
+    var goals = Array.isArray(c.goals) ? c.goals : [];
+    var html = '<section class="card"><div class="hero">' +
+      '<div class="ava">' + (c.avatar_url ? '<img src="' + esc(c.avatar_url) + '" alt="">' : esc(String(c.name || 'C').slice(0, 2).toUpperCase())) + '</div>' +
+      '<div style="min-width:0;flex:1 1 240px"><h1>' + esc(c.name) + '</h1>' +
+      '<div class="chips">' + (c.tier ? '<span class="chip tier">Тир ' + esc(c.tier) + '</span>' : '') +
+      (c.verified_tier ? '<span class="chip ok">✓ Проверен: тир ' + esc(c.verified_tier) + '</span>' : '') +
+      (c.faction ? '<span class="chip">' + esc(FACTIONS[c.faction] || c.faction) + '</span>' : '') +
+      (c.open_slots ? '<span class="chip ok">Свободных мест: ' + esc(c.open_slots) + '</span>' : '') +
+      (c.needs_mic ? '<span class="chip">Нужен микрофон</span>' : '') + '</div></div>' +
+      '<div><a class="btn" href="index.html?clan=' + encodeURIComponent(c.id) + '">Вступить / подробнее →</a></div></div>' +
+      (c.about ? '<p class="mut" style="margin-top:16px;white-space:pre-line">' + esc(c.about) + '</p>' : '') + '</section>' +
+      '<section class="card"><h2>Клан в цифрах</h2><div class="grid">' +
+      '<div class="stat"><b>' + esc(c.players != null ? c.players : '—') + '</b><span>Игроков в составе</span></div>' +
+      '<div class="stat"><b>' + esc(c.matches != null ? c.matches : '—') + '</b><span>Записано боёв</span></div>' +
+      '<div class="stat"><b>' + esc(c.open_slots != null ? c.open_slots : '—') + '</b><span>Свободных мест</span></div>' +
+      '<div class="stat"><b>' + esc(c.tournaments_per_week != null ? c.tournaments_per_week : '—') + ' / ' + esc(c.brawls_per_week != null ? c.brawls_per_week : '—') + '</b><span>Турниров / потасовок в неделю</span></div>' +
+      '</div></section>';
+    var req = [];
+    if (c.min_kd != null) req.push('Минимальный K/D: <b>' + esc(c.min_kd) + '</b>');
+    if (c.min_ehp != null) req.push('Минимальная приведёнка: <b>' + esc(c.min_ehp) + '</b>');
+    if (c.min_speed != null) req.push('Минимальная скорость: <b>' + esc(c.min_speed) + '</b>');
+    if (c.min_gear_level) req.push('Уровень снаряги: <b>' + esc(c.min_gear_level) + '</b>');
+    if (req.length) html += '<section class="card"><h2>Требования</h2><ul>' + req.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></section>';
+    if (goals.length) html += '<section class="card"><h2>Чем живёт клан</h2><div class="chips">' + goals.map(function (g) { return '<span class="chip">' + esc(GOALS[g] || g) + '</span>'; }).join('') + '</div></section>';
+    if (links.length || c.contact) html += '<section class="card"><h2>Контакты</h2>' +
+      (c.contact ? '<p class="mut">' + esc(c.contact) + '</p>' : '') +
+      (links.length ? '<ul style="margin-top:8px">' + links.map(function (l) { var u = l.url || l.name; var safe = /^https?:\/\//i.test(u) ? u : null; return '<li>' + (safe ? '<a href="' + esc(safe) + '" target="_blank" rel="noopener">' + esc(l.label || l.name || safe) + '</a>' : esc(u)) + '</li>'; }).join('') + '</ul>' : '') + '</section>';
+    app.innerHTML = html;
+    document.getElementById('openApp').href = 'index.html?clan=' + encodeURIComponent(c.id);
+  }).catch(function () { fail('Не удалось загрузить клан. Проверь соединение и обнови страницу.'); });
+})();
+</script>
+</body>
+</html>
