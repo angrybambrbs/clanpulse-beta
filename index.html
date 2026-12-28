@@ -961,10 +961,9 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .role-badge.private{color:#94a3b8;border-color:rgba(148,163,184,.5);background:rgba(148,163,184,.14)}
 .role-badge svg{width:11px;height:11px;flex:none}
 /* Drag & Drop spring & dropzone highlight */
-.sq2-officers{display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px 0}
-.sq2-off{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;border:1px solid}
-.sq2-off-lead{color:#f59e0b;border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.12)}
-.sq2-off-dep{color:#38bdf8;border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.12)}
+.sq2-off-ico{display:inline-block;margin-left:5px;font-size:11px;line-height:1;vertical-align:middle}
+.sq2-off-ico.lead{color:#f59e0b;text-shadow:0 0 6px rgba(245,158,11,.45)}
+.sq2-off-ico.dep{color:#38bdf8;text-shadow:0 0 6px rgba(56,189,248,.45)}
 
 .drag-over{border-color:var(--ac)!important;background:rgba(var(--ac-rgb),.12)!important;transform:scale(1.01);box-shadow:0 0 20px rgba(var(--ac-rgb),.3);transition:all .2s cubic-bezier(0.175,0.885,0.32,1.275)}
 
@@ -6558,9 +6557,9 @@ async function viewRoster() {
       <span class="sq2-ico">${svg(16, SQ_ICONS[i % SQ_ICONS.length])}</span>
       <span class="sq2-name">${esc(x.name)}</span>
       <span class="sq2-chip" title="Соотношение убийств к смертям всего отряда">K/D ${kdOf(s)}</span><span class="sq2-chip" title="Всего убийств отряда">K ${s.k}</span></div>
-      ${(x.leader_id || x.deputy_id) ? `<div class="sq2-officers">${x.leader_id ? `<span class="sq2-off sq2-off-lead" title="Лидер отряда">★ Лидер: ${esc((active.find(p => p.id === x.leader_id) || {}).nick || '—')}</span>` : ''}${x.deputy_id ? `<span class="sq2-off sq2-off-dep" title="Заместитель лидера отряда">☆ Зам: ${esc((active.find(p => p.id === x.deputy_id) || {}).nick || '—')}</span>` : ''}</div>` : ''}
+      
       <div class="sq2-tb"><div class="sq2-row th"><span>ИГРОК</span><span title="Убийства">K</span><span title="Смерти">D</span><span title="Помощь">П</span><span title="K/D">K/D</span><span title="Счёт">Очки</span><span></span></div>
-      ${mem.length ? mem.map(p => `<div class="sq2-row" ${can('roster') ? `draggable="true" data-drag-pid="${p.id}" title="Перетащи в другой отряд или в лавку"` : ''}>${plLink(p.id, p.nick)}${statCells(p)}${can('roster') ? `<button class="ico x" data-unsq="${p.id}" title="Убрать из отряда" aria-label="Убрать ${esc(p.nick)} из отряда">${ICONS.x}</button>` : '<span></span>'}</div>`).join('') : '<div class="sq2-empty">Нет игроков</div>'}</div></div>`;
+      ${mem.length ? mem.map(p => `<div class="sq2-row" ${can('roster') ? `draggable="true" data-drag-pid="${p.id}" title="Перетащи в другой отряд или в лавку"` : ''}>${plLink(p.id, p.nick)}${p.id === x.leader_id ? '<span class="sq2-off-ico lead" title="Лидер отряда">★</span>' : p.id === x.deputy_id ? '<span class="sq2-off-ico dep" title="Заместитель лидера отряда">☆</span>' : ''}${statCells(p)}${can('roster') ? `<button class="ico x" data-unsq="${p.id}" title="Убрать из отряда" aria-label="Убрать ${esc(p.nick)} из отряда">${ICONS.x}</button>` : '<span></span>'}</div>`).join('') : '<div class="sq2-empty">Нет игроков</div>'}</div></div>`;
   }).join('');
   const manageCards = squads.map((x, i) => {
     const color = SQ_COLORS[i % SQ_COLORS.length];
