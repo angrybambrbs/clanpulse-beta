@@ -5587,7 +5587,7 @@ let period = 30;
 const devHints = () => {
   try {
     if (new URLSearchParams(location.search).has('debug')) return true;
-    return myRole === 'owner' || myRole === 'officer';
+    return myRole === 'owner' || myRole === 'officer' || ['leader','colonel','sergeant'].includes(myFieldRole);
   } catch (e) { return false; }
 };
 const failBox = e => {
@@ -7045,7 +7045,7 @@ async function viewTeam() {
     + `<div class="db-tiles" id="team_tiles">
     <section class="db-tile" data-tile="kpis" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin-bottom:0">
         <div class="pg-kpi"><span>Участников</span><b>${members.length}</b></div>
-        <div class="pg-kpi"><span>Офицеры и выше</span><b style="color:var(--ok)">${members.filter(m => m.role === 'officer' || m.role === 'owner').length}</b></div>
+        <div class="pg-kpi"><span>Штаб (лидер/офицер/серж.)</span><b style="color:var(--ok)">${members.filter(m => ['leader','colonel','officer','sergeant'].includes(teamRoleOf(m))).length}</b></div>
         <div class="pg-kpi"><span>Приглашений</span><b style="color:#38bdf8">${iv.data.length}</b></div>
         <div class="pg-kpi"><span>Твоя роль</span><b style="font-size:16px">${esc((TEAM_ROLE[myFieldRole] || {}).label || ROLE[myRole] || myRole)}</b></div></div>${tileResize()}</section>
     <section class="db-tile card wrap" data-tile="members" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Участники</h2>
