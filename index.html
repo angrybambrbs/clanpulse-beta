@@ -962,6 +962,16 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .role-badge svg{width:11px;height:11px;flex:none}
 /* Drag & Drop spring & dropzone highlight */
 .drag-over{border-color:var(--ac)!important;background:rgba(var(--ac-rgb),.12)!important;transform:scale(1.01);box-shadow:0 0 20px rgba(var(--ac-rgb),.3);transition:all .2s cubic-bezier(0.175,0.885,0.32,1.275)}
+/* App-only tactical animated background (does not touch landing) */
+.cp-bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;display:none}
+body:has(.app-shell),body:has(.cabinet),body:has(#app:not(:empty)):not(:has(.land)) .cp-bgfx{display:block}
+.cp-bgfx .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(rgba(var(--ac-rgb),.045) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--ac-rgb),.045) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;mask-image:radial-gradient(circle at 70% 25%,black 0%,rgba(0,0,0,.65) 40%,transparent 85%)}
+.cp-bgfx .radar{position:absolute;right:-8%;top:4%;width:min(68vw,760px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at center,rgba(var(--ac-rgb),.08) 0%,rgba(var(--ac-rgb),.03) 30%,transparent 60%),repeating-radial-gradient(circle at center,rgba(255,107,53,.07) 0 1px,transparent 1px 84px);border:1px solid rgba(var(--ac-rgb),.10);opacity:.75}
+.cp-bgfx .radar:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(var(--ac-rgb),0) 0deg,rgba(var(--ac-rgb),0) 295deg,rgba(255,107,53,.12) 335deg,rgba(var(--ac-rgb),.26) 360deg);animation:cpSweep 8s linear infinite}
+.cp-bgfx .glow{position:absolute;inset:0;background:radial-gradient(circle at 75% 25%,rgba(var(--ac-rgb),.12),transparent 28%),radial-gradient(circle at 15% 80%,rgba(59,130,246,.05),transparent 20%);animation:cpBreath 9s ease-in-out infinite alternate}
+@keyframes cpSweep{to{transform:rotate(360deg)}}@keyframes cpBreath{from{opacity:.7}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.cp-bgfx .radar:before,.cp-bgfx .glow{animation:none}}
+
 /* ===== Дашборд клана (плитки) ===== */
 .db-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
 .db-brand{display:flex;gap:12px;align-items:center}
@@ -1653,6 +1663,7 @@ body.map-lock{overflow:hidden}
 <link rel="stylesheet" href="feedback.css?v=22.97">
 </head>
 <body>
+<div class="cp-bgfx" aria-hidden="true"><div class="glow"></div><div class="grid"></div><div class="radar"></div></div>
 <div id="tacTip" hidden></div>
 <main id="app"><div class="boot">
   <div class="boot-orb"></div><div class="boot-orb"></div>
@@ -1780,18 +1791,26 @@ const sfx = (kind = 'click') => {
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain(), now = audioCtx.currentTime;
-    const cfg = kind === 'send' ? ['triangle', 720, 420, .14, .05]
-      : kind === 'toggle' ? ['sine', 440, 880, .16, .045]
-      : kind === 'hover' ? ['sine', 1300, 1250, .045, .012]
-      : ['sine', 560, 320, .09, .045];
-    o.type = cfg[0];
-    o.frequency.setValueAtTime(cfg[1], now);
-    o.frequency.exponentialRampToValueAtTime(cfg[2], now + cfg[3]);
-    g.gain.setValueAtTime(.0001, now);
-    g.gain.exponentialRampToValueAtTime(cfg[4], now + .008);
-    g.gain.exponentialRampToValueAtTime(.0001, now + cfg[3]);
-    o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + cfg[3] + .02);
+    const now = audioCtx.currentTime;
+    const play = (type, f1, f2, dur, vol, delay = 0) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = now + delay;
+      o.type = type;
+      o.frequency.setValueAtTime(f1, t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), t + dur);
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + .008);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur + .02);
+    };
+    if (kind === 'send') { play('triangle', 720, 420, .14, .05); }
+    else if (kind === 'toggle') { play('sine', 440, 880, .16, .045); }
+    else if (kind === 'hover') { play('sine', 1300, 1250, .045, .012); }
+    else if (kind === 'open') { play('sine', 420, 760, .12, .035); play('sine', 760, 980, .10, .02, .04); }
+    else if (kind === 'close') { play('sine', 520, 260, .10, .03); }
+    else if (kind === 'ok') { play('sine', 520, 880, .09, .04); play('sine', 880, 1320, .12, .03, .05); }
+    else if (kind === 'err') { play('triangle', 220, 120, .16, .04); }
+    else if (kind === 'drop') { play('triangle', 260, 520, .08, .04); play('sine', 520, 340, .10, .02, .03); }
+    else { play('sine', 560, 320, .09, .045); }
   } catch (e) {}
 };
 document.addEventListener('click', e => {
@@ -1804,6 +1823,8 @@ document.addEventListener('mouseover', e => {
   const now = Date.now();
   if (now - lastHoverSfx > 70) { lastHoverSfx = now; sfx('hover'); }
 });
+document.addEventListener('dragstart', e => { try { sfx('drop'); } catch (err) {} }, true);
+document.addEventListener('drop', e => { try { sfx('ok'); } catch (err) {} }, true);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const avImg = (url, cls) => url ? '<img class="av ' + (cls || '') + '" referrerpolicy="no-referrer" src="' + esc(url) + '" alt="">' : '';
 const DISCORD_DEFAULT_AV = 'https://cdn.discordapp.com/embed/avatars/0.png';
@@ -1825,6 +1846,7 @@ function toast(text, kind) {
   const now = Date.now();
   if (lastToast.text === text && now - lastToast.at < 1600) return;
   lastToast = { text, at: now };
+  try { sfx(kind === 'err' ? 'err' : (kind === 'ok' ? 'ok' : 'open')); } catch (e) {}
   let host = document.getElementById('toasts');
   if (!host) { host = document.createElement('div'); host.id = 'toasts'; host.className = 'toasts'; host.setAttribute('role', 'status'); host.setAttribute('aria-live', 'polite'); document.body.append(host); }
   const ok = /сохран|отправлен|готово|добавлен|удал[её]н|обновл[её]н|скопирован|принят|создан|записан/i.test(text);
