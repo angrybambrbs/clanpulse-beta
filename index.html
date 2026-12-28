@@ -6092,6 +6092,7 @@ function initTiles(wrap, key){
   wrap.querySelectorAll('.db-tile').forEach(tile=>{
     const grip = tile.querySelector('.db-grip');
     if(!grip) return;
+    grip.style.touchAction = 'none';
     grip.addEventListener('pointerdown', e=>{
       if(e.pointerType === 'mouse') return; // desktop uses native dragstart
       e.preventDefault(); e.stopPropagation();
