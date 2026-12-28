@@ -962,15 +962,6 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .role-badge svg{width:11px;height:11px;flex:none}
 /* Drag & Drop spring & dropzone highlight */
 .drag-over{border-color:var(--ac)!important;background:rgba(var(--ac-rgb),.12)!important;transform:scale(1.01);box-shadow:0 0 20px rgba(var(--ac-rgb),.3);transition:all .2s cubic-bezier(0.175,0.885,0.32,1.275)}
-/* App-only tactical animated background (does not touch landing) */
-.cp-bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;display:none}
-body:has(.app-shell),body:has(.cabinet),body:has(#app:not(:empty)):not(:has(.land)) .cp-bgfx{display:block}
-.cp-bgfx .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(rgba(var(--ac-rgb),.045) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--ac-rgb),.045) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;mask-image:radial-gradient(circle at 70% 25%,black 0%,rgba(0,0,0,.65) 40%,transparent 85%)}
-.cp-bgfx .radar{position:absolute;right:-8%;top:4%;width:min(68vw,760px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at center,rgba(var(--ac-rgb),.08) 0%,rgba(var(--ac-rgb),.03) 30%,transparent 60%),repeating-radial-gradient(circle at center,rgba(255,107,53,.07) 0 1px,transparent 1px 84px);border:1px solid rgba(var(--ac-rgb),.10);opacity:.75}
-.cp-bgfx .radar:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(var(--ac-rgb),0) 0deg,rgba(var(--ac-rgb),0) 295deg,rgba(255,107,53,.12) 335deg,rgba(var(--ac-rgb),.26) 360deg);animation:cpSweep 8s linear infinite}
-.cp-bgfx .glow{position:absolute;inset:0;background:radial-gradient(circle at 75% 25%,rgba(var(--ac-rgb),.12),transparent 28%),radial-gradient(circle at 15% 80%,rgba(59,130,246,.05),transparent 20%);animation:cpBreath 9s ease-in-out infinite alternate}
-@keyframes cpSweep{to{transform:rotate(360deg)}}@keyframes cpBreath{from{opacity:.7}to{opacity:1}}
-@media (prefers-reduced-motion: reduce){.cp-bgfx .radar:before,.cp-bgfx .glow{animation:none}}
 
 /* ===== Дашборд клана (плитки) ===== */
 .db-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
@@ -1663,7 +1654,6 @@ body.map-lock{overflow:hidden}
 <link rel="stylesheet" href="feedback.css?v=22.97">
 </head>
 <body>
-<div class="cp-bgfx" aria-hidden="true"><div class="glow"></div><div class="grid"></div><div class="radar"></div></div>
 <div id="tacTip" hidden></div>
 <main id="app"><div class="boot">
   <div class="boot-orb"></div><div class="boot-orb"></div>
