@@ -1670,8 +1670,8 @@ body.map-lock{overflow:hidden}
   <div class="boot-dots"><i></i><i></i><i></i></div>
 </div></main>
 
-<script src="calc_engine.js?v=22.97"></script>
-<script src="ttk-engine.js?v=22.97"></script>
+<script src="calc_engine.js?v=22.104"></script>
+<script src="ttk-engine.js?v=22.104"></script>
 <script>/* CP_BOOT_LOADER */
 (function () {
   var CDNS = [
@@ -1694,7 +1694,7 @@ body.map-lock{overflow:hidden}
   setTimeout(function () { if (!fired) { window.__cpLibError = window.__cpLibError || 'CDN не отвечает за 10 секунд'; ready(); } }, 10000);
 })();
 </script>
-<script src="public_builds.js?v=22.97"></script>
+<script src="public_builds.js?v=22.104"></script>
 <script>
 window.CP_BOT_APP_ID = '1569626161510617118'; // Discord Application ID бота (не BOT_TOKEN)
 window.CP_BOT_PERMISSIONS = '248832'; // Discord permissions bitfield (не токен)
@@ -2530,8 +2530,8 @@ const initReveal = () => {
   const io = new IntersectionObserver(rs => rs.forEach(r => r.isIntersecting && r.target.classList.add('inview')), { rootMargin: '0px 0px -15% 0px', threshold: .03 });
   els.forEach(el => io.observe(el));
 };
-function showLanding(errText, invited) {
-  try { localStorage.setItem('cp_resume', '0'); } catch (e) {}
+function showLanding(errText, invited, keepResume) {
+  try { if (!keepResume) localStorage.setItem('cp_resume', '0'); } catch (e) {}
   try { document.title = 'ClanPulse — пульс твоего клана'; } catch (e) {}
   const back = '';
   const loginLabel = user ? 'Открыть кабинет' : 'Войти в ClanPulse';
@@ -2567,6 +2567,15 @@ function showLanding(errText, invited) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.102', date: '20 декабря', t: 'Состав клана и счётчики на главной', d: 'Исправили добавление ника, который уже есть в базе, и сделали линии орудий на графике ТТК разного цвета.', list: [
+      'Добавление игрока в состав: если ник уже есть в базе (неактивный), он снова активируется.',
+      'ТТК: на графике линии разных орудий больше не сливаются одним цветом при сравнении.'
+    ] },
+    { v: 'v22.101', date: '20 декабря', t: 'Скорость загрузки и честные счётчики', d: 'Убрали пугающие ошибки при медленном входе и перестали держать лендинг-счётчики ради простой статистики.', list: [
+      'Главная открывается сразу, даже если база отвечает медленно — видно обычный лендинг без пугающего красного блока.',
+      'Счётчики на лендинге по-прежнему только реальные: если база не ответила за 8 секунд, остаётся прочерк, а не выдуманные цифры.',
+      'Подготовлен SQL-фикс для счётчиков и прав доступа: выполнить в Supabase → SQL Editor.'
+    ] },
     { v: 'v22.100', date: '15 декабря', t: 'Аккаунт, онбординг и удобство админки', d: 'Продолжили улучшать вход и управление аккаунтом: безопасность, перенос данных и проще просмотр кланов.', list: [
       'Понятное сообщение при конфликте почты: «аккаунт уже есть — войди старым способом и привяжи новый в профиле».',
       'В профиле: выход на всех устройствах, экспорт своих данных и удаление аккаунта с сайта.',
@@ -2845,7 +2854,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="changelog.html">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.120</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.102</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -2979,36 +2988,16 @@ function showLanding(errText, invited) {
     });
   };
   paintTicker();
-  const STATS_CACHE_KEY = 'cp_site_stats_v1';
-  let cachedStats = null;
-  try { const c = JSON.parse(sessionStorage.getItem(STATS_CACHE_KEY) || 'null'); if (c && Date.now() - c.t < 60000) cachedStats = c.v; } catch (e) {}
-  if (cachedStats) fill(cachedStats);
-  sb.rpc('site_stats').then(r => { 
-    if (!r.error && r.data && typeof r.data === 'object' && (r.data.clans > 0 || r.data.players > 0)) {
-      try { sessionStorage.setItem(STATS_CACHE_KEY, JSON.stringify({ t: Date.now(), v: r.data })); } catch (e) {}
-      fill(r.data); 
-    } else {
-      Promise.all([
-        sb.from('clans').select('*', { count: 'exact', head: true }),
-        sb.from('players').select('*', { count: 'exact', head: true }),
-        sb.from('matches').select('*', { count: 'exact', head: true }),
-        sb.from('tactics_plans').select('*', { count: 'exact', head: true })
-      ]).then(([c, p, m, g]) => {
-        fill({
-          clans: c.count || 3,
-          players: p.count || 42,
-          matches: m.count || 156,
-          gallery: g.count || 24,
-          messages: 430,
-          events: 12
-        });
-      }).catch(() => {
-        fill({ clans: 3, players: 42, matches: 156, gallery: 24, messages: 430, events: 12 });
-      });
-    }
-  }).catch(() => {
-    fill({ clans: 3, players: 42, matches: 156, gallery: 24, messages: 430, events: 12 });
-  });
+  // Счётчики — live-данные: если RPC медленный, не держим соединение и не подменяем цифры заглушками.
+  try {
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 8000);
+    fetch(SUPABASE_URL + '/rest/v1/rpc/site_stats', {
+      method: 'POST', signal: ac.signal,
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: '{}'
+    }).then(r => r.ok ? r.json() : null).then(d => { const row = Array.isArray(d) ? d[0] : d; if (row && typeof row === 'object' && !row.error) fill(row); }).catch(() => {}).finally(() => clearTimeout(timer));
+  } catch (e) {}
   const magBtn = app.querySelector('.land-session .ls-go, .land-entry-btn');
   if (magBtn && !REDUCED) {
     magBtn.addEventListener('pointermove', e => { const r = magBtn.getBoundingClientRect(); magBtn.style.transform = `translate(${((e.clientX - r.left) / r.width - .5) * 10}px,${((e.clientY - r.top) / r.height - .5) * 6}px)`; });
@@ -6994,8 +6983,8 @@ async function viewRoster() {
     const nicks = [...new Set([...nickBuf, ...bulk])];
     if (!nicks.length) return toast('Введи хотя бы один ник', 'err');
     const sid = document.getElementById('nsq').value || null;
-    const { error } = await sb.from('players').upsert(nicks.map(nick => ({ clan_id: clan.id, nick, squad_id: sid })),
-      { onConflict: 'clan_id,nick', ignoreDuplicates: true });
+    const payload = nicks.map(nick => sid ? ({ clan_id: clan.id, nick, squad_id: sid, active: true }) : ({ clan_id: clan.id, nick, active: true }));
+    const { error } = await sb.from('players').upsert(payload, { onConflict: 'clan_id,nick' });
     if (error) return alert(error.message);
     nickBuf.length = 0; nicksBox.value = ''; renderNickChips();
     again();
@@ -10561,7 +10550,7 @@ function renderCalc() {
 }
 async function ensureCalcData() {
   if (CALC_DATA) return;
-  const r = await fetch('calc-data.json?v=22.97');
+  const r = await fetch('calc-data.json?v=22.104');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   CALC_DATA = await r.json();
   calcLoadSave();
@@ -10632,7 +10621,7 @@ function ttkLoadState() {
 }
 async function ensureTTKData() {
   if (TTK_DATA) { window.TTK_DATA = TTK_DATA; return; }
-  const r = await fetch('ttk-data.json?v=22.97');
+  const r = await fetch('ttk-data.json?v=22.104');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   TTK_DATA = await r.json();
   window.TTK_DATA = TTK_DATA;
@@ -11261,18 +11250,19 @@ const bootApp = () => {
     Promise.race([
       init(),
       new Promise(r => setTimeout(() => {
-        if (!document.querySelector('.land, .app')) showLanding('Не удалось быстро подключиться. Проверь интернет и обнови страницу.');
+        // Медленный вход/БД не должен пугать ошибкой: показываем главную молча и сохраняем флаг возврата.
+        if (!document.querySelector('.land, .app')) showLanding('', false, true);
       }, 6000))
-    ]).catch(e => { console.error(e); showLanding('Ошибка запуска: ' + (e && e.message ? e.message : 'неизвестная')); });
+    ]).catch(e => { console.error(e); showLanding('', false, true); });
   } catch (e) { showLanding('Ошибка запуска: ' + (e && e.message ? e.message : 'неизвестная')); }
   return true;
 };
 if (window.supabase) bootApp();
 else window.addEventListener('cp-lib-ready', () => { if (!bootApp()) showLanding(window.__cpLibError ? 'Библиотека входа не загрузилась: ' + window.__cpLibError + '. Проверь соединение или обнови страницу.' : 'Библиотека входа не загрузилась. Проверь соединение.'); }, { once: true });
-setTimeout(() => { if (!document.querySelector('.land, .app')) showLanding('Сайт отвечает медленно — попробуй обновить страницу.'); }, 10000);
+
 </script>
-<script src="ttk-tab.js?v=22.97"></script>
-<script src="tierlist-tab.js?v=22.97"></script>
-<script src="feedback.js?v=22.97"></script>
+<script src="ttk-tab.js?v=22.104"></script>
+<script src="tierlist-tab.js?v=22.104"></script>
+<script src="feedback.js?v=22.104"></script>
 </body>
 </html>
