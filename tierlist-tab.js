@@ -116,7 +116,7 @@
   function shareURL() { return location.origin + location.pathname + '?tab=tierlists&tier=' + b64urlEncode(JSON.stringify(snapshot())); }
 
   function renderPoolOnly() {
-    var pool = document.querySelector('.tl-pool'); if (!pool) { renderTierLists(); return; }
+    var pool = document.querySelector('.tl-pool'); if (!pool) { renderTierLists(); if (typeof wrapTiles === 'function') wrapTiles('tierlists'); return; }
     var s0 = document.getElementById('tlSearch'); var caret = s0 ? s0.selectionStart : null;
     pool.outerHTML = renderPool();
     var s = document.getElementById('tlSearch'); if (s) { s.focus(); if (caret !== null && caret !== undefined) { try { s.setSelectionRange(caret, caret); } catch (e) {} } }
@@ -216,7 +216,7 @@
     else if (rows === null) body = '<div class="tl-empty">Загружаю опубликованные тир-листы…</div>';
     else {
       var safeRows = (Array.isArray(rows) ? rows : []).filter(function (row) { return row && typeof row === 'object' && !Array.isArray(row); });
-      if (!safeRows.length) body = '<div class="tl-empty">Пока никто ничего не опубликовал. Будьте первым.</div>';
+      if (!safeRows.length) body = '<div class="tl-empty">Пока никто ничего не опубликовал. Соберите свой тир-лист (можно начать с «Шаблонов») и нажмите «Опубликовать».</div>';
       else body = safeRows.map(function (row) {
         var snap = row.data && typeof row.data === 'object' && !Array.isArray(row.data) ? row.data : {};
         var rawTiers = Array.isArray(snap.tiers) ? snap.tiers : [];
@@ -264,7 +264,7 @@
       '</div>' +
       '<div class="tl-main">' +
         '<section class="tl-board"><div class="tl-tiers">' + board + '</div>' +
-          '<div class="tl-hint">1. Выберите категорию справа. 2. Перетащите предмет в тир <b>или</b> нажмите тир выше, затем предмет. 3. Порядок и перенос между тирами — перетаскиванием; удалить — ×.</div></section>' +
+          '<div class="tl-hint">Быстрый старт: Дальше — выберите категорию справа, перетащите предмет в тир <b>или</b> нажмите тир выше, затем предмет. Порядок и перенос — перетаскиванием; убрать — ×.</div></section>' +
         renderPool() +
       '</div>' +
       '<div data-tl-community="1">' + renderCommunityHTML() + '</div>' +
