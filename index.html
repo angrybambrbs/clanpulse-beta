@@ -6552,7 +6552,12 @@ async function viewRoster() {
        <button class="ghost" id="sq_clear">${ICONS.x} Очистить</button><button class="ghost" id="sq_all">${ICONS.x} Очистить всё</button>
        <button class="ghost" id="sq_back">${ICONS.list} К отрядам</button>` + tileReset);
   const sqCards = squads.map((x, i) => {
-    const color = SQ_COLORS[i % SQ_COLORS.length], mem = active.filter(p => p.squad_id === x.id), s = sqStats(x.id);
+    const color = SQ_COLORS[i % SQ_COLORS.length];
+    const mem = active.filter(p => p.squad_id === x.id).sort((a, b) => {
+      const ord = p => p.id === x.leader_id ? 0 : p.id === x.deputy_id ? 1 : 2;
+      return ord(a) - ord(b);
+    });
+    const s = sqStats(x.id);
     return `<div class="sq2" data-drop-squad="${x.id}" style="--sq:${color}"><div class="sq2-top">
       <span class="sq2-ico">${svg(16, SQ_ICONS[i % SQ_ICONS.length])}</span>
       <span class="sq2-name">${esc(x.name)}</span>
