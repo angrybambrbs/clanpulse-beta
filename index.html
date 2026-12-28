@@ -961,7 +961,7 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .role-badge.private{color:#94a3b8;border-color:rgba(148,163,184,.5);background:rgba(148,163,184,.14)}
 .role-badge svg{width:11px;height:11px;flex:none}
 /* Drag & Drop spring & dropzone highlight */
-.sq2-player{display:flex;align-items:center;gap:5px;min-width:0}.sq2-off-ico{flex:none;font-size:11px;line-height:1;vertical-align:middle}
+.sq2-off-ico{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;padding:0;margin-right:5px;border:0;background:transparent;cursor:pointer;font-size:11px;line-height:1;vertical-align:middle}
 .sq2-off-ico.lead{color:#f59e0b;text-shadow:0 0 6px rgba(245,158,11,.45)}
 .sq2-off-ico.dep{color:#38bdf8;text-shadow:0 0 6px rgba(56,189,248,.45)}
 
@@ -6564,7 +6564,7 @@ async function viewRoster() {
       <span class="sq2-chip" title="Соотношение убийств к смертям всего отряда">K/D ${kdOf(s)}</span><span class="sq2-chip" title="Всего убийств отряда">K ${s.k}</span></div>
       
       <div class="sq2-tb"><div class="sq2-row th"><span>ИГРОК</span><span title="Убийства">K</span><span title="Смерти">D</span><span title="Помощь">П</span><span title="K/D">K/D</span><span title="Счёт">Очки</span><span></span></div>
-      ${mem.length ? mem.map(p => `<div class="sq2-row" ${can('roster') ? `draggable="true" data-drag-pid="${p.id}" title="Перетащи в другой отряд или в лавку"` : ''}><span class="sq2-player">${p.id === x.leader_id ? '<span class="sq2-off-ico lead" title="Лидер отряда">★</span>' : p.id === x.deputy_id ? '<span class="sq2-off-ico dep" title="Заместитель лидера отряда">☆</span>' : ''}${plLink(p.id, p.nick)}</span>${statCells(p)}${can('roster') ? `<button class="ico x" data-unsq="${p.id}" title="Убрать из отряда" aria-label="Убрать ${esc(p.nick)} из отряда">${ICONS.x}</button>` : '<span></span>'}</div>`).join('') : '<div class="sq2-empty">Нет игроков</div>'}</div></div>`;
+      ${mem.length ? mem.map(p => `<div class="sq2-row" ${can('roster') ? `draggable="true" data-drag-pid="${p.id}" title="Перетащи в другой отряд или в лавку"` : ''}>${p.id === x.leader_id ? `<button class="sq2-off-ico lead" type="button" title="Лидер отряда — нажми, чтобы открыть профиль" data-pl="${p.id}">★</button>` : p.id === x.deputy_id ? `<button class="sq2-off-ico dep" type="button" title="Заместитель лидера отряда — нажми, чтобы открыть профиль" data-pl="${p.id}">☆</button>` : ''}${plLink(p.id, p.nick)}${statCells(p)}${can('roster') && p.id !== x.leader_id && p.id !== x.deputy_id ? `<button class="ico x" data-unsq="${p.id}" title="Убрать из отряда" aria-label="Убрать ${esc(p.nick)} из отряда">${ICONS.x}</button>` : (can('roster') ? '<span></span>' : '<span></span>')}</div>`).join('') : '<div class="sq2-empty">Нет игроков</div>'}</div></div>`;
   }).join('');
   const manageCards = squads.map((x, i) => {
     const color = SQ_COLORS[i % SQ_COLORS.length];
