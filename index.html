@@ -5570,7 +5570,7 @@ async function viewTreasury() {
 let auditAction = 'all', auditQuery = '';
 async function viewAudit() {
   const body = document.getElementById('body');
-  const { data, error } = await sb.from('clan_audit_log').select('id,clan_id,action,actor_id,target_id,details,created_at').eq('clan_id', clan.id)
+  const { data, error } = await sb.from('clan_audit_log').select('id,clan_id,actor_id,actor_name,action,target_user_id,target_name,details,created_at').eq('clan_id', clan.id)
     .order('created_at', { ascending: false }).limit(100);
   if (error) return body.innerHTML = failBox(error);
   const detail = n => {
@@ -6415,7 +6415,7 @@ async function viewHistory() {
 }
 
 async function loadPlayers() {
-  const { data, error } = await sb.from('players').select('id,nick,user_id,clan_id,squad_id,squad_slot,active,joined_at,kills,deaths,assists,score,points,extra').eq('clan_id', clan.id).order('squad_slot', { ascending: true, nullsFirst: false }).order('nick');
+  const { data, error } = await sb.from('players').select('id,nick,user_id,clan_id,squad_id,squad_slot,active,joined_at,discord_id').eq('clan_id', clan.id).order('squad_slot', { ascending: true, nullsFirst: false }).order('nick');
   if (error) throw error;
   return data;
 }
@@ -8571,7 +8571,7 @@ function startNotifSub() {
 let notifFilter = 'all';
 async function viewNotifs() {
   const body = document.getElementById('body');
-  const { data, error } = await sb.from('notifications').select('id,user_id,action,title,body,created_at,read_at,actor_id,clan_id,extra').eq('user_id', user.id)
+  const { data, error } = await sb.from('notifications').select('id,user_id,type,title,body,href,actor_id,created_at,read_at').eq('user_id', user.id)
     .order('created_at', { ascending: false }).limit(100);
   if (error) return body.innerHTML = failBox(error);
   const prefs = await getNotifPrefs();
