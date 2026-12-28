@@ -2753,7 +2753,7 @@ function showLanding(errText, invited) {
   ];
   const flow = [
     ['01', 'Войти', 'Google, почта или Discord — без пароля. Discord привязывается для клан-функций.'],
-    ['02', 'Внести бой', 'Офицер заносит результат и статистику игроков за пару кликов.'],
+    ['02', 'Внести бой', 'Лидер, полковник или офицер заносят результат и статистику игроков за пару кликов.'],
     ['03', 'Увидеть картину', 'Рейтинг, явка и K/D обновляются сами — без ручных таблиц.'],
     ['04', 'Сыграть вместе', 'Отряды, тактика и календарь превращают данные в общую игру.']
   ].map(([n, t, d]) => `<div class="land-step flow" data-reveal><span class="flow-n">${n}</span><h3>${t}</h3><p>${d}</p></div>`).join('');
@@ -2977,8 +2977,13 @@ function showLanding(errText, invited) {
     });
   };
   paintTicker();
+  const STATS_CACHE_KEY = 'cp_site_stats_v1';
+  let cachedStats = null;
+  try { const c = JSON.parse(sessionStorage.getItem(STATS_CACHE_KEY) || 'null'); if (c && Date.now() - c.t < 60000) cachedStats = c.v; } catch (e) {}
+  if (cachedStats) fill(cachedStats);
   sb.rpc('site_stats').then(r => { 
     if (!r.error && r.data && typeof r.data === 'object' && (r.data.clans > 0 || r.data.players > 0)) {
+      try { sessionStorage.setItem(STATS_CACHE_KEY, JSON.stringify({ t: Date.now(), v: r.data })); } catch (e) {}
       fill(r.data); 
     } else {
       Promise.all([
@@ -3451,7 +3456,7 @@ const viewBadges = () => jumpTo(viewProfile, 'Косметика и достиж
 async function viewPolls() {
   const body = document.getElementById('body');
   const [pr, vr] = await Promise.all([
-    sb.from('clan_polls').select('*').eq('clan_id', clan.id).order('created_at', { ascending: false }),
+    sb.from('clan_polls').select('id,clan_id,question,options,closes_at,created_at,created_by,status').eq('clan_id', clan.id).order('created_at', { ascending: false }),
     sb.from('clan_poll_votes').select('poll_id,user_id,option_index').eq('clan_id', clan.id)
   ]);
   const err = pr.error || vr.error;
@@ -5565,7 +5570,7 @@ async function viewTreasury() {
 let auditAction = 'all', auditQuery = '';
 async function viewAudit() {
   const body = document.getElementById('body');
-  const { data, error } = await sb.from('clan_audit_log').select('*').eq('clan_id', clan.id)
+  const { data, error } = await sb.from('clan_audit_log').select('id,clan_id,action,actor_id,target_id,details,created_at').eq('clan_id', clan.id)
     .order('created_at', { ascending: false }).limit(100);
   if (error) return body.innerHTML = failBox(error);
   const detail = n => {
@@ -6410,7 +6415,7 @@ async function viewHistory() {
 }
 
 async function loadPlayers() {
-  const { data, error } = await sb.from('players').select('*').eq('clan_id', clan.id).order('squad_slot', { ascending: true, nullsFirst: false }).order('nick');
+  const { data, error } = await sb.from('players').select('id,nick,user_id,clan_id,squad_id,squad_slot,active,joined_at,kills,deaths,assists,score,points,extra').eq('clan_id', clan.id).order('squad_slot', { ascending: true, nullsFirst: false }).order('nick');
   if (error) throw error;
   return data;
 }
@@ -6535,7 +6540,7 @@ async function viewRoster() {
   }, { k: 0, d: 0, a: 0 });
   const syncCard = orphan.length ? `<div class="card" style="border-color:var(--warn)">
     <h2>Участники без записи в составе (${orphan.length})</h2>
-    <p class="mut">Эти люди в клане, но их нет в составе: они не попадают в отряды и в бои.${can('roster') ? ' Добавь их одной кнопкой.' : ' Попроси офицера добавить их в состав.'}</p>
+    <p class="mut">Эти люди в клане, но их нет в составе: они не попадают в отряды и в бои.${can('roster') ? ' Добавь их одной кнопкой.' : ' Попроси лидера или офицера добавить их в состав.'}</p>
     <div class="row" style="margin-bottom:0">${orphan.map(m => `<span class="chip">${esc(m.display_name || memberNick(m, profiles) || 'без имени')}</span>`).join('')}</div>
     ${can('roster') ? '<button id="rsync" style="margin-top:10px">Добавить в состав</button>' : ''}
     ${sync.error ? `<p class="err" style="margin-top:8px">${esc(sync.error)}</p>` : ''}</div>` : '';
@@ -8566,7 +8571,7 @@ function startNotifSub() {
 let notifFilter = 'all';
 async function viewNotifs() {
   const body = document.getElementById('body');
-  const { data, error } = await sb.from('notifications').select('*').eq('user_id', user.id)
+  const { data, error } = await sb.from('notifications').select('id,user_id,action,title,body,created_at,read_at,actor_id,clan_id,extra').eq('user_id', user.id)
     .order('created_at', { ascending: false }).limit(100);
   if (error) return body.innerHTML = failBox(error);
   const prefs = await getNotifPrefs();
