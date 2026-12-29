@@ -1902,10 +1902,10 @@ body.map-lock{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.main:before,.main:after,.content:before{animation:none!important}}
 </style>
 <script>try{const t=localStorage.getItem('cp_theme')||'dark';document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else{const ok=['ocean','emerald','amber'];if(a==='violet'){delete document.documentElement.dataset.accent;}else{document.documentElement.dataset.accent=(a&&ok.includes(a))?a:'emerald';}}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#eaf2fc':'#071a16'}catch(e){document.documentElement.dataset.accent='emerald'}</script>
-<script src="newyear.js?v=22.121"></script>
-<link rel="stylesheet" href="ttk-tab.css?v=22.121">
-<link rel="stylesheet" href="tierlist-tab.css?v=22.121">
-<link rel="stylesheet" href="feedback.css?v=22.121">
+<script src="newyear.js?v=22.122"></script>
+<link rel="stylesheet" href="ttk-tab.css?v=22.122">
+<link rel="stylesheet" href="tierlist-tab.css?v=22.122">
+<link rel="stylesheet" href="feedback.css?v=22.122">
 </head>
 <body>
 <div id="tacTip" hidden></div>
@@ -1917,8 +1917,8 @@ body.map-lock{overflow:hidden}
   <div class="boot-dots"><i></i><i></i><i></i></div>
 </div></main>
 
-<script src="calc_engine.js?v=22.121"></script>
-<script src="ttk-engine.js?v=22.121"></script>
+<script src="calc_engine.js?v=22.122"></script>
+<script src="ttk-engine.js?v=22.122"></script>
 <script>/* CP_BOOT_LOADER */
 (function () {
   var CDNS = [
@@ -1941,7 +1941,7 @@ body.map-lock{overflow:hidden}
   setTimeout(function () { if (!fired) { window.__cpLibError = window.__cpLibError || 'CDN не отвечает за 10 секунд'; ready(); } }, 10000);
 })();
 </script>
-<script src="public_builds.js?v=22.121"></script>
+<script src="public_builds.js?v=22.122"></script>
 <script>
 window.CP_BOT_APP_ID = '1569626161510617118'; // Discord Application ID бота (не BOT_TOKEN)
 window.CP_BOT_PERMISSIONS = '248832'; // Discord permissions bitfield (не токен)
@@ -1980,7 +1980,7 @@ function reportSiteError(data = {}) {
       line: Number.isFinite(+data.line) ? +data.line : null,
       col: Number.isFinite(+data.col) ? +data.col : null,
       page: location.pathname.slice(0, 200),
-      build: (buildEl && buildEl.textContent ? buildEl.textContent : 'v22.18').slice(0, 40),
+      build: (buildEl && buildEl.textContent ? buildEl.textContent : 'v22.19').slice(0, 40),
       user_id: uid,
       role: role,
       ua: String(navigator.userAgent || '').slice(0, 300),
@@ -3244,7 +3244,7 @@ function showLanding(errText, invited, keepResume) {
     { v: 'v22.22', date: '4 декабря', t: 'Новогодняя тема', d: 'Праздничное оформление включается само с 1 декабря по 31 января и потом отключается без ваших действий.', list: ['Отдельные файлы newyear.css и newyear.js — обычная тема не затронута.', 'Зелёно-красная палитра, гирлянда, падающий снег и приветствие.', 'Проверить можно вручную: ?newyear=1 включить, ?newyear=0 выключить.'] },
     { v: 'v22.21', date: '3 декабря', t: 'Discord отдельно', d: 'Ссылка на Discord-сервер вынесена из верхней панели в отдельную плавающую кнопку.', list: ['Верхняя навигация стала короче: в ней остались только разделы сайта.', 'Discord-кнопка закреплена справа внизу и доступна с любого места страницы.'] },
     { v: 'v22.20', date: '3 декабря', t: 'Вход на сайте и стабильность бота', d: 'Починили загрузку библиотеки входа и сделали Discord-бота устойчивее к сбоям.', list: ['Загрузчик Supabase JS теперь ловит ошибки CDN и показывает точную причину.', 'Бот больше не падает: необработанные ошибки уходят в лог вместо выхода процесса.'] },
-    { v: 'v22.18', date: '1 декабря', t: 'Жалобы, рефералы и мост с Discord', d: 'Вернули полезные функции из предыдущей версии.', list: ['В ЛС — жалобы на сообщения и блокировка собеседника.', 'В разделе «Создать клан» — реферальная ссылка и счётчик приглашений.', 'Метрики входа и создания клана пишутся автоматически.', 'Тактика публикуется в Discord-канал клана.', 'Точки захвата на тактике снова обозначаются буквами A–F.'] },
+    { v: 'v22.19', date: '1 декабря', t: 'Жалобы, рефералы и мост с Discord', d: 'Вернули полезные функции из предыдущей версии.', list: ['В ЛС — жалобы на сообщения и блокировка собеседника.', 'В разделе «Создать клан» — реферальная ссылка и счётчик приглашений.', 'Метрики входа и создания клана пишутся автоматически.', 'Тактика публикуется в Discord-канал клана.', 'Точки захвата на тактике снова обозначаются буквами A–F.'] },
     { v: 'v22.16', date: '30 ноября', t: 'Права ролей и уровень клана', d: 'Настраиваемые права для ролей и косметический уровень по очкам сезона. Исправлен сбой в аналитике.', list: ['В настройках клана лидер распределяет права по 10 действиям между офицерами и участниками.', 'Опросы стали первым модулем с проверкой прав прямо в базе.', 'Добавлен уровень клана по очкам текущего сезона с прогрессом до следующего.', 'Исправлена ошибка, из-за которой вкладка «Аналитика» могла не открываться.'] },
     { v: 'v22.15', date: '30 ноября', t: 'Фильтры журнала', d: 'Журнал клана можно фильтровать по действию и участнику.', list: ['Выбор типа действия из списка.', 'Поиск по инициатору и цели.', 'Счётчик «найдено из общего числа».'] },
     { v: 'v22.14', date: '30 ноября', t: 'Опросы клана', d: 'Появились голосования: один голос на участника, результаты в реальном времени и закрытие опроса.', list: ['Создание опроса с 2–10 вариантами и необязательной датой закрытия.', 'Голосование одной кнопкой с мгновенной диаграммой результатов.', 'Отмена голоса, закрытие и удаление — для лидера и офицеров.', 'Доступ через вкладку «Опросы» и быстрые вкладки.'] },
@@ -12226,7 +12226,7 @@ function renderCalc() {
 }
 async function ensureCalcData() {
   if (CALC_DATA) return;
-  const r = await fetch('calc-data.json?v=22.121');
+  const r = await fetch('calc-data.json?v=22.122');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   CALC_DATA = await r.json();
   calcLoadSave();
@@ -12297,7 +12297,7 @@ function ttkLoadState() {
 }
 async function ensureTTKData() {
   if (TTK_DATA) { window.TTK_DATA = TTK_DATA; return; }
-  const r = await fetch('ttk-data.json?v=22.121');
+  const r = await fetch('ttk-data.json?v=22.122');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   TTK_DATA = await r.json();
   window.TTK_DATA = TTK_DATA;
@@ -13000,13 +13000,29 @@ const bootApp = () => {
 if (window.supabase) bootApp();
 else window.addEventListener('cp-lib-ready', () => { if (!bootApp()) showLanding(window.__cpLibError ? 'Библиотека входа не загрузилась: ' + window.__cpLibError + '. Проверь соединение или обнови страницу.' : 'Библиотека входа не загрузилась. Проверь соединение.'); }, { once: true });
 </script>
-<script src="ttk-tab.js?v=22.121"></script>
-<script src="tierlist-tab.js?v=22.121"></script>
-<script src="feedback.js?v=22.121"></script>
+<script src="ttk-tab.js?v=22.122"></script>
+<script src="tierlist-tab.js?v=22.122"></script>
+<script src="feedback.js?v=22.122"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
+</script>
+
+<script>
+(function(){
+  if(!('IntersectionObserver' in window)) return;
+  var sels = '.land-aurora,.land-aurora i,.land-decor .dc,.cta-ring,.hero-markers,.scroll-hint,.hero-glow';
+  function setPaused(root, paused){
+    var nodes = [root].concat([].slice.call(root.querySelectorAll('*')));
+    nodes.forEach(function(n){ if(n.style) n.style.animationPlayState = paused ? 'paused' : ''; });
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ setPaused(e.target, !e.isIntersecting); });
+  }, {rootMargin:'120px'});
+  function watch(){ document.querySelectorAll('.land-aurora,.land-decor,.cta-ring,.hero-markers,.scroll-hint,.hero-glow').forEach(function(el){ io.observe(el); }); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+})();
 </script>
 </body>
 </html>
