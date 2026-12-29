@@ -4,7 +4,7 @@
  *
  * Проверяет три вещи, которые ломались чаще всего:
  *  1) живой сайт на GitHub Pages (есть ли ключевые маркеры);
- *  2) живой бот на Render (/health и /status JSON + команды);
+ *  2) живой бот на Render (/health и публичный /status JSON);
  *  3) Supabase REST для таблиц Пульса (если задан SUPABASE_KEY).
  *
  * Запуск:  node tools/smoke.mjs
@@ -74,14 +74,13 @@ async function checkBot() {
     }
     ok('бот /status — JSON', `commit=${data.commit || '?'}`);
     data.ready ? ok('бот готов (ready)') : bad('бот готов (ready)', 'ready=false');
-    const commands = data.commands || {};
-    const names = Array.isArray(commands.names) ? commands.names : [];
-    names.length >= 20 ? ok('slash-команды', String(names.length)) : bad('slash-команды', `count=${names.length}`);
-    const required = ['help', 'top', 'me', 'event', 'next', 'link'];
-    const missing = required.filter(n => !names.includes(n));
-    missing.length
-      ? bad('ключевые команды', 'нет: ' + missing.join(', '))
-      : ok('ключевые команды', required.join(', '));
+    // С 2026-12-29 /status публичный и минимальный: без списка команд, привязок каналов и guild id.
+    const leaked = ['commands', 'bindings', 'clans', 'guilds', 'lastError'].filter(k => k in data);
+    leaked.length
+      ? bad('приватность /status', 'лишние поля: ' + leaked.join(', '))
+      : ok('приватность /status', 'без команд, привязок и guild id');
+    const hasCounts = Number.isFinite(Number(data.guildsCount)) && (data.clansCount === null || Number.isFinite(Number(data.clansCount)));
+    hasCounts ? ok('счётчики /status', `guilds=${data.guildsCount} clans=${data.clansCount}`) : bad('счётчики /status', 'нет guildsCount/clansCount');
   } catch (e) {
     bad('бот /status', e.message);
   }
@@ -94,7 +93,7 @@ async function checkBotSource() {
   try {
     const res = await http(raw);
     if (res.status !== 200) return bad('исходник bot.js', `status=${res.status}`);
-    const markers = ['renderSignupCard', 'SLASH_MAP', 'handleEventComponent', 'fetchPulseRank', 'fetchAttendance', "req.url === '/status'"];
+    const markers = ['renderSignupCard', 'SLASH_MAP', 'SLASH_COMMANDS', 'handleEventComponent', 'fetchPulseRank', 'fetchAttendance', "req.url === '/status'"];
     const missing = markers.filter(m => !res.text.includes(m));
     const lines = res.text.split('\n').length;
     if (missing.length) return bad('исходник bot.js', 'потеряны маркеры: ' + missing.join(', '));
