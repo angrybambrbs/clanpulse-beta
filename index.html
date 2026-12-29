@@ -1968,6 +1968,8 @@ function reportSiteError(data = {}) {
     cpErrorSeen.set(key, now);
     cpErrorSent++;
     const buildEl = document.querySelector('.cp-build');
+    const verAsset = document.querySelector('link[href*="?v="], script[src*="?v="]');
+    const verMatch = String((verAsset && (verAsset.href || verAsset.src)) || '').match(/[?&]v=([^&]+)/);
     // user/myRole объявлены ниже через let: обращение до инициализации бросило бы
     // ReferenceError и потеряло бы весь отчёт, поэтому читаем их отдельно.
     let uid = null, role = null;
@@ -1980,7 +1982,7 @@ function reportSiteError(data = {}) {
       line: Number.isFinite(+data.line) ? +data.line : null,
       col: Number.isFinite(+data.col) ? +data.col : null,
       page: location.pathname.slice(0, 200),
-      build: (buildEl && buildEl.textContent ? buildEl.textContent : 'v22.19').slice(0, 40),
+      build: ((buildEl && buildEl.textContent) || (verMatch ? 'v' + verMatch[1] : 'v22.123')).slice(0, 40),
       user_id: uid,
       role: role,
       ua: String(navigator.userAgent || '').slice(0, 300),
@@ -2162,16 +2164,19 @@ const CLAN_ROLE_DEFAULT = {
   private: []
 };
 let clanPerms = {};
+let cpVisPermBound = false;
 let myFieldRole = 'private';
 const can = p => myRole === 'owner' ? true
   : (p in clanPerms ? clanPerms[p] === true : (CLAN_ROLE_DEFAULT[myFieldRole] || []).includes(p));
 async function refreshMyPerms() {
-  if (!clan || !user) return;
+  if (!clan || !user || !sb) return;
+  const safe = async (fn, fallback) => { try { const r = await fn(); return r || fallback; } catch (e) { return fallback; } };
   const cm = await safe(() => sb.from('clan_members').select('role, rank').eq('clan_id', clan.id).eq('user_id', user.id).maybeSingle(), { data: null });
-  if (cm.data) { myRole = cm.data.role; myFieldRole = teamRoleOf(cm.data); }
-  const pp = await safe(() => sb.from('clan_role_permissions').select('role,perm,allowed').eq('clan_id', clan.id).in('role', [myFieldRole, myRole]), { data: [] });
-  const mine = (pp.data || []).filter(r => r.role === myFieldRole);
-  const legacy = mine.length ? mine : (pp.data || []).filter(r => r.role === myRole);
+  if (!cm.error && cm.data) { myRole = cm.data.role; myFieldRole = teamRoleOf(cm.data); }
+  const pp = await safe(() => sb.from('clan_role_permissions').select('role,perm,allowed').eq('clan_id', clan.id).in('role', [myFieldRole, myRole]), { data: null, error: true });
+  if (pp.error || !Array.isArray(pp.data)) return;
+  const mine = pp.data.filter(r => r.role === myFieldRole);
+  const legacy = mine.length ? mine : pp.data.filter(r => r.role === myRole);
   clanPerms = Object.fromEntries(legacy.map(r => [r.perm, !!r.allowed]));
 }
 const ROLE = { owner: 'владелец', officer: 'офицер', viewer: 'участник' };
@@ -2765,7 +2770,18 @@ async function openCabinet() {
   const minePerms = (pp.data || []).filter(r => r.role === myFieldRole);
   const legacyPerms = minePerms.length ? minePerms : (pp.data || []).filter(r => r.role === myRole);
   clanPerms = Object.fromEntries(legacyPerms.map(r => [r.perm, !!r.allowed]));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMyPerms().then(render); });
+  if (!cpVisPermBound) {
+    cpVisPermBound = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden || !clan || !user) return;
+      const before = JSON.stringify([myRole, myFieldRole, clanPerms]);
+      refreshMyPerms().then(() => {
+        // Перерисовываем только при реальном изменении прав и только если открыт кабинет (не лендинг).
+        const after = JSON.stringify([myRole, myFieldRole, clanPerms]);
+        if (before !== after && document.body.classList.contains('has-app') && document.querySelector('#app .app')) render();
+      }).catch(e => console.warn('refreshMyPerms on visible', e));
+    });
+  }
   await safe(() => sb.rpc('touch_member', { cid: clan.id }), null);
   if (tacticParam) tab = 'tactics';
   if (targetClan) { if (targetClan !== clan.id) window.__clanCardOverride = targetClan; if (!tacticParam) tab = 'clan'; }

@@ -1,5 +1,5 @@
 /* ClanPulse PWA service worker: офлайн-кэш статики и оболочки. Данные Supabase всегда идут в сеть. */
-const CACHE = 'clanpulse-beta-shell-v6';
+const CACHE = 'clanpulse-beta-shell-v7';
 const CACHE_PREFIX = 'clanpulse-beta-shell-';
 const LEGACY_PREFIX = 'clanpulse-shell-'; // старые кэши беты до переименования префикса (у прода SW нет)
 const INDEX_URL = './index.html';
@@ -38,7 +38,8 @@ self.addEventListener('fetch', e => {
     const scopePath = new URL('./', self.registration.scope).pathname;
     const isIndex = url.pathname === scopePath || url.pathname === scopePath + 'index.html';
     e.respondWith(
-      fetch(req).then(r => {
+      // no-cache: ревалидация по ETag, чтобы Pages max-age=600 не подсовывал старый index.html после деплоя
+      fetch(new Request(req, { cache: 'no-cache' })).then(r => {
         if (r && r.ok && r.type === 'basic') {
           const cp = r.clone();
           e.waitUntil(
