@@ -305,7 +305,7 @@ html[data-perf="light"] .cp-scroll-progress{display:none!important}
 
 /* Производительность: не рендерить карточки вне экрана в длинных списках. */
 .log .bub, .feed .fitem, .trow, .conv, .card{content-visibility:auto;contain-intrinsic-size:auto 120px;}
-.land-sec,.land-cta-sec,.land-stats-head,.land-bento,.land-faq,.land-steps,.land-proof,.land-bottom-cta,.land-footer{content-visibility:auto;contain-intrinsic-size:auto 500px;}
+.land-cta-sec,.land-stats-head,.land-bento,.land-faq,.land-steps,.land-proof,.land-bottom-cta{content-visibility:auto;contain-intrinsic-size:auto 600px;}
 .card:has(.attach-wrap){content-visibility:visible!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .prow{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--bd)}
@@ -1902,10 +1902,10 @@ body.map-lock{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.main:before,.main:after,.content:before{animation:none!important}}
 </style>
 <script>try{const t=localStorage.getItem('cp_theme')||'dark';document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else{const ok=['ocean','emerald','amber'];if(a==='violet'){delete document.documentElement.dataset.accent;}else{document.documentElement.dataset.accent=(a&&ok.includes(a))?a:'emerald';}}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#eaf2fc':'#071a16'}catch(e){document.documentElement.dataset.accent='emerald'}</script>
-<script src="newyear.js?v=22.122"></script>
-<link rel="stylesheet" href="ttk-tab.css?v=22.122">
-<link rel="stylesheet" href="tierlist-tab.css?v=22.122">
-<link rel="stylesheet" href="feedback.css?v=22.122">
+<script src="newyear.js?v=22.123"></script>
+<link rel="stylesheet" href="ttk-tab.css?v=22.123">
+<link rel="stylesheet" href="tierlist-tab.css?v=22.123">
+<link rel="stylesheet" href="feedback.css?v=22.123">
 </head>
 <body>
 <div id="tacTip" hidden></div>
@@ -1917,8 +1917,8 @@ body.map-lock{overflow:hidden}
   <div class="boot-dots"><i></i><i></i><i></i></div>
 </div></main>
 
-<script src="calc_engine.js?v=22.122"></script>
-<script src="ttk-engine.js?v=22.122"></script>
+<script src="calc_engine.js?v=22.123"></script>
+<script src="ttk-engine.js?v=22.123"></script>
 <script>/* CP_BOOT_LOADER */
 (function () {
   var CDNS = [
@@ -1941,7 +1941,7 @@ body.map-lock{overflow:hidden}
   setTimeout(function () { if (!fired) { window.__cpLibError = window.__cpLibError || 'CDN не отвечает за 10 секунд'; ready(); } }, 10000);
 })();
 </script>
-<script src="public_builds.js?v=22.122"></script>
+<script src="public_builds.js?v=22.123"></script>
 <script>
 window.CP_BOT_APP_ID = '1569626161510617118'; // Discord Application ID бота (не BOT_TOKEN)
 window.CP_BOT_PERMISSIONS = '248832'; // Discord permissions bitfield (не токен)
@@ -2038,8 +2038,8 @@ async function cpSaveUiPrefs() {
     const prefs = cpCollectUiPrefs();
     const js = JSON.stringify(prefs);
     if (js === cpUiLastSaved) return;
-    cpUiLastSaved = js;
-    await sb.from('profiles').update({ ui_prefs: prefs }).eq('user_id', user.id);
+    const res = await sb.from('profiles').update({ ui_prefs: prefs }).eq('user_id', user.id);
+    if (res && !res.error) cpUiLastSaved = js;
   } catch (e) {}
 }
 async function cpLoadUiPrefs() {
@@ -2197,10 +2197,19 @@ const clanRank = (m) => CLAN_RANKS[m && m.rank] || (m && m.role === 'owner' ? CL
 
 function grabInvite() {
   try {
-    const c = new URLSearchParams(location.search).get('invite');
-    if (c) { sessionStorage.setItem('cp_invite', c); history.replaceState(null, '', location.pathname); }
+    const q = new URLSearchParams(location.search);
+    const c = q.get('invite');
+    const rc = q.get('clan');
+    if (rc) sessionStorage.setItem('cp_pending_clan', rc);
+    if (c) {
+      sessionStorage.setItem('cp_invite', c);
+      q.delete('invite');
+      const qs = q.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    }
   } catch (e) {}
 }
+const pendingClanLink = () => { try { return new URLSearchParams(location.search).get('clan') || sessionStorage.getItem('cp_pending_clan') || ''; } catch (e) { return ''; } };
 const pendingInvite = () => { try { return sessionStorage.getItem('cp_invite'); } catch (e) { return null; } };
 const clearInvite = () => { try { sessionStorage.removeItem('cp_invite'); } catch (e) {} };
 
@@ -2677,7 +2686,12 @@ async function init() {
     user = null;
     // Калькулятор локальный: шаренную сборку можно открыть без входа. Кланы/сообщество по-прежнему требуют авторизации.
     if (sharedCalcLink()) return openSharedCalc();
-    return showLanding(authErr, !!pendingInvite());
+    const rcLink = pendingClanLink();
+    showLanding(authErr, !!pendingInvite());
+    if (rcLink && !/(?:^|[?&])landing=1/.test(location.search)) {
+      setTimeout(() => { try { if (!user && !cpEventModal) cpAuthModal(); } catch (e) {} }, 350);
+    }
+    return;
   }
   user = session.user;
   // В сессии не всегда есть identities — запрашиваем профиль, чтобы понимать,
@@ -2689,7 +2703,8 @@ async function init() {
   setTimeout(() => { cpSyncIdentityProfile(); cpMaybeAskName(); }, 500);
   // Если перед выходом пользователь был внутри приложения — возвращаем его на последнюю вкладку.
   const explicitLanding = /(?:^|[?&])landing=1/.test(location.search) || /^#land-/.test(location.hash);
-  if (!explicitLanding && cpStorageGet('cp_resume') === '1') return openCabinet();
+  const deepLink = /[?&](?:tactic|clan)=/.test(location.search) || !!pendingClanLink();
+  if (!explicitLanding && (deepLink || cpStorageGet('cp_resume') === '1')) return openCabinet();
   // Даже вошедший пользователь видит главную — подтягиваем только данные для бейджа.
   try {
     const cm = await sb.from('clan_members').select('role, clans(id,name,avatar_url,faction)').eq('user_id', user.id).limit(1);
@@ -2702,13 +2717,17 @@ async function openCabinet() {
   // Каждый шаг защищён: один упавший RPC/запрос не должен блокировать вход в кабинет.
   const safe = async (fn, fallback) => { try { return await fn(); } catch (e) { console.warn('openCabinet step', e); return fallback; } };
   try { localStorage.setItem('cp_resume', '1'); } catch (e) {}
-  const requestedTab = new URLSearchParams(location.search).get('tab');
+  const urlQ = new URLSearchParams(location.search);
+  const requestedTab = urlQ.get('tab');
+  const tacticParam = urlQ.get('tactic');
+  let targetClan = urlQ.get('clan') || '';
   if (requestedTab) tab = requestedTab;
+  if (tacticParam) { tab = 'tactics'; window.__tacPreviewOpened = false; window.__tacPendingPreview = tacticParam; }
   const sharedCalc = location.hash.includes('calc=');
-  if (sharedCalc) tab = 'calc';
+  if (sharedCalc && !tacticParam) tab = 'calc';
   if (!/[?&]tab=/.test(location.search)) {
     try {
-      const st = localStorage.getItem(TAB_KEY); if (st && !requestedTab && !sharedCalc) tab = st;
+      const st = localStorage.getItem(TAB_KEY); if (st && !requestedTab && !sharedCalc && !tacticParam) tab = st;
       const pid = localStorage.getItem(PLAYER_KEY); if (pid) playerId = pid;
     } catch (e) {}
   }
@@ -2728,11 +2747,19 @@ async function openCabinet() {
     clearInvite();
     if (error) note = error.message;
   }
+  await safe(() => cpLoadUiPrefs(), null);
+  try { if (!targetClan) targetClan = sessionStorage.getItem('cp_pending_clan') || ''; sessionStorage.removeItem('cp_pending_clan'); } catch (e) {}
+  if (targetClan || tacticParam) {
+    try { const u = new URL(location.href); u.searchParams.delete('clan'); u.searchParams.delete('tactic'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
+  }
   let cm = await safe(() => sb.from('clan_members').select('role, rank, clans(id,name,avatar_url,faction)').eq('user_id', user.id).limit(1), { data: [], error: null });
   if (cm.error && /faction/.test(cm.error.message)) cm = await safe(() => sb.from('clan_members').select('role, rank, clans(id,name,avatar_url)').eq('user_id', user.id).limit(1), cm);
   const { data, error } = cm;
   if (error) { if (!sharedCalc && !requestedTab) tab = 'search'; hubNote = 'Ошибка загрузки клана: ' + error.message; return renderHub(); }
-  if (!data || !data.length) { if (!sharedCalc && !requestedTab) tab = 'search'; hubNote = note; return renderHub(); }
+  if (!data || !data.length) {
+    if (targetClan) { openClan = targetClan; tab = 'search'; hubNote = note; saveTab(); renderHub(); return; }
+    if (!sharedCalc && !requestedTab && !tacticParam) tab = 'search'; hubNote = note; return renderHub();
+  }
   clan = data[0].clans; myRole = data[0].role; myFieldRole = teamRoleOf(data[0]);
   const pp = await safe(() => sb.from('clan_role_permissions').select('role,perm,allowed').eq('clan_id', clan.id).in('role', [myFieldRole, myRole]), { data: [] });
   const minePerms = (pp.data || []).filter(r => r.role === myFieldRole);
@@ -2740,9 +2767,9 @@ async function openCabinet() {
   clanPerms = Object.fromEntries(legacyPerms.map(r => [r.perm, !!r.allowed]));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMyPerms().then(render); });
   await safe(() => sb.rpc('touch_member', { cid: clan.id }), null);
-  await safe(() => cpLoadUiPrefs(), null);
+  if (tacticParam) tab = 'tactics';
+  if (targetClan) { if (targetClan !== clan.id) window.__clanCardOverride = targetClan; if (!tacticParam) tab = 'clan'; }
   render();
-  try { const rc = new URLSearchParams(location.search).get('clan'); if (rc && clan && rc !== clan.id) viewClanCard(rc, () => { tab = 'dash'; render(); }); } catch (e) {}
   if (note) alert(note);
 }
 
@@ -3297,7 +3324,7 @@ function showLanding(errText, invited, keepResume) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M4.5 12h3l1.8-3.6 3.4 7.2 1.8-3.6h5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" opacity=".55"/></svg></i><span>ClanPulse</span><b class="cp-build">v22.122</b></div>
+    <nav class="land-nav"><div class="logo"><i class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M4.5 12h3l1.8-3.6 3.4 7.2 1.8-3.6h5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" opacity=".55"/></svg></i><span>ClanPulse</span><b class="cp-build">v22.123</b></div>
       <div class="land-links nav-links"><a href="#land-features">Что внутри</a><a href="#land-systems">Системы и показатели</a><a href="#land-flow">Как это работает</a><a href="#land-hooks">Хуки и психология</a><a href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Нашли баг?" aria-label="Нашли баг?">🐞<span class="lbl"> Нашли баг?</span></button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок" title="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Крупный текст" title="Крупный текст">[М]</button><button class="ghost" data-perf-toggle aria-label="Лёгкий режим" title="Лёгкий режим (меньше анимаций и эффектов)">⚡</button>
         <button class="ghost" data-snow-toggle aria-pressed="${(typeof cpSnowOn === 'function' ? cpSnowOn() : true) ? 'true' : 'false'}" title="Отключить снег" aria-label="Отключить снег">❄</button>
@@ -3368,7 +3395,7 @@ function showLanding(errText, invited, keepResume) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="changelog.html">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.122</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.123</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -4444,7 +4471,7 @@ function render() {
   if (isAdmin) tabs.push(['admin', 'Модерация']);
   if (tab !== 'player' && !tabs.some(t => t[0] === tab)) tab = 'dash';
   saveTab();
-  shell(clan.name, tabs, { dash: viewDashboard, quests: viewQuests, clan: () => viewClanCard(clan.id, () => { tab = 'dash'; render(); }), rating: viewRating, match: viewMatch, history: viewHistory, stats: viewStats, seasons: viewSeasons, tactics: viewTactics, roster: viewRoster, team: viewTeam, apps: viewApps, audit: viewAudit,
+  shell(clan.name, tabs, { dash: viewDashboard, quests: viewQuests, clan: () => { const over = window.__clanCardOverride; window.__clanCardOverride = null; return viewClanCard(over || clan.id, () => { tab = 'dash'; render(); }); }, rating: viewRating, match: viewMatch, history: viewHistory, stats: viewStats, seasons: viewSeasons, tactics: viewTactics, roster: viewRoster, team: viewTeam, apps: viewApps, audit: viewAudit,
     settings: viewSettings, roleperms: viewRolePerms, profile: viewProfile, badges: viewBadges, admin: viewAdmin, chat: viewChat, dm: viewDm, notifs: viewNotifs, events: viewEvents, tours: viewTours, lfg: viewLfg, polls: viewPolls, player: viewPlayer, search: viewSearch, catalog: viewCatalog, global: viewGlobalChat, treasury: viewTreasury, pulse: viewPulse, maps: viewMaps, calc: viewCalc, ttk: (...args) => window.viewTTK(...args), builds: viewBuilds, tierlists: (...args) => window.viewTierLists(...args), siteprefs: viewSiteSettings }, render, clan.avatar_url, ['dash', 'rating', 'pulse', 'maps', 'calc', 'ttk', 'builds', 'tierlists', 'match', 'tactics', 'events', 'polls', 'chat', ...(isAdmin ? ['admin'] : [])]);
 }
 
@@ -4808,9 +4835,11 @@ async function viewSearch() {
   }
   const applied = new Set(ap.data.map(a => a.clan_id));
   if (openClan) {
-    const c = dir.data.find(x => x.id === openClan);
+    const oc = openClan;
+    const c = dir.data.find(x => x.id === oc);
     if (c) return viewClanProfile(body, c, prof, applied);
     openClan = null;
+    if (!clan) return viewClanCard(oc, () => { tab = 'search'; renderHub(); });
   }
   const sel = (key, opts, any) => `<select data-f="${key}">${selOpts(opts, F[key], any)}</select>`;
   const num = (key, step) => `<input data-f="${key}" type="number" step="${step || 1}" min="0" value="${esc(F[key])}">`;
@@ -5005,12 +5034,13 @@ async function viewClanCard(cid, backFn) {
   }
   const slots = Number(c.open_slots || 0);
   const roster = Number(c.roster_size ?? memberCount ?? 0);
-  const fact = c.faction ? esc(c.faction) : 'Не указана';
+  const fact = c.faction ? (FACTIONS[c.faction] || esc(c.faction)) : 'Не указана';
   const ver = c.verified_tier ? 'Подтверждён' : 'Без верификации';
   const own = clan && cid === clan.id;
   const actions = [];
-  if (can('roster') && own) actions.push('<button id="ccranks">Состав и звания →</button>');
-  if (can('settings') && own && myRole === 'owner') actions.push('<button class="ghost" id="ccedit">Настройки клана</button>');
+  if (own && can('roster')) actions.push('<button id="ccranks">Состав и звания →</button>');
+  if (own && can('settings') && myRole === 'owner') actions.push('<button class="ghost" id="ccedit">Настройки клана</button>');
+  if (!own) actions.push('<button id="ccsearch">' + (clan ? 'Открыть в поиске кланов' : 'Подать заявку / открыть в поиске') + '</button>');
   if (c.owner_id && c.owner_id !== user.id) actions.push('<button class="ghost" id="ccdm">Написать лидеру</button>');
   body.innerHTML = `
     <div class="db-tiles" id="clan_tiles">
@@ -5071,6 +5101,8 @@ async function viewClanCard(cid, backFn) {
   if (editBtn) editBtn.onclick = () => { tab = 'settings'; render(); };
   const rankBtn = document.getElementById('ccranks');
   if (rankBtn) rankBtn.onclick = () => { tab = 'roster'; render(); };
+  const csBtn = document.getElementById('ccsearch');
+  if (csBtn) csBtn.onclick = () => { openClan = cid; tab = 'search'; saveTab(); if (clan) render(); else renderHub(); };
   const dm = document.getElementById('ccdm');
   if (dm) dm.onclick = () => openDm(c.owner_id);
   initTiles(body.querySelector('#clan_tiles'), 'clan');
@@ -6490,8 +6522,6 @@ async function viewStats() {
   st.data.forEach(s => { const a = agg[s.player_id]; if (!a || idleStat(s)) return; a.n++; a.k += s.kills || 0; a.d += s.deaths || 0; a.ast += s.assists || 0; a.sc += s.score || 0; });
   ms.data.forEach(m => pl.data.forEach(p => { if (!p.joined_at || new Date(m.played_at) >= new Date(p.joined_at)) agg[p.id].tot++; }));
   Object.values(agg).forEach(a => { a.tot = Math.max(a.tot, a.n); });
-  const eloMap = cpEloFor(ms.data, st.data, null);
-  Object.values(agg).forEach(a => { a.elo = eloMap[a.id] || 1200; });
   const vals = Object.values(agg);
   const kd = a => a.d ? a.k / a.d : (a.k || 0);
   const rows = (title, arr) => `<div class="card"><h3 style="font-size:14px;margin:0 0 8px">${title}</h3>${arr.length ? arr.map((x, i) => `<div class="prow"><b>${i + 1}.</b><span style="flex:1;min-width:0">${esc(x.name)}</span><span class="mut">${esc(x.value)}</span></div>`).join('') : '<p class="mut">Нет данных.</p>'}</div>`;
@@ -6836,12 +6866,14 @@ let ratingSquad = '';
 async function viewRating() {
   const body = document.getElementById('body');
   const since = period ? new Date(Date.now() - period * 864e5).toISOString() : '1970-01-01T00:00:00Z';
-  const [ms, st, pl, sq] = await Promise.all([
+  const [ms, st, pl, sq, eloMs, eloSt] = await Promise.all([
     sb.from('matches').select('id,played_at,result,place').eq('clan_id', clan.id).gte('played_at', since),
     sb.from('match_stats').select('player_id,kills,deaths,assists,score,matches!inner(played_at,result,place)')
       .eq('clan_id', clan.id).eq('confirmed', true).gte('matches.played_at', since),
     sb.from('players').select('id,nick,squad_id,joined_at').eq('clan_id', clan.id).eq('active', true),
-    sb.from('squads').select('id,name').eq('clan_id', clan.id).order('name')
+    sb.from('squads').select('id,name').eq('clan_id', clan.id).order('name'),
+    sb.from('matches').select('id,played_at,result,place').eq('clan_id', clan.id).order('played_at', { ascending: true }).limit(5000),
+    sb.from('match_stats').select('player_id,match_id,kills,deaths,assists,score').eq('clan_id', clan.id).eq('confirmed', true).limit(20000)
   ]);
   const err = ms.error || st.error || pl.error || sq.error;
   if (err) return body.innerHTML = failBox(err);
@@ -6865,6 +6897,8 @@ async function viewRating() {
     const t = s.matches.played_at; if (!a.last || t > a.last) a.last = t;
   });
   Object.values(agg).forEach(a => { a.tot = Math.max(a.tot, a.n); });
+  const eloMap = cpEloFor(eloMs.data || ms.data, eloSt.data || st.data, null);
+  Object.values(agg).forEach(a => { a.elo = eloMap[a.id] || 1200; });
   const list = Object.values(agg)
     .filter(a => !ratingSquad || (ratingSquad === 'none' ? !a.sid : a.sid === ratingSquad))
     .sort((x, y) => y.n - x.n || y.k - x.k);
@@ -6899,7 +6933,7 @@ async function viewRating() {
   };
   const rows = list.map((a, i) => { const at = attendance(a); return `<tr class="${at.cls || (a.n ? '' : 'dim')}"><td><span class="place ${i < 3 ? 'p' + (i + 1) : ''}">${i + 1}</span></td><td>${plLink(a.id, a.nick)}</td><td>${esc(a.sq)}</td>
     <td>${a.n}</td><td>${a.tot ? Math.round(a.n / a.tot * 100) + '%' : '—'}${at.note ? '<br>' + at.note : ''}</td>
-    <td>${a.k}</td><td>${a.d}</td><td>${a.d ? (a.k / a.d).toFixed(2) : '—'}</td><td><b title="Elo-рейтинг за период">${a.elo || 1200}</b></td><td>${a.ast}</td><td>${a.sc}</td>
+    <td>${a.k}</td><td>${a.d}</td><td>${a.d ? (a.k / a.d).toFixed(2) : '—'}</td><td><b title="Elo-рейтинг за всё время (старт 1200)">${a.elo || 1200}</b></td><td>${a.ast}</td><td>${a.sc}</td>
     <td>${a.last ? new Date(a.last).toLocaleDateString('ru-RU') : 'не был'}</td></tr>`; }).join('');
   body.innerHTML = `<div class="db-tiles" id="rating_tiles">
     <section class="db-tile" data-tile="summary" style="grid-column:span 12">
@@ -7155,11 +7189,13 @@ async function viewPlayer() {
   const body = document.getElementById('body');
   if (!playerId) { tab = 'rating'; return render(); }
   const since = period ? new Date(Date.now() - period * 864e5).toISOString() : '1970-01-01T00:00:00Z';
-  const [pr, ms, st, sq] = await Promise.all([
+  const [pr, ms, st, sq, eloMs, eloSt] = await Promise.all([
     sb.from('players').select('*').eq('id', playerId).maybeSingle(),
     sb.from('matches').select('id,played_at,mode,result,place').eq('clan_id', clan.id).gte('played_at', since).order('played_at', { ascending: false }).limit(100),
     sb.from('match_stats').select('match_id,kills,deaths,assists,score').eq('player_id', playerId).eq('confirmed', true),
-    sb.from('squads').select('id,name').eq('clan_id', clan.id)
+    sb.from('squads').select('id,name').eq('clan_id', clan.id),
+    sb.from('matches').select('id,played_at,result,place').eq('clan_id', clan.id).order('played_at', { ascending: true }).limit(5000),
+    sb.from('match_stats').select('match_id,kills,deaths,assists,score').eq('player_id', playerId).eq('confirmed', true).limit(5000)
   ]);
   const err = pr.error || ms.error || st.error || sq.error;
   if (err) return body.innerHTML = failBox(err);
@@ -7175,7 +7211,7 @@ async function viewPlayer() {
   const played = rows.filter(r => r.s);
   const sum = f => played.reduce((a, r) => a + (r.s[f] || 0), 0);
   const k = sum('kills'), d = sum('deaths'), ast = sum('assists'), sc = sum('score');
-  const eloVal = cpEloFor(ms.data, st.data, playerId)[playerId] || 1200;
+  const eloVal = cpEloFor(eloMs.data || ms.data, eloSt.data || st.data, playerId)[playerId] || 1200;
   const best = played.reduce((a, r) => Math.max(a, r.s.score || 0), 0);
   const sqn = (sq.data.find(x => x.id === p.squad_id) || {}).name;
   const stat = (v, l) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`;
@@ -7308,24 +7344,33 @@ async function ensureWeeklyQuests(clanId){
   }catch(e){ console.warn('ensureWeeklyQuests',e); return []; }
 }
 
-// Elo-рейтинг игрока: старт 1200, за каждый бой с результатом K = 32 против базового 1200.
+// Elo-рейтинг игрока: старт 1200, за каждый бой с итогом K = 32 против базового 1200.
+// Пустой результат и строки без участия (idleStat) рейтинг не меняют.
 function cpEloFor(matches, stats, playerId) {
   const byId = new Map((matches || []).map(m => [m.id, m]));
-  const rows = (stats || []).map(st => {
-    const m = byId.get(st.match_id) || (st.matches ? st.matches : null);
+  const rows = [];
+  (stats || []).forEach((st, idx) => {
+    let m = byId.get(st.match_id) || st.matches || null;
+    if (Array.isArray(m)) m = m[0] || null;
     const pid = st.player_id || playerId;
-    return (m && pid) ? { pid, t: m.played_at ? new Date(m.played_at).getTime() : 0, result: m.result || '', place: m.place } : null;
-  }).filter(Boolean).sort((a, b) => a.t - b.t);
+    if (!m || !pid || idleStat(st)) return;
+    const res = String(m.result || '').trim();
+    if (!res || /не состоял/i.test(res)) return;
+    let S;
+    if (/побед/i.test(res)) S = 1;
+    else if (/ничь/i.test(res)) S = 0.5;
+    else if (/пораж/i.test(res)) S = 0;
+    else if (Number(m.place) === 1) S = 1;
+    else return;
+    const t = m.played_at ? new Date(m.played_at).getTime() : 0;
+    rows.push({ pid, t: isNaN(t) ? 0 : t, S, ord: String(st.match_id || m.id || idx) });
+  });
+  rows.sort((a, b) => (a.t - b.t) || a.ord.localeCompare(b.ord));
   const elo = {}, K = 32;
   rows.forEach(e => {
-    let S;
-    if (/побед/i.test(e.result) || e.place === 1) S = 1;
-    else if (/ничь/i.test(e.result)) S = 0.5;
-    else if (/не состоял/i.test(e.result)) return;
-    else S = 0;
     const cur = (elo[e.pid] ?? 1200);
     const E = 1 / (1 + Math.pow(10, (1200 - cur) / 400));
-    elo[e.pid] = Math.round(cur + K * (S - E));
+    elo[e.pid] = Math.round(cur + K * (e.S - E));
   });
   return elo;
 }
@@ -7680,13 +7725,16 @@ async function viewDashboard() {
     + ach('<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>', 'максимум очков в матче', bs.n, bs.v, 'очков')
     + ach('<path d="M12 2l2.5 5 5.5.8-4 3.9.9 5.6-4.9-2.6-4.9 2.6.9-5.6-4-3.9 5.5-.8z"/>', 'MVP периода', mvpLeader?mvpLeader[0]:'—', mvpLeader?mvpLeader[1]:0, 'раз');
   // Стрик активности клана и явка за 7 дней
-  const stDays = new Set(((stR && stR.data) || []).map(m => { try { return new Date(m.played_at).toISOString().slice(0, 10); } catch (e) { return null; } }).filter(Boolean));
+  const dayKey = d => { const dt = new Date(d); return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); };
+  const stDays = new Set(((stR && stR.data) || []).map(m => { try { const d = new Date(m.played_at); return isNaN(d.getTime()) ? null : dayKey(d); } catch (e) { return null; } }).filter(Boolean));
+  const nowD = new Date();
   let streakDays = 0;
-  { const d0 = new Date(); for (let i = 0; i < 120; i++) { const d = new Date(d0.getTime() - i * 864e5).toISOString().slice(0, 10); if (stDays.has(d)) streakDays++; else if (i > 0) break; } }
-  const last7 = []; for (let i = 6; i >= 0; i--) { const day = new Date(Date.now() - i * 864e5); const key = day.toISOString().slice(0, 10); last7.push({ key, on: stDays.has(key), label: day.toLocaleDateString('ru-RU', { weekday: 'short' }) }); }
-  const activeCount = players.filter(p => p.active !== false).length || 1;
-  const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString();
-  const attPlayers = new Set(); (matches || []).forEach(m => { if (m.played_at && m.played_at >= weekAgo) (m.match_stats || []).forEach(s => { if (s.player_id && !idleStat(s)) attPlayers.add(s.player_id); }); });
+  { for (let i = 0; i < 120; i++) { const d = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() - i); if (stDays.has(dayKey(d))) streakDays++; else if (i > 0) break; } }
+  const last7 = []; for (let i = 6; i >= 0; i--) { const day = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() - i); const key = dayKey(day); last7.push({ key, on: stDays.has(key), label: day.toLocaleDateString('ru-RU', { weekday: 'short' }) }); }
+  const activeIds = new Set(players.filter(p => p.active !== false).map(p => p.id));
+  const activeCount = activeIds.size || 1;
+  const weekCut = Date.now() - 7 * 864e5;
+  const attPlayers = new Set(); (matches || []).forEach(m => { const mt = m.played_at ? new Date(m.played_at).getTime() : 0; if (mt && mt >= weekCut) (m.match_stats || []).forEach(s => { if (s.player_id && activeIds.has(s.player_id) && !idleStat(s)) attPlayers.add(s.player_id); }); });
   const attPct = Math.min(100, Math.round(attPlayers.size / activeCount * 100));
   const streakTile = `<section class="db-card db-tile" data-tile="streak" style="grid-column:span 12">${tileBar()}
         <div class="db-card-head"><div><h3>${svg(15, '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>')} АКТИВНОСТЬ КЛАНА</h3></div></div>
@@ -7769,16 +7817,18 @@ async function viewDashboard() {
 
 function maybeOfficerOnboarding() {
   try {
-    if (!user || !clan) return;
-    if (localStorage.getItem('cp_officer_onboarded') === '1') return;
+    if (!user || !clan || tab !== 'dash') return;
+    if (typeof cpEventModal !== 'undefined' && cpEventModal) return;
+    if (document.querySelector('.tac-dlg, .cmdk')) return;
+    const flagKey = 'cp_officer_onboarded_' + user.id + '_' + clan.id;
+    if (localStorage.getItem(flagKey) === '1') return;
     const canAny = can('match') || can('roster') || can('members') || can('settings') || can('invites') || can('treasury');
     if (!canAny) return;
-    localStorage.setItem('cp_officer_onboarded', '1');
     const items = [
       can('match') ? ['match', 'Новый бой', 'Внести результат боя и статистику игроков; в окне боя есть импорт из текста.'] : null,
       can('roster') ? ['roster', 'Состав и отряды', 'Игроки, отряды, лидер и зам отряда, PNG-экспорт состава.'] : null,
       can('members') || can('invites') ? ['team', 'Команда', 'Приглашения с выбором роли, смена ролей и званий.'] : null,
-      can('settings') || myRole === 'owner' ? ['roleperms', 'Права ролей', 'Матрица: что может каждая из 6 ролей клана.'] : null,
+      myRole === 'owner' ? ['roleperms', 'Права ролей', 'Матрица: что может каждая из 6 ролей клана.'] : null,
       can('treasury') ? ['treasury', 'Казна', 'Доходы, расходы и штрафы клана.'] : null
     ].filter(Boolean);
     if (!items.length) return;
@@ -7786,6 +7836,8 @@ function maybeOfficerOnboarding() {
       <p class="mut" style="margin:0 0 12px">Короткая подсказка, что доступно вашей роли. Открыть можно из меню слева или отсюда.</p>
       ${items.map(([t, title, desc]) => `<button class="ghost" data-ogo="${t}" style="display:block;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px"><b>${esc(title)}</b><br><span class="mut" style="font-size:12px">${esc(desc)}</span></button>`).join('')}
       <div class="tac-dlg-act" style="justify-content:flex-start"><button class="ghost" data-close>Понятно</button></div></div>`);
+    if (!ov) return;
+    try { localStorage.setItem(flagKey, '1'); } catch (eF) {}
     ov.querySelectorAll('[data-close]').forEach(x => x.onclick = closeModal);
     ov.querySelectorAll('[data-ogo]').forEach(b => b.onclick = () => { closeModal(); tab = b.dataset.ogo; render(); });
   } catch (e) {}
@@ -8800,9 +8852,9 @@ function tacSave(keepRedo) {
   if (!keepRedo) TAC_REDO = [];
   clearTimeout(TAC_SAVE);
   saveLocalPlan();
+  const map = TAC.map;
   TAC_SAVE = setTimeout(() => {
     if (!sb || !clan || !user) return;
-    const map = TAC.map;
     sb.rpc('save_tactics_plan', { p_clan: clan.id, p_map: map, p_marks: TAC_PLAN.maps[map] || [], p_caps: (TAC_PLAN.caps && TAC_PLAN.caps[map]) || [] })
       .then(({ data, error }) => {
         if (!error) { if (typeof data === 'number') TAC_PLAN.ver[map] = data; }
@@ -9229,12 +9281,23 @@ async function tacLoadVersions() {
       <span><b>${esc(new Date(v.created_at).toLocaleString('ru-RU'))}</b> · ${esc(v.author_nick || 'Игрок')} <span class="mut">· ${n} объектов${v.comment ? ' · ' + esc(v.comment) : ''}</span></span>
       <span class="row" style="gap:6px">${ed ? `<button class="ghost" data-tvr="${esc(v.id)}" style="padding:4px 10px;font-size:12px">Откатить</button>` : ''}${(v.created_by === user.id || isAdmin) ? `<button class="ghost" data-tvd="${esc(v.id)}" style="padding:4px 10px;font-size:12px">Удалить</button>` : ''}</span></div>`;
   }).join('');
-  host.querySelectorAll('[data-tvr]').forEach(b => b.onclick = () => {
+  host.querySelectorAll('[data-tvr]').forEach(b => b.onclick = async () => {
     const v = data.find(x => x.id === b.dataset.tvr); if (!v) return;
     if (!confirm('Откатить разметку карты к этой версии?')) return;
-    try { TAC_PLAN.maps[TAC.map] = Array.isArray(v.marks) ? v.marks : []; saveLocalPlan(); } catch (e) {}
-    try { tacSave(); } catch (e) {}
-    toast('Версия применена'); viewTactics();
+    const mapKey = TAC.map;
+    const marks = JSON.parse(JSON.stringify(Array.isArray(v.marks) ? v.marks : []));
+    clearTimeout(TAC_SAVE);
+    TAC_PLAN.maps[mapKey] = marks;
+    saveLocalPlan();
+    if (sb && clan && user && can('tactics')) {
+      try {
+        const { data: ver, error } = await sb.rpc('save_tactics_plan', { p_clan: clan.id, p_map: mapKey, p_marks: marks, p_caps: (TAC_PLAN.caps && TAC_PLAN.caps[mapKey]) || [] });
+        if (error) toast('Откат применён локально, но не сохранён на сервере: ' + error.message, 'err');
+        else { TAC_PLAN.ver = TAC_PLAN.ver || {}; if (typeof ver === 'number') TAC_PLAN.ver[mapKey] = ver; saveLocalPlan(); }
+      } catch (eS) { toast('Не удалось сохранить откат на сервере', 'err'); }
+    }
+    toast('Версия применена');
+    if (TAC.map === mapKey) viewTactics();
   });
   host.querySelectorAll('[data-tvd]').forEach(b => b.onclick = async () => {
     const { error } = await sb.from('tactic_plan_versions').delete().eq('id', b.dataset.tvd);
@@ -9244,12 +9307,15 @@ async function tacLoadVersions() {
 
 async function tacLoadComments() {
   const host = document.getElementById('tac_comments'); if (!host || !clan || !user) return;
-  const { data, error } = await sb.from('tactic_plan_comments').select('id,user_id,author_nick,body,created_at').eq('clan_id', clan.id).eq('map_key', TAC.map).order('created_at', { ascending: true }).limit(50);
+  const { data, error } = await sb.from('tactic_plan_comments').select('id,user_id,author_nick,body,created_at').eq('clan_id', clan.id).eq('map_key', TAC.map).order('created_at', { ascending: false }).limit(50);
   if (error) { host.innerHTML = '<p class="mut">Комментарии недоступны — примени supabase/features_v22_121.sql.</p>'; return; }
-  if (!data || !data.length) { host.innerHTML = '<p class="mut">Комментариев пока нет — напиши первый.</p>'; return; }
-  host.innerHTML = data.map(c => `<div class="rowline" style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--bd)"><span><b>${esc(c.author_nick || 'Игрок')}</b> <span class="mut" style="font-size:11px">${esc(new Date(c.created_at).toLocaleString('ru-RU'))}</span><br>${esc(c.body)}</span>${(c.user_id === user.id || isAdmin || myRole === 'owner') ? `<button class="ghost" data-tcd="${esc(c.id)}" style="padding:2px 8px;font-size:12px">×</button>` : ''}</div>`).join('');
+  const rows = (data || []).slice().reverse();
+  if (!rows.length) { host.innerHTML = '<p class="mut">Комментариев пока нет — напиши первый.</p>'; return; }
+  host.innerHTML = rows.map(c => `<div class="rowline" style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--bd)"><span><b>${esc(c.author_nick || 'Игрок')}</b> <span class="mut" style="font-size:11px">${esc(new Date(c.created_at).toLocaleString('ru-RU'))}</span><br>${esc(c.body)}</span>${(c.user_id === user.id || isAdmin || can('tactics')) ? `<button class="ghost" data-tcd="${esc(c.id)}" style="padding:2px 8px;font-size:12px">×</button>` : ''}</div>`).join('');
   host.querySelectorAll('[data-tcd]').forEach(b => b.onclick = async () => {
-    await sb.from('tactic_plan_comments').delete().eq('id', b.dataset.tcd); tacLoadComments();
+    const { error: eDel } = await sb.from('tactic_plan_comments').delete().eq('id', b.dataset.tcd);
+    if (eDel) return toast('Не удалось удалить: ' + eDel.message, 'err');
+    tacLoadComments();
   });
 }
 
@@ -9360,8 +9426,19 @@ async function renderGallery(hostOverride) {
     try { await navigator.clipboard.writeText(url); toast('Ссылка на тактику скопирована'); } catch (e) { prompt('Ссылка:', url); }
   });
   try {
-    const pend = new URLSearchParams(location.search).get('tactic') || window.__tacPendingPreview;
-    if (pend && !window.__tacPreviewOpened) { const g = data.find(x => x.id === pend); if (g) { window.__tacPreviewOpened = true; window.__tacPendingPreview = null; tacGalleryPreview(g); } }
+    const urlTac = new URLSearchParams(location.search).get('tactic');
+    const pend = window.__tacPendingPreview || urlTac;
+    if (pend && !window.__tacPreviewOpened) {
+      window.__tacPreviewOpened = true;
+      window.__tacPendingPreview = null;
+      if (urlTac) { try { const u = new URL(location.href); u.searchParams.delete('tactic'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (eU) {} }
+      let g = data.find(x => x.id === pend) || null;
+      if (!g && /^[0-9a-f-]{36}$/i.test(String(pend))) {
+        const { data: one } = await sb.from('tactics_gallery').select('id,map_key,title,notes,marks,author_id,author_nick,created_at,pinned').eq('id', pend).eq('clan_id', clan.id).maybeSingle();
+        g = one || null;
+      }
+      if (g) tacGalleryPreview(g); else toast('Тактика не найдена (возможно, удалена)', 'err');
+    }
   } catch (e) {}
   host.querySelectorAll('[data-gload]').forEach(b => b.onclick = async () => {
     const g = data.find(x => x.id === b.dataset.gload);
@@ -9481,7 +9558,7 @@ function viewTactics() {
   const tvsBtn = document.getElementById('tac_ver_save');
   if (tvsBtn) tvsBtn.onclick = async () => {
     const comment = (prompt('Комментарий к версии (необязательно):') || '').slice(0, 200);
-    const { error } = await sb.from('tactic_plan_versions').insert({ clan_id: clan.id, map_key: TAC.map, marks: TAC_PLAN.maps[TAC.map] || [], comment: comment || null, author_nick: tacNick() });
+    const { error } = await sb.from('tactic_plan_versions').insert({ clan_id: clan.id, map_key: TAC.map, marks: TAC_PLAN.maps[TAC.map] || [], comment: comment || null, author_nick: tacNick(), created_by: user.id });
     if (error) return toast('Не удалось сохранить версию: ' + error.message, 'err');
     toast('Версия сохранена'); tacLoadVersions();
   };
@@ -9489,7 +9566,7 @@ function viewTactics() {
   if (tcsBtn) tcsBtn.onclick = async () => {
     const inp = document.getElementById('tac_comment_input'); const body = inp ? String(inp.value || '').trim() : '';
     if (!body) return;
-    const { error } = await sb.from('tactic_plan_comments').insert({ clan_id: clan.id, map_key: TAC.map, body: body.slice(0, 1000), author_nick: tacNick() });
+    const { error } = await sb.from('tactic_plan_comments').insert({ clan_id: clan.id, map_key: TAC.map, body: body.slice(0, 1000), author_nick: tacNick(), user_id: user.id });
     if (error) return toast('Не удалось отправить: ' + error.message, 'err');
     inp.value = ''; tacLoadComments();
   };
@@ -9900,25 +9977,26 @@ function viewTactics() {
       const tw = o.measureText(label).width, pad = fs, boxW = tw + pad * 2, boxH = fs * 2.2;
       o.fillStyle = 'rgba(6,8,16,.72)';
       o.fillRect(pad, m.h - boxH - pad, boxW, boxH);
-      o.fillStyle = '#fff'; o.textBaseline = 'middle';
+      o.fillStyle = '#fff'; o.textBaseline = 'middle'; o.textAlign = 'left';
       o.fillText(label, pad * 2, m.h - boxH / 2 - pad);
-      // Легенда: стороны и число объектов
+      // Легенда над плашкой подписи (не наезжает на неё), счётчики — только видимой разметки
       try {
-        const lgFs = Math.max(12, Math.round(fs * 0.72)), lgPad = Math.round(lgFs * 0.9);
-        const lgItems = [['Свой', '#2f9bff'], ['Враг', '#ff3b61'], ['Нейтр', '#9aa3c7']];
-        const lgCount = list.length;
+        const lgFs = Math.max(12, Math.round(fs * 0.72)), lgPad = Math.round(lgFs * 0.9), dotGap = Math.round(lgFs * 0.35);
+        const lgItems = [['Свой', TAC_SIDE.ally[1]], ['Враг', TAC_SIDE.enemy[1]]];
+        const lgRight = TAC.visible ? 'Объектов: ' + list.length : 'Разметка скрыта';
         o.font = '600 ' + lgFs + "px 'Exo 2',sans-serif";
-        const partW = lgItems.reduce((a, it) => a + lgPad + lgFs * 1.5 + o.measureText(it[0]).width, 0);
-        const lgW = partW + o.measureText('Объектов: ' + lgCount).width + lgPad * 3;
-        const lgH = lgFs * 2.2, lgX = Math.max(pad, m.w - lgW - pad), lgY = m.h - lgH - pad;
+        const parts = lgItems.map(([name, col]) => ({ name, col, w: lgFs * 0.9 + dotGap + o.measureText(name).width }));
+        const lgW = parts.reduce((a, p) => a + p.w + lgPad, 0) + o.measureText(lgRight).width + lgPad * 2;
+        const lgH = lgFs * 2.2, lgX = pad, lgY = m.h - boxH - pad - lgH - Math.round(fs * 0.35);
         o.fillStyle = 'rgba(6,8,16,.72)'; o.fillRect(lgX, lgY, lgW, lgH);
+        o.textAlign = 'left';
         let cx = lgX + lgPad;
-        lgItems.forEach(([name, col]) => {
-          o.beginPath(); o.arc(cx + lgFs * 0.45, lgY + lgH / 2, lgFs * 0.45, 0, Math.PI * 2); o.fillStyle = col; o.fill();
-          o.fillStyle = '#fff'; o.fillText(name, cx + lgFs * 1.1, lgY + lgH / 2 + 1);
-          cx += lgPad + lgFs * 1.1 + o.measureText(name).width;
+        parts.forEach(p => {
+          o.beginPath(); o.arc(cx + lgFs * 0.45, lgY + lgH / 2, lgFs * 0.45, 0, Math.PI * 2); o.fillStyle = p.col; o.fill();
+          o.fillStyle = '#fff'; o.fillText(p.name, cx + lgFs * 0.9 + dotGap, lgY + lgH / 2 + 1);
+          cx += p.w + lgPad;
         });
-        o.fillStyle = '#cbd5e1'; o.fillText('Объектов: ' + lgCount, cx + 2, lgY + lgH / 2 + 1);
+        o.fillStyle = '#cbd5e1'; o.fillText(lgRight, cx + 2, lgY + lgH / 2 + 1);
       } catch (eLg) {}
       out.toBlob(blob => {
         if (!blob) return toast('Не удалось собрать PNG');
@@ -10549,12 +10627,18 @@ function importCardHtml() {
 
   function parseBattleText(text) {
     const out = [];
-    String(text || '').split(/\r?\n/).forEach(line => {
-      line = line.trim(); if (!line) return;
-      const m = line.match(/^(.*?)[\s:;,\-—|=]*(\d+)(?:\D+(\d+))?(?:\D+(\d+))?(?:\D+(\d+))?$/);
+    const re = /^(.+?)\s*[\s:;,|=—–-]+\s*(\d+)(?:\s*(?:[\/,;|]|[\s—–-]+)\s*(\d+))?(?:\s*(?:[\/,;|]|[\s—–-]+)\s*(\d+))?(?:\s*(?:[\/,;|]|[\s—–-]+)\s*(\d+))?\s*$/;
+    String(text || '').split(/\r?\n/).forEach(raw => {
+      let line = String(raw || '').trim();
+      if (!line) return;
+      line = line.replace(/^[|│]\s*/, '').replace(/\s*[|│]$/, '').trim();
+      // Убираем нумерацию строк таблицы/скрина («1. Ник», «12) Ник»), но не ник вида «7.62».
+      line = line.replace(/^\d{1,3}[.)\]]\s+(?=\S)/, '').trim();
+      if (!line) return;
+      const m = line.match(re);
       if (!m) return;
-      let nick = String(m[1] || '').replace(/[|;,]+$/g, '').trim();
-      if (!nick || /^(итог|всего|total|итого)/i.test(nick)) return;
+      const nick = String(m[1] || '').replace(/[\s:;,\-—–|=]+$/g, '').trim();
+      if (!nick || /^(итог|всего|total|итого|сумма)(?:\s|$)/i.test(nick)) return;
       const nums = [m[2], m[3], m[4], m[5]].filter(x => x != null).map(Number);
       if (nums.length < 2) return;
       out.push({ nick: nick.slice(0, 40), kills: nums[0] || 0, deaths: nums[1] || 0, assists: nums[2] || 0, score: nums[3] || 0 });
@@ -12226,7 +12310,7 @@ function renderCalc() {
 }
 async function ensureCalcData() {
   if (CALC_DATA) return;
-  const r = await fetch('calc-data.json?v=22.122');
+  const r = await fetch('calc-data.json?v=22.123');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   CALC_DATA = await r.json();
   calcLoadSave();
@@ -12297,7 +12381,7 @@ function ttkLoadState() {
 }
 async function ensureTTKData() {
   if (TTK_DATA) { window.TTK_DATA = TTK_DATA; return; }
-  const r = await fetch('ttk-data.json?v=22.122');
+  const r = await fetch('ttk-data.json?v=22.123');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   TTK_DATA = await r.json();
   window.TTK_DATA = TTK_DATA;
@@ -12928,7 +13012,11 @@ let CP_CMD_ITEMS_LOADED = false;
 async function openCommandPalette() {
   if (!clan || !user) return;
   document.querySelectorAll('.cmdk').forEach(x => x.remove());
-  const pages = [['dash','Дашборд'],['quests','Квесты недели'],['clan','Клан'],['rating','Рейтинг'],['match','Новый бой'],['history','История'],['stats','Аналитика'],['pulse','Пульс'],['maps','Карты'],['calc','Калькулятор сборки'],['ttk','Калькулятор ТТК'],['builds','Сборки сообщества'],['tierlists','Конструктор тир-листов'],['seasons','Сезоны'],['polls','Опросы'],['tactics','Тактика'],['events','События'],['tours','Турниры'],['lfg','Сбор на игру'],['chat','Чат клана'],['team','Команда'],['roster','Состав'],['apps','Заявки'],['audit','Журнал'],['treasury','Казна'],['settings','Клан в поиске'],['roleperms','Права ролей'],['profile','Профиль'],['badges','Достижения'],['notifs','Уведомления'],['dm','Сообщения'],['global','Глобальный чат'],['catalog','Каталог снаряжения']];
+  const knownPages = new Map([['dash','Дашборд'],['quests','Квесты недели'],['clan','Клан'],['rating','Рейтинг'],['match','Новый бой'],['history','История'],['stats','Аналитика'],['pulse','Пульс'],['maps','Карты'],['calc','Калькулятор сборки'],['ttk','Калькулятор ТТК'],['builds','Сборки сообщества'],['tierlists','Конструктор тир-листов'],['seasons','Сезоны'],['polls','Опросы'],['tactics','Тактика'],['events','События'],['tours','Турниры'],['lfg','Сбор на игру'],['chat','Чат клана'],['team','Команда'],['roster','Состав'],['apps','Заявки'],['audit','Журнал'],['treasury','Казна'],['settings','Клан в поиске'],['roleperms','Права ролей'],['profile','Профиль'],['badges','Достижения'],['notifs','Уведомления'],['dm','Сообщения'],['global','Глобальный чат'],['catalog','Каталог снаряжения'],['search','Поиск клана'],['admin','Модерация']]);
+  const navTabs = Array.isArray(window.__cpTabsList) && window.__cpTabsList.length
+    ? window.__cpTabsList
+    : [['dash','Дашборд'],['clan','Клан'],['rating','Рейтинг'],['history','История'],['stats','Аналитика'],['tactics','Тактика'],['lfg','Сбор на игру'],['chat','Чат клана'],['team','Команда'],['search','Поиск клана'],['profile','Профиль']];
+  const pages = navTabs.filter(t => t && t[0] !== 'player' && t[0] !== 'siteprefs').map(([t, name]) => [t, knownPages.get(t) || name]);
   const items = pages.map(([t, name]) => ({ kind: 'page', id: t, label: name, hint: 'Страница' }));
   const wrap = document.createElement('div');
   wrap.className = 'cmdk';
@@ -12979,8 +13067,8 @@ try {
     if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'k') { e.preventDefault(); openCommandPalette(); }
   });
   setInterval(() => { cpSaveUiPrefs(); }, 20000);
-  window.addEventListener('beforeunload', () => { cpSaveUiPrefs(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) cpSaveUiPrefs(); });
+  window.addEventListener('pagehide', () => { cpSaveUiPrefs(); });
 } catch (e) {}
 
 const bootApp = () => {
@@ -13000,9 +13088,9 @@ const bootApp = () => {
 if (window.supabase) bootApp();
 else window.addEventListener('cp-lib-ready', () => { if (!bootApp()) showLanding(window.__cpLibError ? 'Библиотека входа не загрузилась: ' + window.__cpLibError + '. Проверь соединение или обнови страницу.' : 'Библиотека входа не загрузилась. Проверь соединение.'); }, { once: true });
 </script>
-<script src="ttk-tab.js?v=22.122"></script>
-<script src="tierlist-tab.js?v=22.122"></script>
-<script src="feedback.js?v=22.122"></script>
+<script src="ttk-tab.js?v=22.123"></script>
+<script src="tierlist-tab.js?v=22.123"></script>
+<script src="feedback.js?v=22.123"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -13012,31 +13100,46 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 <script>
 (function(){
   if(!('IntersectionObserver' in window)) return;
-  function setPaused(root, paused){
-    var nodes = [root].concat([].slice.call(root.querySelectorAll('*')));
-    nodes.forEach(function(n){ if(n.style) n.style.animationPlayState = paused ? 'paused' : ''; });
-  }
+  var animSel = '.land-aurora i,.land-decor .dc,.cta-ring,.hero-markers,.hero-glow,.scroll-hint i';
   var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){ setPaused(e.target, !e.isIntersecting); });
+    entries.forEach(function(e){
+      if (!e.target.isConnected) { io.unobserve(e.target); return; }
+      e.target.style.animationPlayState = e.isIntersecting ? '' : 'paused';
+    });
   }, {rootMargin:'120px'});
-  var sel = '.land-aurora,.land-decor,.cta-ring,.hero-markers,.scroll-hint,.hero-glow';
-  function watch(root){
-    (root || document).querySelectorAll(sel).forEach(function(el){ io.observe(el); });
+  function eachMatch(root, fn){
+    if (!root || root.nodeType !== 1) return;
+    if (root.matches && root.matches(animSel)) fn(root);
+    if (root.querySelectorAll) root.querySelectorAll(animSel).forEach(fn);
   }
-  watch();
-  if (document.body && typeof MutationObserver !== 'undefined') {
-    new MutationObserver(function(muts){
-      for (var i = 0; i < muts.length; i++) {
-        var added = muts[i].addedNodes;
-        for (var j = 0; j < added.length; j++) {
-          var n = added[j];
-          if (!n || n.nodeType !== 1) continue;
-          if (n.matches && n.matches(sel)) io.observe(n);
-          if (n.querySelectorAll) watch(n);
+  var currentLand = null, mo = null;
+  function unbind(){
+    currentLand = null;
+    io.disconnect();
+    if (mo) { mo.disconnect(); mo = null; }
+  }
+  function sync(){
+    var land = document.querySelector('#app .land');
+    if (land === currentLand) return;
+    unbind();
+    if (!land) return;
+    currentLand = land;
+    land.querySelectorAll(animSel).forEach(function(el){ io.observe(el); });
+    if (typeof MutationObserver !== 'undefined') {
+      mo = new MutationObserver(function(muts){
+        for (var i = 0; i < muts.length; i++) {
+          muts[i].removedNodes.forEach(function(n){ eachMatch(n, function(el){ io.unobserve(el); }); });
+          muts[i].addedNodes.forEach(function(n){ eachMatch(n, function(el){ io.observe(el); }); });
         }
-      }
-    }).observe(document.body, { childList: true, subtree: true });
+      });
+      mo.observe(land, { childList: true, subtree: true });
+    }
   }
+  var appHost = document.getElementById('app');
+  if (appHost && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(sync).observe(appHost, { childList: true });
+  }
+  sync();
 })();
 </script>
 </body>

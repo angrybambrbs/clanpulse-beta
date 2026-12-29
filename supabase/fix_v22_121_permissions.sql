@@ -1,4 +1,6 @@
--- Fix v22.121 permissions: use has_clan_perm instead of hard-coded roles; harden public_clan_card search_path.
+-- Fix v22.121 permissions: use has_clan_perm instead of hard-coded roles; harden public_clan_card search_path;
+-- bind inserted rows to auth.uid() (created_by / user_id) so nobody can attribute rows to another user.
+-- Idempotent: safe to re-run on a live project.
 create or replace function public.clan_public_card(p_key text)
 returns jsonb
 language plpgsql
@@ -37,6 +39,7 @@ create policy "tpv_insert" on public.tactic_plan_versions
   with check (
     public.is_clan_member(clan_id)
     and (public.has_clan_perm(clan_id, 'tactics') or public.is_platform_admin())
+    and created_by = auth.uid()
   );
 create policy "tpv_delete" on public.tactic_plan_versions
   for delete to authenticated
@@ -52,7 +55,7 @@ create policy "tpc_insert" on public.tactic_plan_comments
   for insert to authenticated
   with check (
     public.is_clan_member(clan_id)
-    and (user_id = auth.uid() or user_id is null)
+    and user_id = auth.uid()
   );
 create policy "tpc_delete" on public.tactic_plan_comments
   for delete to authenticated
@@ -68,7 +71,7 @@ create policy "lfg_insert" on public.clan_lfg_posts
   for insert to authenticated
   with check (
     public.is_clan_member(clan_id)
-    and (user_id = auth.uid() or user_id is null)
+    and user_id = auth.uid()
   );
 create policy "lfg_delete" on public.clan_lfg_posts
   for delete to authenticated
