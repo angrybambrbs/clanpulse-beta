@@ -72,8 +72,9 @@ footer{margin-top:28px;text-align:center;color:var(--mut);font-size:12px}
       var md = document.querySelector('meta[name="description"]'); if (md) md.content = (c.about || c.name).slice(0, 150);
       var og = document.querySelector('meta[property="og:title"]'); if (og) og.content = c.name + ' — ClanPulse';
     } catch (e) {}
-    var FACTIONS = { stalkers: 'Сталкеры', freedom: 'Воля', duty: 'Долг', mercenaries: 'Наёмники', scientists: 'Учёные', loners: 'Одиночки', military: 'Военные', monolith: 'Монолит', bandits: 'Бандиты', mutants: 'Мутанты' };
-    var GOALS = { tournaments: 'Турниры', brawls: 'Потасовки', chrono: 'Хроноразлом', open: 'Открытый мир', casual: 'Ламповые игры' };
+    var FACTIONS = { svoboda: 'Свобода', dolg: 'Долг', naemniki: 'Наёмники', zavet: 'Завет' };
+    var GOALS = { tournaments: 'Рейтинговые турниры', brawls: 'Потасовки', bases: 'Захват баз', chrono: 'Хроноразломы и аирдропы', open: 'Открытый мир и фарм', casual: 'Без напряга' };
+    var GEAR = { 1: 'Ветеранская', 2: 'Мастерская', 3: 'Мастерская +10', 4: 'Мастерская +15' };
     var links = Array.isArray(c.links) ? c.links.filter(function (l) { return l && (l.url || l.name); }) : [];
     var goals = Array.isArray(c.goals) ? c.goals : [];
     var html = '<section class="card"><div class="hero">' +
@@ -96,7 +97,7 @@ footer{margin-top:28px;text-align:center;color:var(--mut);font-size:12px}
     if (c.min_kd != null) req.push('Минимальный K/D: <b>' + esc(c.min_kd) + '</b>');
     if (c.min_ehp != null) req.push('Минимальная приведёнка: <b>' + esc(c.min_ehp) + '</b>');
     if (c.min_speed != null) req.push('Минимальная скорость: <b>' + esc(c.min_speed) + '</b>');
-    if (c.min_gear_level) req.push('Уровень снаряги: <b>' + esc(c.min_gear_level) + '</b>');
+    if (c.min_gear_level) req.push('Минимальная снаряга: <b>' + esc(GEAR[c.min_gear_level] || c.min_gear_level) + '</b>');
     if (req.length) html += '<section class="card"><h2>Требования</h2><ul>' + req.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></section>';
     if (goals.length) html += '<section class="card"><h2>Чем живёт клан</h2><div class="chips">' + goals.map(function (g) { return '<span class="chip">' + esc(GOALS[g] || g) + '</span>'; }).join('') + '</div></section>';
     if (links.length || c.contact) html += '<section class="card"><h2>Контакты</h2>' +

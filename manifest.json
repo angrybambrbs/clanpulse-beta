@@ -3,16 +3,16 @@
   "short_name": "ClanPulse",
   "description": "Статистика боёв, отряды, тактика, события и Discord-бот для игровых кланов.",
   "lang": "ru",
-  "id": "/clanpulse-beta/",
-  "start_url": "./index.html",
+  "id": "./",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#080c10",
   "theme_color": "#080c10",
   "icons": [
-    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "clanpulse-logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "clanpulse-logo.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

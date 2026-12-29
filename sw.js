@@ -1,6 +1,8 @@
 /* ClanPulse PWA service worker: офлайн-кэш статики и оболочки. Данные Supabase всегда идут в сеть. */
-const CACHE = 'clanpulse-shell-v4';
-const ASSETS = ['./', './index.html', './clan.html', './feedback.js', './feedback.css', './favicon.svg', './clanpulse-logo.png', './apple-touch-icon.png', './manifest.json'];
+const CACHE = 'clanpulse-beta-shell-v5';
+const CACHE_PREFIX = 'clanpulse-beta-shell-';
+const INDEX_URL = './index.html';
+const ASSETS = ['./', INDEX_URL, './clan.html', './feedback.js', './feedback.css', './favicon.svg', './clanpulse-logo.png', './apple-touch-icon.png', './icon-192.png', './icon-maskable-512.png', './manifest.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -10,7 +12,9 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -20,20 +24,35 @@ self.addEventListener('fetch', e => {
   let url;
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return; // Supabase, CDN — только сеть
+
   if (req.mode === 'navigate') {
+    const scopePath = new URL('./', self.registration.scope).pathname;
+    const isIndex = url.pathname === scopePath || url.pathname === scopePath + 'index.html';
     e.respondWith(
       fetch(req).then(r => {
-        try { const cp = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); } catch (err) {}
+        if (r && r.ok && r.type === 'basic') {
+          const cp = r.clone();
+          e.waitUntil(
+            caches.open(CACHE).then(c => c.put(isIndex ? INDEX_URL : req, cp)).catch(() => {})
+          );
+        }
         return r;
-      }).catch(() => caches.match('./index.html').then(hit => hit || caches.match('./')))
+      }).catch(() => caches.match(req).then(hit => hit || caches.match(INDEX_URL)).then(hit => hit || caches.match('./')))
     );
     return;
   }
+
+  // Статика: точное совпадение запроса (с учётом ?v=...), чтобы новая версия пробивала кэш
   e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(hit => {
+    caches.match(req).then(hit => {
       if (hit) return hit;
       return fetch(req).then(r => {
-        if (r && r.ok && r.type === 'basic') { try { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } catch (err) {} }
+        if (r && r.ok && r.type === 'basic') {
+          const cp = r.clone();
+          e.waitUntil(
+            caches.open(CACHE).then(c => c.put(req, cp)).catch(() => {})
+          );
+        }
         return r;
       });
     })
