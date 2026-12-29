@@ -1,5 +1,5 @@
 /* ClanPulse PWA service worker: офлайн-кэш статики и оболочки. Данные Supabase всегда идут в сеть. */
-const CACHE = 'clanpulse-shell-v1';
+const CACHE = 'clanpulse-shell-v2';
 const ASSETS = ['./', './index.html', './feedback.js', './feedback.css', './favicon.svg', './clanpulse-logo.png', './apple-touch-icon.png', './manifest.json'];
 
 self.addEventListener('install', e => {
