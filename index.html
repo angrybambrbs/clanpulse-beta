@@ -1946,6 +1946,7 @@ body.map-lock{overflow:hidden}
 window.CP_BOT_APP_ID = '1569626161510617118'; // Discord Application ID бота (не BOT_TOKEN)
 window.CP_BOT_PERMISSIONS = '248832'; // Discord permissions bitfield (не токен)
 window.CP_GIPHY_KEY = 'OoE0GEQOWKhtwlnaFzsSWAyauc6iqThX'; // публичный client-side ключ GIPHY (beta, 100 запросов/час); можно переопределить через localStorage.cp_giphy_key
+window.CP_TURNSTILE_SITE_KEY = ''; // Cloudflare Turnstile site key (необязательно; включается вместе с секретом TURNSTILE_SECRET_KEY в Supabase Edge Functions)
 // ===== НАСТРОЙКИ: вставь свой anon / publishable key =====
 const SUPABASE_URL = 'https://jzfaggufycangmgwuuks.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_0kJv9lAMAvBYwPQW23Qwyg_R_MkNBAe';
@@ -1970,10 +1971,9 @@ function reportSiteError(data = {}) {
     const buildEl = document.querySelector('.cp-build');
     const verAsset = document.querySelector('link[href*="?v="], script[src*="?v="]');
     const verMatch = String((verAsset && (verAsset.href || verAsset.src)) || '').match(/[?&]v=([^&]+)/);
-    // user/myRole объявлены ниже через let: обращение до инициализации бросило бы
-    // ReferenceError и потеряло бы весь отчёт, поэтому читаем их отдельно.
-    let uid = null, role = null;
-    try { if (typeof user !== 'undefined' && user) uid = user.id || null; } catch (e) {}
+    // myRole объявлен ниже через let: обращение до инициализации бросило бы
+    // ReferenceError и потеряло бы весь отчёт, поэтому читаем его отдельно.
+    let role = null;
     try { if (typeof myRole !== 'undefined' && myRole) role = myRole; } catch (e) {}
     const payload = {
       message,
@@ -1983,22 +1983,30 @@ function reportSiteError(data = {}) {
       col: Number.isFinite(+data.col) ? +data.col : null,
       page: location.pathname.slice(0, 200),
       build: ((buildEl && buildEl.textContent) || (verMatch ? 'v' + verMatch[1] : 'v22.123')).slice(0, 40),
-      user_id: uid,
       role: role,
       ua: String(navigator.userAgent || '').slice(0, 300),
       viewport: innerWidth + 'x' + innerHeight,
     };
-    fetch(SUPABASE_URL + '/rest/v1/site_errors', {
-      method: 'POST',
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal',
-      },
-      body: JSON.stringify(payload),
-      keepalive: true,
-    }).catch(() => {});
+    // Отправляем через Edge Function public-intake (rate-limit по IP; user_id определяется по JWT на сервере).
+    (async () => {
+      let token = null;
+      try {
+        if (typeof sb !== 'undefined' && sb && sb.auth && typeof sb.auth.getSession === 'function') {
+          const s = await sb.auth.getSession();
+          token = (s && s.data && s.data.session && s.data.session.access_token) || null;
+        }
+      } catch (e) {}
+      fetch(SUPABASE_URL + '/functions/v1/public-intake', {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: 'Bearer ' + (token || SUPABASE_ANON_KEY),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ type: 'error', payload }),
+        keepalive: true,
+      }).catch(() => {});
+    })();
   } catch (e) {}
 }
 window.__cpReportError = reportSiteError;
@@ -13117,7 +13125,7 @@ else window.addEventListener('cp-lib-ready', () => { if (!bootApp()) showLanding
 </script>
 <script src="ttk-tab.js?v=22.123"></script>
 <script src="tierlist-tab.js?v=22.123"></script>
-<script src="feedback.js?v=22.123"></script>
+<script src="feedback.js?v=22.123-1"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });

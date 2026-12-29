@@ -1,5 +1,5 @@
 /* ClanPulse PWA service worker: офлайн-кэш статики и оболочки. Данные Supabase всегда идут в сеть. */
-const CACHE = 'clanpulse-beta-shell-v7';
+const CACHE = 'clanpulse-beta-shell-v8';
 const CACHE_PREFIX = 'clanpulse-beta-shell-';
 const LEGACY_PREFIX = 'clanpulse-shell-'; // старые кэши беты до переименования префикса (у прода SW нет)
 const INDEX_URL = './index.html';
