@@ -40,34 +40,48 @@ create table if not exists public.tactic_plan_versions (
   created_at timestamptz not null default now()
 );
 alter table public.tactic_plan_versions enable row level security;
-drop policy if exists "tpv_select" on public.tactic_plan_versions;
-create policy "tpv_select" on public.tactic_plan_versions for select using (public.is_clan_member(clan_id));
-drop policy if exists "tpv_insert" on public.tactic_plan_versions;
-create policy "tpv_insert" on public.tactic_plan_versions for insert with check (
-  public.is_clan_member(clan_id) and created_by = auth.uid()
-);
-drop policy if exists "tpv_delete" on public.tactic_plan_versions;
-create policy "tpv_delete" on public.tactic_plan_versions for delete using (created_by = auth.uid() or public.is_platform_admin());
-create index if not exists idx_tpv_clan_map on public.tactic_plan_versions(clan_id, map_key, created_at desc);
-
--- 4) Комментарии к тактическим планам
-create table if not exists public.tactic_plan_comments (
-  id uuid primary key default gen_random_uuid(),
-  clan_id uuid not null references public.clans(id) on delete cascade,
-  map_key text not null,
-  user_id uuid default auth.uid(),
-  author_nick text,
-  body text not null,
-  created_at timestamptz not null default now()
-);
 alter table public.tactic_plan_comments enable row level security;
+alter table public.clan_lfg_posts enable row level security;
+
+drop policy if exists "tpv_select" on public.tactic_plan_versions;
+drop policy if exists "tpv_insert" on public.tactic_plan_versions;
+drop policy if exists "tpv_delete" on public.tactic_plan_versions;
+create policy "tpv_select" on public.tactic_plan_versions
+  for select to authenticated
+  using (public.is_clan_member(clan_id) or public.is_platform_admin());
+create policy "tpv_insert" on public.tactic_plan_versions
+  for insert to authenticated
+  with check (public.is_clan_member(clan_id) and (public.has_clan_perm(clan_id, 'tactics') or public.is_platform_admin()));
+create policy "tpv_delete" on public.tactic_plan_versions
+  for delete to authenticated
+  using (public.is_clan_member(clan_id) and (created_by = auth.uid() or public.has_clan_perm(clan_id, 'tactics') or public.is_platform_admin()));
+
 drop policy if exists "tpc_select" on public.tactic_plan_comments;
-create policy "tpc_select" on public.tactic_plan_comments for select using (public.is_clan_member(clan_id));
 drop policy if exists "tpc_insert" on public.tactic_plan_comments;
-create policy "tpc_insert" on public.tactic_plan_comments for insert with check (public.is_clan_member(clan_id) and user_id = auth.uid());
 drop policy if exists "tpc_delete" on public.tactic_plan_comments;
-create policy "tpc_delete" on public.tactic_plan_comments for delete using (
-  user_id = auth.uid() or public.is_platform_admin()
-  or exists (select 1 from public.clan_members cm where cm.clan_id = tactic_plan_comments.clan_id and cm.user_id = auth.uid() and cm.role in ('owner','officer'))
-);
-create index if not exists idx_tpc_clan_map on public.tactic_plan_comments(clan_id, map_key, created_at desc);
+create policy "tpc_select" on public.tactic_plan_comments
+  for select to authenticated
+  using (public.is_clan_member(clan_id) or public.is_platform_admin());
+create policy "tpc_insert" on public.tactic_plan_comments
+  for insert to authenticated
+  with check (public.is_clan_member(clan_id) and (user_id = auth.uid() or user_id is null));
+create policy "tpc_delete" on public.tactic_plan_comments
+  for delete to authenticated
+  using (public.is_clan_member(clan_id) and (user_id = auth.uid() or public.has_clan_perm(clan_id, 'tactics') or public.is_platform_admin()));
+
+drop policy if exists "lfg_select" on public.clan_lfg_posts;
+drop policy if exists "lfg_insert" on public.clan_lfg_posts;
+drop policy if exists "lfg_delete" on public.clan_lfg_posts;
+create policy "lfg_select" on public.clan_lfg_posts
+  for select to authenticated
+  using (public.is_clan_member(clan_id) or public.is_platform_admin());
+create policy "lfg_insert" on public.clan_lfg_posts
+  for insert to authenticated
+  with check (public.is_clan_member(clan_id) and (user_id = auth.uid() or user_id is null));
+create policy "lfg_delete" on public.clan_lfg_posts
+  for delete to authenticated
+  using (public.is_clan_member(clan_id) and (user_id = auth.uid() or public.has_clan_perm(clan_id, 'members') or public.is_platform_admin()));
+
+grant select, insert, delete on public.tactic_plan_versions to authenticated;
+grant select, insert, delete on public.tactic_plan_comments to authenticated;
+grant select, insert, delete on public.clan_lfg_posts to authenticated;
